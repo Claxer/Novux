@@ -2,7 +2,7 @@
 
 Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, and a clean, dark-themed design.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, File Manager, and Terminal implemented.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, and Terminal implemented.
 
 ## Implemented Features
 
@@ -46,6 +46,16 @@ The project is currently under active development, with its desktop interface, a
 - **File Opening** — Open files using their default Windows applications.
 - **Manual Refresh** — Refresh the displayed file and folder list.
 - **File System View** — Uses a tree-based interface to organize and display files and folders.
+- **Create New Folder** — Create folders directly from the File Manager.
+- **Create New File** — Create new files in the current directory.
+- **Rename Items** — Rename existing files and folders.
+- **Copy and Cut** — Copy or cut files and folders for file management operations.
+- **Paste Items** — Paste copied or cut items into another directory.
+- **Delete Items** — Delete selected files and folders.
+- **File Properties** — View information about files and folders, including file size and modification details.
+- **Context Menu** — Access file management actions through a right-click menu.
+- **File Search** — Search for files and folders by name within a selected directory tree.
+- **Modular File Management** — Separates file operations, file properties, context menus, and search functionality into dedicated Python modules.
 
 ### Terminal
 - **Terminal Interface** — Provides a built-in command-line interface within the Novux desktop environment.
@@ -75,7 +85,13 @@ Novux/
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
-│   └── terminal.py
+│   ├── terminal.py
+│   └── file_manager_tools/
+│       ├── __init__.py
+│       ├── file_operations.py
+│       ├── file_properties.py
+│       ├── file_context_menu.py
+│       └── file_search.py
 ├── desktop/
 │   ├── __init__.py
 │   └── desktop.py
@@ -140,12 +156,18 @@ python main.py
 | Window Management | Completed |
 | System Monitor | Implemented and Tested |
 | Process Manager | Implemented |
-| File Manager | Implemented |
+| File Manager | Expanded Implementation |
+| File Operations | Implemented |
+| File Properties | Implemented |
+| File Context Menu | Implemented |
+| File Search | Implemented |
 | Terminal | Implemented |
 
 ## Project Status
 
-Novux is currently in active development. The desktop environment, application window management, System Monitor, Process Manager, File Manager, and Terminal have been implemented.
+Novux is currently in active development. The desktop environment, application window management, System Monitor, Process Manager, expanded File Manager, and Terminal have been implemented.
+
+The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability.
 
 The built-in Terminal adds command-line functionality to the desktop environment by allowing users to execute supported commands and navigate directories without leaving Novux.
 
