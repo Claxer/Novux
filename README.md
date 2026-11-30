@@ -1,8 +1,8 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, and a clean, dark-themed design.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, and a clean, dark-themed design.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, and Terminal implemented.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, and initial System Settings implementation.
 
 ## Implemented Features
 
@@ -67,12 +67,28 @@ The project is currently under active development, with its desktop interface, a
 - **Command Input** — Accepts commands through a dedicated input field and Run button.
 - **Execution Timeout** — Applies a time limit to external command execution.
 
+### System Settings
+- **Settings Interface** — Provides a dedicated settings application within the Novux desktop environment.
+- **Settings Navigation** — Organizes configuration options into General, Appearance, Desktop, Notifications, and System sections.
+- **General Settings** — Provides startup application preferences.
+- **Appearance Settings** — Includes options for dark and light themes, accent colors, and wallpaper preferences.
+- **Desktop Settings** — Allows users to configure the visibility of desktop shortcuts, the clock, and system status indicators.
+- **Notification Settings** — Provides an option to enable or disable notifications.
+- **System Settings** — Includes a preference for confirming before closing applications.
+- **Automatic Settings Storage** — Saves configuration changes to a local JSON settings file.
+- **Settings Reset** — Allows users to restore the default settings.
+- **Shared Settings Manager** — Uses a centralized settings manager to load, update, save, and reset configuration values.
+- **Desktop Integration** — Connects desktop visibility preferences to the main desktop interface.
+
+*Note: The settings interface and configuration storage have been implemented. Some preferences, including theme changes, accent colors, wallpaper selection, notifications, startup behavior, and close confirmations, still require further integration with the desktop environment.*
+
 ## Technologies Used
 
 - **Python 3.14** — Main programming language.
 - **PySide6** — Desktop application framework.
 - **Qt Style Sheets (QSS)** — Interface styling and customization.
 - **psutil** — System monitoring and process management.
+- **JSON** — Local settings storage and configuration.
 - **Visual Studio Code** — Development environment.
 
 ## Project Structure
@@ -86,6 +102,8 @@ Novux/
 │   ├── process_manager.py
 │   ├── file_manager.py
 │   ├── terminal.py
+│   ├── settings_manager.py
+│   ├── settings_panel.py
 │   └── file_manager_tools/
 │       ├── __init__.py
 │       ├── file_operations.py
@@ -97,9 +115,13 @@ Novux/
 │   └── desktop.py
 ├── resources/
 │   └── styles.qss
+├── data/
+│   └── settings.json
 ├── requirements.txt
 └── README.md
 ```
+
+*The `data/` directory and `settings.json` file are generated automatically when the Settings Manager initializes and saves the default configuration.*
 
 ## Installation and Setup
 
@@ -162,16 +184,26 @@ python main.py
 | File Context Menu | Implemented |
 | File Search | Implemented |
 | Terminal | Implemented |
+| Settings Manager | Implemented |
+| Settings Panel | Implemented |
+| JSON Settings Storage | Implemented |
+| Desktop Settings Integration | Implemented in Code |
+| Appearance Customization | Initial Implementation |
+| Full Settings Integration | In Progress |
 
 ## Project Status
 
-Novux is currently in active development. The desktop environment, application window management, System Monitor, Process Manager, expanded File Manager, and Terminal have been implemented.
+Novux is currently in active development. The project has progressed from a basic desktop interface into a desktop environment simulator with multiple built-in applications and system utilities.
+
+The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, and an initial System Settings application.
 
 The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability.
 
 The built-in Terminal adds command-line functionality to the desktop environment by allowing users to execute supported commands and navigate directories without leaving Novux.
 
-Future development will focus on testing and improving the existing applications, expanding the desktop environment with additional built-in applications and system utilities, and introducing more advanced desktop features.
+The new System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions.
+
+Future development will focus on testing and improving the existing applications, completing the integration of System Settings, connecting appearance preferences to the desktop interface, and expanding Novux with additional built-in applications and system utilities.
 
 ## License
 
