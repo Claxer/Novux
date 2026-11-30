@@ -17,6 +17,8 @@ from apps.system_monitor import SystemMonitor
 from apps.process_manager import ProcessManager
 from apps.file_manager import FileManager
 from apps.terminal import Terminal
+from apps.settings_manager import SettingsManager
+from apps.settings_panel import SettingsPanel
 
 
 class NovuxDesktop(QWidget):
@@ -28,7 +30,11 @@ class NovuxDesktop(QWidget):
         self.setObjectName("novuxDesktop")
         self.setMinimumSize(900, 600)
 
+        # Shared settings manager
+        self.settings_manager = SettingsManager()
+
         self.setup_ui()
+        self.apply_settings()
         self.start_clock()
 
     # ==========================================
@@ -46,8 +52,10 @@ class NovuxDesktop(QWidget):
         workspace_layout = QHBoxLayout()
         workspace_layout.setSpacing(15)
 
+        self.desktop_icons_container = self.create_desktop_icons()
+
         workspace_layout.addWidget(
-            self.create_desktop_icons()
+            self.desktop_icons_container
         )
 
         self.workspace = QMdiArea()
@@ -98,26 +106,26 @@ class NovuxDesktop(QWidget):
         logo = QLabel("✦  NOVUX")
         logo.setObjectName("logo")
 
-        system_label = QLabel("SYSTEM ONLINE")
-        system_label.setObjectName("systemStatus")
+        self.system_status_label = QLabel("SYSTEM ONLINE")
+        self.system_status_label.setObjectName("systemStatus")
 
         layout.addWidget(logo)
         layout.addSpacing(15)
-        layout.addWidget(system_label)
+        layout.addWidget(self.system_status_label)
 
         layout.addStretch()
 
-        cpu_label = QLabel("CPU  •  MONITORING")
-        cpu_label.setObjectName("statusLabel")
+        self.cpu_status_label = QLabel("CPU  •  MONITORING")
+        self.cpu_status_label.setObjectName("statusLabel")
 
-        ram_label = QLabel("MEMORY  •  MONITORING")
-        ram_label.setObjectName("statusLabel")
+        self.ram_status_label = QLabel("MEMORY  •  MONITORING")
+        self.ram_status_label.setObjectName("statusLabel")
 
         self.clock_label = QLabel()
         self.clock_label.setObjectName("clockLabel")
 
-        layout.addWidget(cpu_label)
-        layout.addWidget(ram_label)
+        layout.addWidget(self.cpu_status_label)
+        layout.addWidget(self.ram_status_label)
         layout.addSpacing(15)
         layout.addWidget(self.clock_label)
 
@@ -218,17 +226,6 @@ class NovuxDesktop(QWidget):
                     "Personalized Workspace",
                 ],
             },
-
-            "settings": {
-                "title": "System Settings",
-                "description": "Configure your Novux environment.",
-                "features": [
-                    "Appearance Settings",
-                    "Desktop Preferences",
-                    "System Configuration",
-                    "User Preferences",
-                ],
-            },
         }
 
         data = applications.get(app_id)
@@ -281,11 +278,12 @@ class NovuxDesktop(QWidget):
         return content
 
     # ==========================================
-    # WINDOW MANAGEMENT
+    # APPLICATION WINDOW MANAGEMENT
     # ==========================================
 
     def open_application(self, app_id):
 
+        # Check whether the application is already open
         for window in self.workspace.subWindowList():
 
             if window.property("app_id") == app_id:
@@ -323,28 +321,49 @@ class NovuxDesktop(QWidget):
 
         # Load the selected application
         if app_id == "files":
+
             content = FileManager()
 
         elif app_id == "terminal":
+
             content = Terminal()
 
         elif app_id == "processes":
+
             content = ProcessManager()
 
         elif app_id == "monitor":
+
             content = SystemMonitor()
 
+        elif app_id == "settings":
+
+            content = SettingsPanel(self.settings_manager)
+
+            # Apply desktop preferences immediately after
+            # the Settings application saves a change.
+            self.connect_settings_controls(content)
+
         else:
+
             content = self.create_application_content(app_id)
 
         window.setWidget(content)
 
         # Application window dimensions
-        if app_id in ("files", "terminal", "processes", "monitor"):
+        if app_id in (
+            "files",
+            "terminal",
+            "processes",
+            "monitor",
+            "settings",
+        ):
+
             window.setMinimumSize(750, 480)
             window.resize(950, 650)
 
         else:
+
             window.setMinimumSize(360, 260)
             window.resize(520, 380)
 
@@ -368,6 +387,80 @@ class NovuxDesktop(QWidget):
         window.activateWindow()
 
         self.workspace.setActiveSubWindow(window)
+
+    # ==========================================
+    # SETTINGS INTEGRATION
+    # ==========================================
+
+    def connect_settings_controls(self, settings_panel):
+
+        """
+        Connect Settings controls to the desktop.
+
+        The SettingsPanel saves each changed value first.
+        This method then applies the updated preferences.
+        """
+
+        controls = [
+            settings_panel.startup_combo,
+            settings_panel.theme_combo,
+            settings_panel.accent_combo,
+            settings_panel.wallpaper_combo,
+            settings_panel.desktop_icons_checkbox,
+            settings_panel.clock_checkbox,
+            settings_panel.status_checkbox,
+            settings_panel.notifications_checkbox,
+            settings_panel.confirm_close_checkbox,
+        ]
+
+        for control in controls:
+
+            if hasattr(control, "currentTextChanged"):
+
+                control.currentTextChanged.connect(
+                    self.apply_settings
+                )
+
+            elif hasattr(control, "stateChanged"):
+
+                control.stateChanged.connect(
+                    self.apply_settings
+                )
+
+    def apply_settings(self, *args):
+
+        """
+        Apply saved desktop preferences.
+        """
+
+        # Desktop shortcuts visibility
+        show_icons = self.settings_manager.get_setting(
+            "desktop",
+            "show_desktop_icons",
+            True
+        )
+
+        self.desktop_icons_container.setVisible(show_icons)
+
+        # Clock visibility
+        show_clock = self.settings_manager.get_setting(
+            "desktop",
+            "show_clock",
+            True
+        )
+
+        self.clock_label.setVisible(show_clock)
+
+        # System status visibility
+        show_status = self.settings_manager.get_setting(
+            "desktop",
+            "show_system_status",
+            True
+        )
+
+        self.system_status_label.setVisible(show_status)
+        self.cpu_status_label.setVisible(show_status)
+        self.ram_status_label.setVisible(show_status)
 
     # ==========================================
     # LIVE CLOCK
