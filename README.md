@@ -1,6 +1,6 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, and a clean, dark-themed design.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, and a customizable desktop appearance.
 
 The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, and initial System Settings implementation.
 
@@ -78,9 +78,20 @@ The project is currently under active development, with its desktop interface, a
 - **Automatic Settings Storage** — Saves configuration changes to a local JSON settings file.
 - **Settings Reset** — Allows users to restore the default settings.
 - **Shared Settings Manager** — Uses a centralized settings manager to load, update, save, and reset configuration values.
+- **Settings Change Signals** — Notifies the desktop when a setting is changed so that the interface can be updated.
 - **Desktop Integration** — Connects desktop visibility preferences to the main desktop interface.
 
-*Note: The settings interface and configuration storage have been implemented. Some preferences, including theme changes, accent colors, wallpaper selection, notifications, startup behavior, and close confirmations, still require further integration with the desktop environment.*
+### Appearance Customization
+- **Appearance Manager** — Introduces a dedicated module for applying saved appearance preferences.
+- **Theme Selection** — Provides Dark and Light interface options.
+- **Accent Colors** — Offers Cyan, Blue, Purple, and Green accent color choices.
+- **Wallpaper Preferences** — Provides Default, Midnight, and Deep Space desktop background options.
+- **Dynamic QSS Styling** — Updates stylesheet colors based on selected appearance preferences.
+- **Workspace Customization** — Applies the selected background color to the desktop workspace.
+- **Settings Stylesheet** — Uses a separate QSS file for styling the System Settings interface.
+- **Persistent Preferences** — Reads saved appearance settings from the centralized JSON configuration.
+
+*Note: Appearance customization has been implemented in code but still requires runtime testing and visual refinement. Wallpaper choices currently use background colors rather than image files. Notification behavior, startup application behavior, and application close confirmations also require further integration.*
 
 ## Technologies Used
 
@@ -104,6 +115,7 @@ Novux/
 │   ├── terminal.py
 │   ├── settings_manager.py
 │   ├── settings_panel.py
+│   ├── appearance_manager.py
 │   └── file_manager_tools/
 │       ├── __init__.py
 │       ├── file_operations.py
@@ -114,7 +126,8 @@ Novux/
 │   ├── __init__.py
 │   └── desktop.py
 ├── resources/
-│   └── styles.qss
+│   ├── styles.qss
+│   └── settings_styles.qss
 ├── data/
 │   └── settings.json
 ├── requirements.txt
@@ -171,7 +184,7 @@ python main.py
 | Virtual Environment | Completed |
 | PySide6 Configuration | Completed |
 | Desktop Interface | Completed |
-| Dark Theme and Styling | Completed |
+| Dark Theme and Styling | Implemented |
 | Top Panel and Live Clock | Completed |
 | Desktop Shortcuts | Completed |
 | Application Dock | Completed |
@@ -188,8 +201,14 @@ python main.py
 | Settings Panel | Implemented |
 | JSON Settings Storage | Implemented |
 | Desktop Settings Integration | Implemented in Code |
-| Appearance Customization | Initial Implementation |
+| Appearance Manager | Initial Implementation |
+| Theme Customization | Implemented in Code |
+| Accent Color Customization | Implemented in Code |
+| Wallpaper Preferences | Implemented in Code |
+| Dynamic QSS Styling | Implemented in Code |
+| Settings Stylesheet | Implemented |
 | Full Settings Integration | In Progress |
+| Appearance Runtime Testing | Pending |
 
 ## Project Status
 
@@ -201,9 +220,11 @@ The expanded File Manager introduces additional file management functionality, i
 
 The built-in Terminal adds command-line functionality to the desktop environment by allowing users to execute supported commands and navigate directories without leaving Novux.
 
-The new System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions.
+The System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions.
 
-Future development will focus on testing and improving the existing applications, completing the integration of System Settings, connecting appearance preferences to the desktop interface, and expanding Novux with additional built-in applications and system utilities.
+The initial Appearance Manager implementation extends the settings system by connecting appearance preferences to the desktop interface. Users can select themes, accent colors, and wallpaper preferences. These choices are applied through dynamically updated Qt Style Sheets (QSS), with further runtime testing and visual refinement still required.
+
+Future development will focus on testing and improving the existing applications, completing the integration of System Settings, refining appearance customization, and expanding Novux with additional built-in applications and system utilities.
 
 ## License
 
