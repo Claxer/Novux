@@ -19,6 +19,7 @@ from apps.file_manager import FileManager
 from apps.terminal import Terminal
 from apps.settings_manager import SettingsManager
 from apps.settings_panel import SettingsPanel
+from apps.appearance_manager import AppearanceManager
 
 
 class NovuxDesktop(QWidget):
@@ -30,8 +31,10 @@ class NovuxDesktop(QWidget):
         self.setObjectName("novuxDesktop")
         self.setMinimumSize(900, 600)
 
-        # Shared settings manager
         self.settings_manager = SettingsManager()
+        self.appearance_manager = AppearanceManager(
+            self.settings_manager
+        )
 
         self.setup_ui()
         self.apply_settings()
@@ -283,7 +286,6 @@ class NovuxDesktop(QWidget):
 
     def open_application(self, app_id):
 
-        # Check whether the application is already open
         for window in self.workspace.subWindowList():
 
             if window.property("app_id") == app_id:
@@ -319,7 +321,6 @@ class NovuxDesktop(QWidget):
         window.setProperty("app_id", app_id)
         window.setWindowTitle(title)
 
-        # Load the selected application
         if app_id == "files":
 
             content = FileManager()
@@ -339,9 +340,6 @@ class NovuxDesktop(QWidget):
         elif app_id == "settings":
 
             content = SettingsPanel(self.settings_manager)
-
-            # Apply desktop preferences immediately after
-            # the Settings application saves a change.
             self.connect_settings_controls(content)
 
         else:
@@ -350,7 +348,6 @@ class NovuxDesktop(QWidget):
 
         window.setWidget(content)
 
-        # Application window dimensions
         if app_id in (
             "files",
             "terminal",
@@ -394,46 +391,19 @@ class NovuxDesktop(QWidget):
 
     def connect_settings_controls(self, settings_panel):
 
-        """
-        Connect Settings controls to the desktop.
-
-        The SettingsPanel saves each changed value first.
-        This method then applies the updated preferences.
-        """
-
-        controls = [
-            settings_panel.startup_combo,
-            settings_panel.theme_combo,
-            settings_panel.accent_combo,
-            settings_panel.wallpaper_combo,
-            settings_panel.desktop_icons_checkbox,
-            settings_panel.clock_checkbox,
-            settings_panel.status_checkbox,
-            settings_panel.notifications_checkbox,
-            settings_panel.confirm_close_checkbox,
-        ]
-
-        for control in controls:
-
-            if hasattr(control, "currentTextChanged"):
-
-                control.currentTextChanged.connect(
-                    self.apply_settings
-                )
-
-            elif hasattr(control, "stateChanged"):
-
-                control.stateChanged.connect(
-                    self.apply_settings
-                )
+        settings_panel.settings_changed.connect(
+            self.apply_settings
+        )
 
     def apply_settings(self, *args):
 
-        """
-        Apply saved desktop preferences.
-        """
+        # Apply appearance preferences.
+        self.appearance_manager.apply(
+            self,
+            self.workspace
+        )
 
-        # Desktop shortcuts visibility
+        # Desktop shortcuts visibility.
         show_icons = self.settings_manager.get_setting(
             "desktop",
             "show_desktop_icons",
@@ -442,7 +412,7 @@ class NovuxDesktop(QWidget):
 
         self.desktop_icons_container.setVisible(show_icons)
 
-        # Clock visibility
+        # Clock visibility.
         show_clock = self.settings_manager.get_setting(
             "desktop",
             "show_clock",
@@ -451,7 +421,7 @@ class NovuxDesktop(QWidget):
 
         self.clock_label.setVisible(show_clock)
 
-        # System status visibility
+        # System status visibility.
         show_status = self.settings_manager.get_setting(
             "desktop",
             "show_system_status",
