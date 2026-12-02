@@ -1,17 +1,19 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, and initial System Settings implementation.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, and System Information implementation.
 
 ## Implemented Features
 
 ### Desktop Environment
 - **Desktop Interface** — A full-screen desktop environment with a futuristic design.
-- **Top Panel** — Displays system information and a live clock.
+- **Top Panel** — Displays system information, status indicators, and a live clock.
 - **Desktop Shortcuts** — Provides quick access to available applications.
 - **Application Dock** — A dock for launching applications.
 - **Dark Theme** — A modern dark interface with cyan and blue accents.
+- **Application Integration** — Connects built-in applications to the desktop environment.
+- **Desktop Settings Integration** — Applies saved preferences to desktop interface elements.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -91,7 +93,31 @@ The project is currently under active development, with its desktop interface, a
 - **Settings Stylesheet** — Uses a separate QSS file for styling the System Settings interface.
 - **Persistent Preferences** — Reads saved appearance settings from the centralized JSON configuration.
 
-*Note: Appearance customization has been implemented in code but still requires runtime testing and visual refinement. Wallpaper choices currently use background colors rather than image files. Notification behavior, startup application behavior, and application close confirmations also require further integration.*
+*Note: Wallpaper choices currently use background colors rather than image files. Appearance customization has been implemented in code but still requires runtime testing and visual refinement.*
+
+### Notification System
+- **Notification Manager** — Introduces a centralized module for managing desktop notifications.
+- **Notification Center** — Provides a dedicated application window for viewing notifications.
+- **Notification Access** — Adds a notification entry point to the desktop interface.
+- **Unread Notification Count** — Displays an unread notification counter on the desktop.
+- **Notification Updates** — Uses signals to notify the desktop when notification data changes.
+- **Notification Settings Integration** — Connects notification visibility and availability to the notification preference in System Settings.
+
+*Note: Notification display, unread counter updates, and notification generation from other applications still require runtime testing and further integration.*
+
+### System Information
+- **System Information Interface** — Introduces a dedicated application for viewing computer information.
+- **Operating System Details** — Displays operating system and version information.
+- **Processor Information** — Shows processor details and available CPU cores.
+- **Memory Information** — Displays RAM information and usage.
+- **Storage Information** — Provides information about system storage.
+- **Network Information** — Displays available network interfaces and IP information.
+- **Device Information** — Shows the computer hostname and Python version.
+- **System Uptime** — Displays how long the system has been running.
+- **Refresh Information** — Allows users to refresh displayed system information.
+- **Copy System Report** — Provides an option to copy the system information report.
+
+*Note: System Information has been added as an application module and still requires runtime testing.*
 
 ## Technologies Used
 
@@ -116,6 +142,9 @@ Novux/
 │   ├── settings_manager.py
 │   ├── settings_panel.py
 │   ├── appearance_manager.py
+│   ├── notification_manager.py
+│   ├── notification_center.py
+│   ├── system_information.py
 │   └── file_manager_tools/
 │       ├── __init__.py
 │       ├── file_operations.py
@@ -207,14 +236,23 @@ python main.py
 | Wallpaper Preferences | Implemented in Code |
 | Dynamic QSS Styling | Implemented in Code |
 | Settings Stylesheet | Implemented |
+| Notification Manager | Initial Implementation |
+| Notification Center | Initial Implementation |
+| Notification Counter Integration | Implemented in Code |
+| Notification Settings Integration | Implemented in Code |
+| System Information | Initial Implementation |
+| System Information Desktop Integration | Implemented in Code |
+| Expanded Desktop QSS Styling | Implemented |
 | Full Settings Integration | In Progress |
 | Appearance Runtime Testing | Pending |
+| Notification Runtime Testing | Pending |
+| System Information Runtime Testing | Pending |
 
 ## Project Status
 
 Novux is currently in active development. The project has progressed from a basic desktop interface into a desktop environment simulator with multiple built-in applications and system utilities.
 
-The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, and an initial System Settings application.
+The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, and a System Information application.
 
 The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability.
 
@@ -222,9 +260,15 @@ The built-in Terminal adds command-line functionality to the desktop environment
 
 The System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions.
 
-The initial Appearance Manager implementation extends the settings system by connecting appearance preferences to the desktop interface. Users can select themes, accent colors, and wallpaper preferences. These choices are applied through dynamically updated Qt Style Sheets (QSS), with further runtime testing and visual refinement still required.
+The Appearance Manager connects appearance preferences to the desktop interface. Users can select themes, accent colors, and wallpaper preferences. These choices are applied through dynamically updated Qt Style Sheets (QSS), with further runtime testing and visual refinement still required.
 
-Future development will focus on testing and improving the existing applications, completing the integration of System Settings, refining appearance customization, and expanding Novux with additional built-in applications and system utilities.
+The Notification System introduces a centralized notification manager and a dedicated Notification Center. The desktop interface includes notification access and an unread notification counter. Further work is required to test notification behavior and connect notification generation to other applications.
+
+The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
+
+The desktop stylesheet has also been expanded to support the additional applications and interface elements, including the Notification Center and System Information.
+
+Future development will focus on testing and improving the existing applications, completing the integration of System Settings and notifications, refining appearance customization, and expanding Novux with additional built-in applications and system utilities.
 
 ## License
 
