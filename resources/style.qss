@@ -1,26 +1,41 @@
+
+/* ==========================================
+   NOVUX - MAIN APPLICATION THEME
+   ========================================== */
+
 QWidget#novuxDesktop {
     background-color: #080B14;
     color: #E8EEFF;
     font-family: "Segoe UI";
+    font-size: 12px;
 }
 
-QLabel {
-    background: transparent;
+QWidget {
     color: #E8EEFF;
+    font-family: "Segoe UI";
+    font-size: 12px;
 }
 
-/* TOP SYSTEM PANEL */
+QMainWindow,
+QDialog {
+    background-color: #080B14;
+}
+
+/* ==========================================
+   TOP SYSTEM PANEL
+   ========================================== */
 
 QFrame#topPanel {
     background-color: #131B2F;
-    border: 1px solid #253450;
-    border-radius: 14px;
+    border: 1px solid #25334D;
+    border-radius: 12px;
 }
 
 QLabel#logo {
     color: #48DDF5;
-    font-size: 18px;
+    font-size: 19px;
     font-weight: bold;
+    letter-spacing: 2px;
 }
 
 QLabel#systemStatus {
@@ -30,81 +45,142 @@ QLabel#systemStatus {
 }
 
 QLabel#statusLabel {
-    color: #8B9AB8;
+    color: #8995B0;
     font-size: 10px;
     font-weight: bold;
 }
 
 QLabel#clockLabel {
     color: #E8EEFF;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: bold;
 }
 
-/* DESKTOP WORKSPACE */
+/* ==========================================
+   DESKTOP SHORTCUTS
+   ========================================== */
 
-QMdiArea#workspace {
-    background-color: #0B1020;
-    border: 1px solid #1D2A43;
-    border-radius: 14px;
+QWidget#desktopIcons {
+    background-color: transparent;
 }
 
-/* DESKTOP SHORTCUTS */
-
 QPushButton#desktopIcon {
-    background-color: #162239;
+    background-color: transparent;
+    color: #AAB8D3;
     border: 1px solid transparent;
-    border-radius: 12px;
-    color: #DCE8FF;
-    font-size: 12px;
-    padding: 6px;
+    border-radius: 10px;
+    font-size: 11px;
+    padding: 5px;
 }
 
 QPushButton#desktopIcon:hover {
-    background-color: #263D60;
-    border: 1px solid #48DDF5;
-    color: #FFFFFF;
+    background-color: #17243B;
+    border: 1px solid #304362;
+    color: #48DDF5;
 }
 
-/* APPLICATION WINDOWS */
+QPushButton#desktopIcon:pressed {
+    background-color: #1D2A43;
+}
 
-QMdiSubWindow#applicationWindow {
-    background-color: #111A2C;
+/* ==========================================
+   APPLICATION DOCK
+   ========================================== */
+
+QFrame#dock {
+    background-color: #131B2F;
+    border: 1px solid #304362;
+    border-radius: 17px;
+}
+
+QPushButton#dockButton {
+    background-color: #1B2942;
+    color: #DCE8FF;
+    border: 1px solid #263D60;
+    border-radius: 12px;
+    font-size: 21px;
+}
+
+QPushButton#dockButton:hover {
+    background-color: #263B5A;
     border: 1px solid #48DDF5;
+    color: #48DDF5;
+}
+
+QPushButton#dockButton:pressed {
+    background-color: #173A55;
+}
+
+/* ==========================================
+   NOTIFICATION BUTTON
+   ========================================== */
+
+QPushButton#notificationButton {
+    background-color: #1B2942;
+    color: #48DDF5;
+    border: 1px solid #304966;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+QPushButton#notificationButton:hover {
+    background-color: #263B5A;
+    border: 1px solid #48DDF5;
+}
+
+QPushButton#notificationButton:pressed {
+    background-color: #173A55;
+}
+
+/* ==========================================
+   APPLICATION WINDOWS
+   ========================================== */
+
+QMdiArea#workspace {
+    background-color: #0B1020;
+    border: 1px solid #17243B;
+    border-radius: 12px;
+}
+
+QMdiSubWindow {
+    background-color: #0F1728;
+    border: 1px solid #304362;
     border-radius: 9px;
 }
 
 QWidget#appWindowContent {
-    background-color: #111A2C;
-    border: none;
+    background-color: #0F1728;
 }
 
 QLabel#appTitle {
-    color: #48DDF5;
+    color: #E8EEFF;
     font-size: 23px;
     font-weight: bold;
 }
 
 QLabel#appDescription {
-    color: #A3B2CE;
+    color: #8995B0;
     font-size: 12px;
 }
 
 QFrame#appSeparator {
-    background-color: #293B58;
+    background-color: #253450;
     border: none;
 }
 
 QLabel#sectionTitle {
     color: #48DDF5;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: bold;
+    letter-spacing: 1px;
 }
 
 QLabel#featureLabel {
-    color: #D5DFF2;
-    font-size: 13px;
-    padding: 5px;
+    color: #B7C5DF;
+    font-size: 12px;
+    padding: 5px 0;
 }
 
 QLabel#appStatus {
@@ -113,349 +189,214 @@ QLabel#appStatus {
     font-weight: bold;
 }
 
-/* APPLICATION DOCK */
-
-QFrame#dock {
-    background-color: #141D31;
-    border: 1px solid #304362;
-    border-radius: 20px;
-}
-
-QPushButton#dockButton {
-    background-color: #17243B;
-    border: 1px solid #293C5C;
-    border-radius: 13px;
-    color: #48DDF5;
-    font-size: 23px;
-    font-weight: bold;
-}
-
-QPushButton#dockButton:hover {
-    background-color: #263D60;
-    border: 1px solid #48DDF5;
-}
-
 /* ==========================================
-   SYSTEM MONITOR
+   GENERAL BUTTONS
    ========================================== */
 
-QWidget#systemMonitor {
-    background-color: #0F1728;
-    color: #E8EEFF;
-}
-
-QLabel#monitorTitle {
-    color: #48DDF5;
-    font-size: 25px;
-    font-weight: bold;
-}
-
-QLabel#monitorSubtitle {
-    color: #8B9AB8;
-    font-size: 12px;
-}
-
-QFrame#monitorCard {
-    background-color: #17243B;
-    border: 1px solid #304362;
-    border-radius: 12px;
-}
-
-QLabel#monitorCardTitle {
-    color: #8B9AB8;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-QLabel#monitorCardValue {
-    color: #48DDF5;
-    font-size: 27px;
-    font-weight: bold;
-}
-
-QProgressBar#monitorProgress {
-    background-color: #263650;
-    border: none;
-    border-radius: 4px;
-}
-
-QProgressBar#monitorProgress::chunk {
-    background-color: #48DDF5;
-    border-radius: 4px;
-}
-
-QFrame#monitorInfoPanel {
-    background-color: #17243B;
-    border: 1px solid #304362;
-    border-radius: 12px;
-}
-
-QLabel#monitorSectionTitle {
-    color: #48DDF5;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-QLabel#monitorInfoLabel {
-    color: #D5DFF2;
-    font-size: 12px;
-    padding: 3px;
-}
-
-/* ==========================================
-   PROCESS MANAGER
-   ========================================== */
-
-QWidget#processManager {
-    background-color: #0F1728;
-    color: #E8EEFF;
-}
-
-QLabel#processTitle {
-    color: #48DDF5;
-    font-size: 25px;
-    font-weight: bold;
-}
-
-QLabel#processSubtitle {
-    color: #8B9AB8;
-    font-size: 12px;
-}
-
-/* PROCESS SUMMARY */
-
-QFrame#processSummary {
-    background-color: #17243B;
-    border: 1px solid #304362;
-    border-radius: 10px;
-}
-
-QLabel#processSummaryValue {
-    color: #48DDF5;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-QLabel#processSummaryStatus {
-    color: #65E6B4;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-/* SEARCH */
-
-QLineEdit#processSearch {
-    background-color: #17243B;
-    border: 1px solid #304362;
-    border-radius: 8px;
-    color: #E8EEFF;
-    padding: 10px;
-    font-size: 12px;
-}
-
-QLineEdit#processSearch:focus {
-    border: 1px solid #48DDF5;
-}
-
-/* REFRESH BUTTON */
-
-QPushButton#processRefreshButton {
-    background-color: #173A55;
-    border: 1px solid #48DDF5;
-    border-radius: 8px;
-    color: white;
-    padding: 9px 18px;
-    font-weight: bold;
-}
-
-QPushButton#processRefreshButton:hover {
-    background-color: #245C79;
-}
-
-/* PROCESS TABLE */
-
-QTableWidget#processTable {
-    background-color: #111A2C;
-    alternate-background-color: #162239;
-    border: 1px solid #304362;
-    border-radius: 8px;
+QPushButton {
+    background-color: #1B2942;
     color: #DCE8FF;
-    gridline-color: #263650;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    padding: 8px 13px;
+}
+
+QPushButton:hover {
+    background-color: #263B5A;
+    border-color: #48DDF5;
+}
+
+QPushButton:pressed {
+    background-color: #173A55;
+}
+
+QPushButton:disabled {
+    background-color: #151E30;
+    color: #596780;
+    border-color: #202C42;
+}
+
+/* ==========================================
+   TEXT INPUTS
+   ========================================== */
+
+QLineEdit,
+QTextEdit,
+QPlainTextEdit {
+    background-color: #0B1220;
+    color: #E8EEFF;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    padding: 8px;
+    selection-background-color: #17465C;
+}
+
+QLineEdit:focus,
+QTextEdit:focus,
+QPlainTextEdit:focus {
+    border: 1px solid #48DDF5;
+}
+
+QLineEdit:disabled,
+QTextEdit:disabled {
+    color: #596780;
+    background-color: #111A2C;
+}
+
+/* ==========================================
+   COMBO BOXES
+   ========================================== */
+
+QComboBox {
+    background-color: #17243B;
+    color: #E8EEFF;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    padding: 8px 10px;
+    min-height: 18px;
+}
+
+QComboBox:hover {
+    border-color: #48DDF5;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 25px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #131B2F;
+    color: #E8EEFF;
+    border: 1px solid #304362;
+    selection-background-color: #173A55;
+    selection-color: #FFFFFF;
+    outline: none;
+}
+
+/* ==========================================
+   CHECKBOXES
+   ========================================== */
+
+QCheckBox {
+    color: #C3CEE2;
+    spacing: 9px;
+}
+
+QCheckBox::indicator {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    border: 1px solid #526681;
+    background-color: #0B1220;
+}
+
+QCheckBox::indicator:hover {
+    border-color: #48DDF5;
+}
+
+QCheckBox::indicator:checked {
+    background-color: #48DDF5;
+    border-color: #48DDF5;
+}
+
+/* ==========================================
+   PROGRESS BARS
+   ========================================== */
+
+QProgressBar {
+    background-color: #17243B;
+    color: #E8EEFF;
+    border: none;
+    border-radius: 5px;
+    text-align: center;
+    min-height: 10px;
+    max-height: 12px;
+}
+
+QProgressBar::chunk {
+    background-color: #48DDF5;
+    border-radius: 5px;
+}
+
+/* ==========================================
+   TABLES
+   ========================================== */
+
+QTableWidget,
+QTableView {
+    background-color: #0F1728;
+    alternate-background-color: #131D31;
+    color: #DCE8FF;
+    gridline-color: #253450;
+    border: 1px solid #253450;
+    border-radius: 7px;
     selection-background-color: #17465C;
     selection-color: #FFFFFF;
-}
-
-QTableWidget#processTable::item {
-    padding: 7px;
 }
 
 QHeaderView::section {
     background-color: #17243B;
     color: #48DDF5;
     border: none;
+    border-right: 1px solid #253450;
     border-bottom: 1px solid #304362;
-    padding: 10px;
-    font-size: 10px;
+    padding: 9px;
     font-weight: bold;
 }
 
-/* PROCESS CONTROLS */
-
-QLabel#processSelectedLabel {
-    color: #8B9AB8;
-    font-size: 11px;
-}
-
-QPushButton#processEndButton {
-    background-color: #4A202D;
-    border: 1px solid #D95B72;
-    border-radius: 8px;
-    color: #FFFFFF;
-    padding: 9px 18px;
-    font-weight: bold;
-}
-
-QPushButton#processEndButton:hover {
-    background-color: #713044;
+QTableCornerButton::section {
+    background-color: #17243B;
+    border: none;
 }
 
 /* ==========================================
-   FILE MANAGER
+   TREE VIEWS / FILE MANAGER
    ========================================== */
 
-QWidget#fileManager {
+QTreeView,
+QTreeWidget {
     background-color: #0F1728;
-    color: #E8EEFF;
-}
-
-QLabel#fileManagerTitle {
-    color: #48DDF5;
-    font-size: 25px;
-    font-weight: bold;
-}
-
-QLabel#fileManagerSubtitle {
-    color: #8B9AB8;
-    font-size: 12px;
-}
-
-QLabel#fileManagerLocation {
-    color: #48DDF5;
-    font-size: 11px;
-    padding: 5px;
-}
-
-QLabel#fileManagerStatus {
-    color: #8B9AB8;
-    font-size: 11px;
-}
-
-/* FILE MANAGER INPUT */
-
-QLineEdit#fileManagerPath {
-    background-color: #17243B;
-    border: 1px solid #304362;
-    border-radius: 8px;
-    color: #E8EEFF;
-    padding: 10px;
-    font-size: 12px;
-}
-
-QLineEdit#fileManagerPath:focus {
-    border: 1px solid #48DDF5;
-}
-
-/* FILE MANAGER BUTTONS */
-
-QWidget#fileManager QPushButton {
-    background-color: #17243B;
-    border: 1px solid #304362;
-    border-radius: 8px;
     color: #DCE8FF;
-    padding: 8px 13px;
-}
-
-QWidget#fileManager QPushButton:hover {
-    background-color: #263D60;
-    border: 1px solid #48DDF5;
-}
-
-QWidget#fileManager QPushButton:disabled {
-    color: #687895;
-    background-color: #111A2C;
-    border-color: #253450;
-}
-
-/* FILE AND FOLDER VIEW */
-
-QTreeView#fileManagerTree {
-    background-color: #111A2C;
-    alternate-background-color: #162239;
-    border: 1px solid #304362;
-    border-radius: 8px;
-    color: #DCE8FF;
+    border: 1px solid #253450;
+    border-radius: 7px;
+    alternate-background-color: #131D31;
     selection-background-color: #17465C;
     selection-color: #FFFFFF;
     outline: none;
 }
 
-QTreeView#fileManagerTree::item {
-    padding: 7px;
+QTreeView::item,
+QTreeWidget::item {
+    padding: 5px;
 }
 
-QTreeView#fileManagerTree::item:hover {
-    background-color: #263D60;
+QTreeView::item:hover,
+QTreeWidget::item:hover {
+    background-color: #1B2942;
 }
 
-QTreeView#fileManagerTree::item:selected {
+QTreeView::item:selected,
+QTreeWidget::item:selected {
     background-color: #17465C;
     color: #FFFFFF;
 }
 
-QTreeView#fileManagerTree QHeaderView::section {
-    background-color: #17243B;
-    color: #48DDF5;
-    border: none;
-    border-bottom: 1px solid #304362;
-    padding: 10px;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-/* DIALOGS */
-
-QMessageBox {
-    background-color: #10172A;
-}
-
-QMessageBox QLabel {
-    color: #E8EEFF;
-}
-
-QMessageBox QPushButton {
-    background-color: #173A55;
-    border: 1px solid #48DDF5;
-    border-radius: 6px;
-    color: white;
-    padding: 7px 18px;
-}
-
-QMessageBox QPushButton:hover {
-    background-color: #245C79;
-}
-
-/* SCROLLBARS */
+/* ==========================================
+   SCROLL BARS
+   ========================================== */
 
 QScrollBar:vertical {
-    background-color: #10172A;
-    width: 8px;
-    margin: 0;
+    background-color: #0B1220;
+    width: 10px;
+    margin: 2px;
+    border-radius: 5px;
 }
 
 QScrollBar::handle:vertical {
     background-color: #304362;
-    border-radius: 4px;
     min-height: 25px;
+    border-radius: 5px;
 }
 
 QScrollBar::handle:vertical:hover {
@@ -467,16 +408,22 @@ QScrollBar::sub-line:vertical {
     height: 0;
 }
 
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: none;
+}
+
 QScrollBar:horizontal {
-    background-color: #10172A;
-    height: 8px;
-    margin: 0;
+    background-color: #0B1220;
+    height: 10px;
+    margin: 2px;
+    border-radius: 5px;
 }
 
 QScrollBar::handle:horizontal {
     background-color: #304362;
-    border-radius: 4px;
     min-width: 25px;
+    border-radius: 5px;
 }
 
 QScrollBar::handle:horizontal:hover {
@@ -489,73 +436,407 @@ QScrollBar::sub-line:horizontal {
 }
 
 /* ==========================================
-   NOVUX TERMINAL
+   SYSTEM MONITOR
    ========================================== */
 
-QWidget#terminalApp {
-    background-color: #0F1728;
+QWidget#systemMonitor {
+    background-color: #080B14;
+}
+
+QFrame#monitorCard,
+QFrame#systemMonitorCard {
+    background-color: #131B2F;
+    border: 1px solid #253450;
+    border-radius: 11px;
+}
+
+QLabel#monitorTitle,
+QLabel#systemMonitorTitle {
     color: #E8EEFF;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#monitorSubtitle,
+QLabel#systemMonitorSubtitle {
+    color: #8995B0;
+}
+
+QLabel#monitorValue,
+QLabel#systemMonitorValue {
+    color: #48DDF5;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#monitorLabel,
+QLabel#systemMonitorLabel {
+    color: #8995B0;
+    font-size: 11px;
+}
+
+/* ==========================================
+   PROCESS MANAGER
+   ========================================== */
+
+QWidget#processManager {
+    background-color: #080B14;
+}
+
+QLabel#processTitle {
+    color: #E8EEFF;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#processSubtitle {
+    color: #8995B0;
+}
+
+QLabel#processStatus {
+    color: #65E6B4;
+    font-size: 11px;
+}
+
+QPushButton#processRefreshButton {
+    background-color: #1B2942;
+    color: #48DDF5;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    padding: 8px 13px;
+}
+
+QPushButton#processEndButton {
+    background-color: #45212B;
+    color: #FF9AA8;
+    border: 1px solid #793B4B;
+    border-radius: 7px;
+    padding: 8px 13px;
+}
+
+QPushButton#processEndButton:hover {
+    background-color: #612B3A;
+}
+
+/* ==========================================
+   FILE MANAGER
+   ========================================== */
+
+QWidget#fileManager {
+    background-color: #080B14;
+}
+
+QLabel#fileManagerTitle {
+    color: #E8EEFF;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLineEdit#fileManagerPath {
+    background-color: #0B1220;
+    color: #DCE8FF;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    padding: 9px;
+}
+
+QLabel#fileManagerStatus {
+    color: #8995B0;
+    font-size: 11px;
+}
+
+/* ==========================================
+   TERMINAL
+   ========================================== */
+
+QWidget#terminal {
+    background-color: #080B14;
 }
 
 QLabel#terminalTitle {
-    color: #48DDF5;
-    font-size: 25px;
+    color: #E8EEFF;
+    font-size: 22px;
     font-weight: bold;
 }
 
 QLabel#terminalSubtitle {
-    color: #8B9AB8;
-    font-size: 12px;
+    color: #8995B0;
 }
 
 QTextEdit#terminalOutput {
-    background-color: #080E1B;
-    border: 1px solid #304362;
-    border-radius: 10px;
+    background-color: #070B12;
     color: #65E6B4;
+    border: 1px solid #253450;
+    border-radius: 9px;
     padding: 12px;
     font-family: "Consolas";
     font-size: 12px;
-    selection-background-color: #17465C;
-    selection-color: #FFFFFF;
+}
+
+QLineEdit#terminalInput {
+    background-color: #0B1220;
+    color: #65E6B4;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    padding: 10px;
+    font-family: "Consolas";
 }
 
 QLabel#terminalPrompt {
     color: #48DDF5;
     font-family: "Consolas";
-    font-size: 12px;
     font-weight: bold;
-}
-
-QLineEdit#terminalInput {
-    background-color: #17243B;
-    border: 1px solid #304362;
-    border-radius: 8px;
-    color: #E8EEFF;
-    padding: 11px;
-    font-family: "Consolas";
-    font-size: 12px;
-}
-
-QLineEdit#terminalInput:focus {
-    border: 1px solid #48DDF5;
 }
 
 QPushButton#terminalRunButton {
     background-color: #173A55;
-    border: 1px solid #48DDF5;
-    border-radius: 8px;
-    color: #FFFFFF;
-    padding: 9px 20px;
-    font-weight: bold;
-}
-
-QPushButton#terminalRunButton:hover {
-    background-color: #245C79;
+    color: #48DDF5;
+    border: 1px solid #245C79;
+    border-radius: 7px;
+    padding: 9px 15px;
 }
 
 QLabel#terminalStatus {
-    color: #8B9AB8;
+    color: #8995B0;
+    font-size: 11px;
+}
+
+/* ==========================================
+   NOTIFICATION CENTER
+   ========================================== */
+
+QWidget#notificationCenter {
+    background-color: #080B14;
+}
+
+QLabel#notificationTitle {
+    color: #E8EEFF;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#notificationSubtitle {
+    color: #8995B0;
+    font-size: 12px;
+}
+
+QLabel#notificationTotal {
+    color: #DCE8FF;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+QLabel#notificationUnread {
+    color: #48DDF5;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+QFrame#notificationSeparator {
+    color: #253450;
+    background-color: #253450;
+    border: none;
+    max-height: 1px;
+}
+
+QScrollArea#notificationScrollArea {
+    background-color: transparent;
+    border: none;
+}
+
+QWidget#notificationContainer {
+    background-color: transparent;
+}
+
+QFrame#notificationCard {
+    background-color: #131B2F;
+    border: 1px solid #253450;
+    border-radius: 10px;
+}
+
+QFrame#notificationCard[unread="true"] {
+    border: 1px solid #245C79;
+}
+
+QLabel#notificationCardTitle {
+    color: #E8EEFF;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QLabel#notificationCardMessage {
+    color: #B7C5DF;
+    font-size: 12px;
+}
+
+QLabel#notificationCardApplication {
+    color: #48DDF5;
     font-size: 10px;
-    font-family: "Consolas";
+    font-weight: bold;
+}
+
+QLabel#notificationCardTimestamp {
+    color: #8995B0;
+    font-size: 10px;
+}
+
+QLabel#notificationNewIndicator {
+    background-color: #173A55;
+    color: #48DDF5;
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-size: 9px;
+    font-weight: bold;
+}
+
+QLabel#notificationEmptyLabel {
+    color: #8995B0;
+    font-size: 14px;
+    padding: 50px;
+}
+
+QPushButton#notificationMarkReadButton,
+QPushButton#notificationReadButton {
+    background-color: #173A55;
+    color: #48DDF5;
+    border: 1px solid #245C79;
+    border-radius: 6px;
+    padding: 7px 11px;
+}
+
+QPushButton#notificationClearButton,
+QPushButton#notificationDismissButton {
+    background-color: #30202B;
+    color: #FF9AA8;
+    border: 1px solid #603746;
+    border-radius: 6px;
+    padding: 7px 11px;
+}
+
+QPushButton#notificationClearButton:hover,
+QPushButton#notificationDismissButton:hover {
+    background-color: #45212B;
+}
+
+/* ==========================================
+   SYSTEM INFORMATION
+   ========================================== */
+
+QWidget#systemInformation {
+    background-color: #080B14;
+    color: #E8EEFF;
+}
+
+QLabel#systemInfoTitle {
+    color: #E8EEFF;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#systemInfoSubtitle {
+    color: #8995B0;
+    font-size: 12px;
+}
+
+QFrame#systemInfoCard {
+    background-color: #131B2F;
+    border: 1px solid #25334D;
+    border-radius: 12px;
+}
+
+QLabel#systemInfoSectionTitle {
+    color: #48DDF5;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QLabel#systemInfoLabel {
+    color: #8995B0;
+    font-size: 12px;
+}
+
+QLabel#systemInfoValue {
+    color: #E8EEFF;
+    font-size: 12px;
+}
+
+QFrame#systemInfoSeparator {
+    background-color: #25334D;
+    border: none;
+    max-height: 1px;
+}
+
+QPushButton#systemInfoRefresh,
+QPushButton#systemInfoCopy {
+    background-color: #1B2942;
+    color: #48DDF5;
+    border: 1px solid #304966;
+    border-radius: 7px;
+    padding: 9px 14px;
+}
+
+QPushButton#systemInfoRefresh:hover,
+QPushButton#systemInfoCopy:hover {
+    background-color: #263B5A;
+}
+
+QLabel#systemInfoStatus {
+    color: #48DDF5;
+    font-size: 11px;
+}
+
+/* ==========================================
+   TOOLTIPS
+   ========================================== */
+
+QToolTip {
+    background-color: #17243B;
+    color: #E8EEFF;
+    border: 1px solid #48DDF5;
+    border-radius: 5px;
+    padding: 6px;
+}
+
+/* ==========================================
+   MENU AND CONTEXT MENU
+   ========================================== */
+
+QMenu {
+    background-color: #131B2F;
+    color: #E8EEFF;
+    border: 1px solid #304362;
+    padding: 5px;
+}
+
+QMenu::item {
+    padding: 8px 25px 8px 12px;
+    border-radius: 4px;
+}
+
+QMenu::item:selected {
+    background-color: #173A55;
+    color: #48DDF5;
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: #304362;
+    margin: 5px 8px;
+}
+
+/* ==========================================
+   MESSAGE BOXES
+   ========================================== */
+
+QMessageBox {
+    background-color: #131B2F;
+}
+
+QMessageBox QLabel {
+    color: #E8EEFF;
+}
+
+QMessageBox QPushButton {
+    min-width: 75px;
 }
