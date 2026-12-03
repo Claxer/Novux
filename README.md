@@ -1,8 +1,8 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, and System Information implementation.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, and initial Application Launcher implementation.
 
 ## Implemented Features
 
@@ -22,6 +22,16 @@ The project is currently under active development, with its desktop interface, a
 - **Minimize and Maximize** — Control application window states.
 - **Window Closing** — Close individual application windows.
 - **Window Reuse** — Selecting an already-open application activates its existing window.
+
+### Application Launcher
+- **Application Launcher Module** — Introduces a dedicated application launcher interface.
+- **Application Listing** — Organizes available applications into individual application entries.
+- **Application Cards** — Displays application icons, names, descriptions, and categories.
+- **Application Search** — Filters applications using their names, descriptions, or categories.
+- **Application Selection** — Emits an application identifier when an application is selected.
+- **Built-in Application Entries** — Includes entries for Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, and Settings.
+
+*Note: The Application Launcher module has been created. Connecting it to the main desktop interface and testing application launching are still pending.*
 
 ### System Monitor
 - **CPU Usage** — Displays real-time processor usage.
@@ -135,6 +145,7 @@ Novux/
 ├── main.py
 ├── apps/
 │   ├── __init__.py
+│   ├── application_launcher.py
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
@@ -218,6 +229,11 @@ python main.py
 | Desktop Shortcuts | Completed |
 | Application Dock | Completed |
 | Window Management | Completed |
+| Application Launcher Module | Initial Implementation |
+| Application Launcher Search | Implemented in Code |
+| Application Launcher Cards | Implemented in Code |
+| Application Launcher Desktop Integration | Pending |
+| Application Launcher Runtime Testing | Pending |
 | System Monitor | Implemented and Tested |
 | Process Manager | Implemented |
 | File Manager | Expanded Implementation |
@@ -252,7 +268,7 @@ python main.py
 
 Novux is currently in active development. The project has progressed from a basic desktop interface into a desktop environment simulator with multiple built-in applications and system utilities.
 
-The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, and a System Information application.
+The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, and a System Information application. An initial Application Launcher module has also been created.
 
 The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability.
 
@@ -266,9 +282,11 @@ The Notification System introduces a centralized notification manager and a dedi
 
 The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
 
+The Application Launcher introduces a dedicated interface for browsing and searching available Novux applications. Its initial implementation includes application cards with icons, names, descriptions, and categories, along with a search field that filters the application list. The next development step is to integrate the launcher with the main desktop so selected applications can open through the existing window management system.
+
 The desktop stylesheet has also been expanded to support the additional applications and interface elements, including the Notification Center and System Information.
 
-Future development will focus on testing and improving the existing applications, completing the integration of System Settings and notifications, refining appearance customization, and expanding Novux with additional built-in applications and system utilities.
+Future development will focus on testing and improving the existing applications, integrating the Application Launcher, completing the integration of System Settings and notifications, refining appearance customization, and expanding Novux with additional built-in applications and system utilities.
 
 ## License
 
