@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -16,6 +16,8 @@ from apps.settings_manager import SettingsManager
 
 
 class SettingsPanel(QWidget):
+
+    settings_changed = Signal()
 
     def __init__(self, settings_manager=None):
         super().__init__()
@@ -43,7 +45,6 @@ class SettingsPanel(QWidget):
         main_layout.setContentsMargins(20, 20, 20, 20)
         main_layout.setSpacing(18)
 
-        # Navigation sidebar
         self.sidebar = QFrame()
         self.sidebar.setObjectName("settingsSidebar")
         self.sidebar.setFixedWidth(190)
@@ -101,7 +102,6 @@ class SettingsPanel(QWidget):
 
         sidebar_layout.addWidget(version_label)
 
-        # Main content area
         content_frame = QFrame()
         content_frame.setObjectName("settingsContent")
 
@@ -416,16 +416,20 @@ class SettingsPanel(QWidget):
 
     def load_current_settings(self):
 
-        self.startup_combo.blockSignals(True)
-        self.theme_combo.blockSignals(True)
-        self.accent_combo.blockSignals(True)
-        self.wallpaper_combo.blockSignals(True)
+        controls = [
+            self.startup_combo,
+            self.theme_combo,
+            self.accent_combo,
+            self.wallpaper_combo,
+            self.desktop_icons_checkbox,
+            self.clock_checkbox,
+            self.status_checkbox,
+            self.notifications_checkbox,
+            self.confirm_close_checkbox,
+        ]
 
-        self.desktop_icons_checkbox.blockSignals(True)
-        self.clock_checkbox.blockSignals(True)
-        self.status_checkbox.blockSignals(True)
-        self.notifications_checkbox.blockSignals(True)
-        self.confirm_close_checkbox.blockSignals(True)
+        for control in controls:
+            control.blockSignals(True)
 
         startup = self.settings_manager.get_setting(
             "system", "startup_app", "dashboard"
@@ -507,16 +511,8 @@ class SettingsPanel(QWidget):
             )
         )
 
-        self.startup_combo.blockSignals(False)
-        self.theme_combo.blockSignals(False)
-        self.accent_combo.blockSignals(False)
-        self.wallpaper_combo.blockSignals(False)
-
-        self.desktop_icons_checkbox.blockSignals(False)
-        self.clock_checkbox.blockSignals(False)
-        self.status_checkbox.blockSignals(False)
-        self.notifications_checkbox.blockSignals(False)
-        self.confirm_close_checkbox.blockSignals(False)
+        for control in controls:
+            control.blockSignals(False)
 
     # --------------------------------------------------
     # SAVE SETTINGS
@@ -539,6 +535,8 @@ class SettingsPanel(QWidget):
         self.settings_manager.set_setting(
             "system", "startup_app", value
         )
+
+        self.settings_changed.emit()
 
     def save_appearance_settings(self):
 
@@ -579,6 +577,8 @@ class SettingsPanel(QWidget):
             "appearance", "wallpaper", wallpaper
         )
 
+        self.settings_changed.emit()
+
     def save_desktop_settings(self):
 
         self.settings_manager.set_setting(
@@ -599,6 +599,8 @@ class SettingsPanel(QWidget):
             self.status_checkbox.isChecked()
         )
 
+        self.settings_changed.emit()
+
     def save_notification_settings(self):
 
         self.settings_manager.set_setting(
@@ -607,6 +609,8 @@ class SettingsPanel(QWidget):
             self.notifications_checkbox.isChecked()
         )
 
+        self.settings_changed.emit()
+
     def save_system_settings(self):
 
         self.settings_manager.set_setting(
@@ -614,6 +618,8 @@ class SettingsPanel(QWidget):
             "confirm_before_closing",
             self.confirm_close_checkbox.isChecked()
         )
+
+        self.settings_changed.emit()
 
     # --------------------------------------------------
     # RESET SETTINGS
@@ -635,6 +641,7 @@ class SettingsPanel(QWidget):
 
             self.settings_manager.reset_settings()
             self.load_current_settings()
+            self.settings_changed.emit()
 
             QMessageBox.information(
                 self,
