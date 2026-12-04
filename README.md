@@ -1,19 +1,20 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, and initial Application Launcher implementation.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, and Quick Settings implemented and integrated into the main desktop.
 
 ## Implemented Features
 
 ### Desktop Environment
 - **Desktop Interface** — A full-screen desktop environment with a futuristic design.
-- **Top Panel** — Displays system information, status indicators, and a live clock.
+- **Top Panel** — Displays system information, status indicators, application shortcuts, and a live clock.
 - **Desktop Shortcuts** — Provides quick access to available applications.
-- **Application Dock** — A dock for launching applications.
+- **Application Dock** — A dock for launching applications and system utilities.
 - **Dark Theme** — A modern dark interface with cyan and blue accents.
 - **Application Integration** — Connects built-in applications to the desktop environment.
 - **Desktop Settings Integration** — Applies saved preferences to desktop interface elements.
+- **Quick Access Controls** — Provides direct access to the Application Launcher and Quick Settings from the top panel.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -24,14 +25,32 @@ The project is currently under active development, with its desktop interface, a
 - **Window Reuse** — Selecting an already-open application activates its existing window.
 
 ### Application Launcher
-- **Application Launcher Module** — Introduces a dedicated application launcher interface.
+- **Application Launcher Module** — Provides a dedicated application launcher interface.
+- **Desktop Integration** — Opens the launcher from the top panel and application dock.
 - **Application Listing** — Organizes available applications into individual application entries.
 - **Application Cards** — Displays application icons, names, descriptions, and categories.
 - **Application Search** — Filters applications using their names, descriptions, or categories.
 - **Application Selection** — Emits an application identifier when an application is selected.
-- **Built-in Application Entries** — Includes entries for Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, and Settings.
+- **Application Launching** — Opens selected applications through the existing desktop window manager.
+- **Window Integration** — Closes the launcher after an application is selected.
+- **Built-in Application Entries** — Includes Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, and Settings.
 
-*Note: The Application Launcher module has been created. Connecting it to the main desktop interface and testing application launching are still pending.*
+### Quick Settings
+- **Quick Settings Interface** — Provides a dedicated interface for frequently used desktop preferences.
+- **Desktop Integration** — Opens Quick Settings from the top panel and application dock.
+- **System Overview** — Displays CPU and RAM usage through live progress indicators.
+- **Automatic System Updates** — Refreshes CPU and memory information every two seconds.
+- **Manual Refresh** — Allows users to manually refresh system usage information.
+- **Desktop Shortcut Controls** — Enable or disable desktop shortcuts.
+- **Clock Controls** — Enable or disable the desktop clock.
+- **System Status Controls** — Show or hide desktop system status indicators.
+- **Notification Controls** — Enable or disable notifications.
+- **Theme Selection** — Switch between Dark and Light themes.
+- **Accent Color Selection** — Choose between Cyan, Blue, Purple, and Green.
+- **Settings Integration** — Uses the shared Settings Manager to save preference changes.
+- **Live Desktop Updates** — Sends settings change signals to the desktop so supported preferences can be applied immediately.
+
+*Note: Quick Settings has been integrated into the desktop interface. Individual controls and their runtime behavior still require testing.*
 
 ### System Monitor
 - **CPU Usage** — Displays real-time processor usage.
@@ -94,19 +113,20 @@ The project is currently under active development, with its desktop interface, a
 - **Desktop Integration** — Connects desktop visibility preferences to the main desktop interface.
 
 ### Appearance Customization
-- **Appearance Manager** — Introduces a dedicated module for applying saved appearance preferences.
+- **Appearance Manager** — Provides a dedicated module for applying saved appearance preferences.
 - **Theme Selection** — Provides Dark and Light interface options.
 - **Accent Colors** — Offers Cyan, Blue, Purple, and Green accent color choices.
 - **Wallpaper Preferences** — Provides Default, Midnight, and Deep Space desktop background options.
 - **Dynamic QSS Styling** — Updates stylesheet colors based on selected appearance preferences.
 - **Workspace Customization** — Applies the selected background color to the desktop workspace.
+- **Main Stylesheet** — Uses `styles.qss` for the main desktop and application styling.
 - **Settings Stylesheet** — Uses a separate QSS file for styling the System Settings interface.
 - **Persistent Preferences** — Reads saved appearance settings from the centralized JSON configuration.
 
-*Note: Wallpaper choices currently use background colors rather than image files. Appearance customization has been implemented in code but still requires runtime testing and visual refinement.*
+*Note: Wallpaper choices currently use background colors rather than image files. Appearance customization has been implemented in code and still requires further runtime testing and visual refinement.*
 
 ### Notification System
-- **Notification Manager** — Introduces a centralized module for managing desktop notifications.
+- **Notification Manager** — Provides a centralized module for managing desktop notifications.
 - **Notification Center** — Provides a dedicated application window for viewing notifications.
 - **Notification Access** — Adds a notification entry point to the desktop interface.
 - **Unread Notification Count** — Displays an unread notification counter on the desktop.
@@ -116,7 +136,7 @@ The project is currently under active development, with its desktop interface, a
 *Note: Notification display, unread counter updates, and notification generation from other applications still require runtime testing and further integration.*
 
 ### System Information
-- **System Information Interface** — Introduces a dedicated application for viewing computer information.
+- **System Information Interface** — Provides a dedicated application for viewing computer information.
 - **Operating System Details** — Displays operating system and version information.
 - **Processor Information** — Shows processor details and available CPU cores.
 - **Memory Information** — Displays RAM information and usage.
@@ -126,8 +146,6 @@ The project is currently under active development, with its desktop interface, a
 - **System Uptime** — Displays how long the system has been running.
 - **Refresh Information** — Allows users to refresh displayed system information.
 - **Copy System Report** — Provides an option to copy the system information report.
-
-*Note: System Information has been added as an application module and still requires runtime testing.*
 
 ## Technologies Used
 
@@ -146,6 +164,7 @@ Novux/
 ├── apps/
 │   ├── __init__.py
 │   ├── application_launcher.py
+│   ├── quick_settings.py
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
@@ -156,12 +175,12 @@ Novux/
 │   ├── notification_manager.py
 │   ├── notification_center.py
 │   ├── system_information.py
-│   └── file_manager_tools/
-│       ├── __init__.py
-│       ├── file_operations.py
-│       ├── file_properties.py
-│       ├── file_context_menu.py
-│       └── file_search.py
+│   ├── file_manager_tools/
+│   │   ├── __init__.py
+│   │   ├── file_operations.py
+│   │   ├── file_properties.py
+│   │   ├── file_context_menu.py
+│   │   └── file_search.py
 ├── desktop/
 │   ├── __init__.py
 │   └── desktop.py
@@ -229,11 +248,17 @@ python main.py
 | Desktop Shortcuts | Completed |
 | Application Dock | Completed |
 | Window Management | Completed |
-| Application Launcher Module | Initial Implementation |
+| Application Launcher Module | Implemented |
 | Application Launcher Search | Implemented in Code |
 | Application Launcher Cards | Implemented in Code |
-| Application Launcher Desktop Integration | Pending |
+| Application Launcher Desktop Integration | Integrated |
 | Application Launcher Runtime Testing | Pending |
+| Quick Settings Module | Implemented |
+| Quick Settings Desktop Integration | Integrated |
+| Quick Settings System Overview | Implemented in Code |
+| Quick Settings Desktop Controls | Implemented in Code |
+| Quick Settings Appearance Controls | Implemented in Code |
+| Quick Settings Runtime Testing | Pending |
 | System Monitor | Implemented and Tested |
 | Process Manager | Implemented |
 | File Manager | Expanded Implementation |
@@ -259,7 +284,6 @@ python main.py
 | System Information | Initial Implementation |
 | System Information Desktop Integration | Implemented in Code |
 | Expanded Desktop QSS Styling | Implemented |
-| Full Settings Integration | In Progress |
 | Appearance Runtime Testing | Pending |
 | Notification Runtime Testing | Pending |
 | System Information Runtime Testing | Pending |
@@ -268,7 +292,11 @@ python main.py
 
 Novux is currently in active development. The project has progressed from a basic desktop interface into a desktop environment simulator with multiple built-in applications and system utilities.
 
-The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, and a System Information application. An initial Application Launcher module has also been created.
+The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, and a System Information application.
+
+The Application Launcher is integrated into the main desktop interface and provides a dedicated application browsing and search experience. Users can access it from the top panel or application dock and launch available applications through the existing window management system.
+
+Quick Settings has also been integrated into the desktop. It provides quick access to system usage information, desktop visibility controls, notification preferences, theme selection, and accent color customization. It uses the shared Settings Manager to store preference changes.
 
 The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability.
 
@@ -282,11 +310,7 @@ The Notification System introduces a centralized notification manager and a dedi
 
 The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
 
-The Application Launcher introduces a dedicated interface for browsing and searching available Novux applications. Its initial implementation includes application cards with icons, names, descriptions, and categories, along with a search field that filters the application list. The next development step is to integrate the launcher with the main desktop so selected applications can open through the existing window management system.
-
-The desktop stylesheet has also been expanded to support the additional applications and interface elements, including the Notification Center and System Information.
-
-Future development will focus on testing and improving the existing applications, integrating the Application Launcher, completing the integration of System Settings and notifications, refining appearance customization, and expanding Novux with additional built-in applications and system utilities.
+Future development will focus on testing and improving the existing applications, completing runtime testing of the Application Launcher and Quick Settings, refining appearance customization, improving notification integration, and expanding Novux with additional built-in applications and system utilities.
 
 ## License
 
