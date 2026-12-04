@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QMdiSubWindow,
 )
 
+from apps.application_launcher import ApplicationLauncher
 from apps.system_monitor import SystemMonitor
 from apps.process_manager import ProcessManager
 from apps.file_manager import FileManager
@@ -23,6 +24,7 @@ from apps.appearance_manager import AppearanceManager
 from apps.notification_manager import NotificationManager
 from apps.notification_center import NotificationCenter
 from apps.system_information import SystemInformation
+from apps.quick_settings import QuickSettings
 
 
 class NovuxDesktop(QWidget):
@@ -133,6 +135,32 @@ class NovuxDesktop(QWidget):
         logo = QLabel("✦  NOVUX")
         logo.setObjectName("logo")
 
+        # Application launcher button
+        self.launcher_button = QPushButton("▦  Apps")
+        self.launcher_button.setObjectName("launcherButton")
+        self.launcher_button.setToolTip(
+            "Open Application Launcher"
+        )
+
+        self.launcher_button.clicked.connect(
+            lambda: self.open_application("launcher")
+        )
+
+        # Quick Settings button
+        self.quick_settings_button = QPushButton(
+            "⚙  Quick Settings"
+        )
+        self.quick_settings_button.setObjectName(
+            "quickSettingsButton"
+        )
+        self.quick_settings_button.setToolTip(
+            "Open Quick Settings"
+        )
+
+        self.quick_settings_button.clicked.connect(
+            lambda: self.open_application("quick_settings")
+        )
+
         # System status
         self.system_status_label = QLabel(
             "● SYSTEM ONLINE"
@@ -142,6 +170,8 @@ class NovuxDesktop(QWidget):
         )
 
         layout.addWidget(logo)
+        layout.addWidget(self.launcher_button)
+        layout.addWidget(self.quick_settings_button)
         layout.addSpacing(10)
         layout.addWidget(self.system_status_label)
 
@@ -250,12 +280,14 @@ class NovuxDesktop(QWidget):
         layout.setSpacing(10)
 
         applications = [
+            ("▦", "Apps", "launcher"),
             ("⌂", "Home", "home"),
             ("▣", "Files", "files"),
             ("⌘", "Terminal", "terminal"),
             ("▤", "Processes", "processes"),
             ("◉", "Monitor", "monitor"),
             ("ⓘ", "System Info", "system_info"),
+            ("⚙", "Quick Settings", "quick_settings"),
             ("🔔", "Notifications", "notifications"),
             ("⚙", "Settings", "settings"),
         ]
@@ -359,6 +391,23 @@ class NovuxDesktop(QWidget):
         return content
 
     # ==========================================
+    # APPLICATION LAUNCHER INTEGRATION
+    # ==========================================
+
+    def launch_from_launcher(self, app_id):
+
+        launcher = self.sender()
+
+        # Close the launcher window after selection
+        for window in self.workspace.subWindowList():
+
+            if window.widget() is launcher:
+                window.close()
+                break
+
+        self.open_application(app_id)
+
+    # ==========================================
     # APPLICATION WINDOW MANAGEMENT
     # ==========================================
 
@@ -384,6 +433,8 @@ class NovuxDesktop(QWidget):
 
         applications = {
             "home": "Novux Dashboard",
+            "launcher": "Application Launcher",
+            "quick_settings": "Quick Settings",
             "files": "File Manager",
             "terminal": "Novux Terminal",
             "processes": "Process Manager",
@@ -405,7 +456,25 @@ class NovuxDesktop(QWidget):
         window.setWindowTitle(title)
 
         # Load the selected application
-        if app_id == "files":
+        if app_id == "launcher":
+
+            content = ApplicationLauncher()
+
+            content.app_selected.connect(
+                self.launch_from_launcher
+            )
+
+        elif app_id == "quick_settings":
+
+            content = QuickSettings(
+                self.settings_manager
+            )
+
+            content.settings_changed.connect(
+                self.apply_settings
+            )
+
+        elif app_id == "files":
 
             content = FileManager()
 
@@ -458,6 +527,8 @@ class NovuxDesktop(QWidget):
             "system_info",
             "settings",
             "notifications",
+            "launcher",
+            "quick_settings",
         ):
 
             window.setMinimumSize(650, 450)
@@ -580,8 +651,7 @@ class NovuxDesktop(QWidget):
             show_status
         )
 
-        # Notification button visibility follows
-        # the notification preference.
+        # Notification button visibility
         notifications_enabled = self.settings_manager.get_setting(
             "system",
             "notifications_enabled",
