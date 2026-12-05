@@ -1,8 +1,8 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, and Quick Settings implemented and integrated into the main desktop.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, and System Power Menu implemented and integrated into the main desktop.
 
 ## Implemented Features
 
@@ -14,7 +14,7 @@ The project is currently under active development, with its desktop interface, a
 - **Dark Theme** — A modern dark interface with cyan and blue accents.
 - **Application Integration** — Connects built-in applications to the desktop environment.
 - **Desktop Settings Integration** — Applies saved preferences to desktop interface elements.
-- **Quick Access Controls** — Provides direct access to the Application Launcher and Quick Settings from the top panel.
+- **Quick Access Controls** — Provides direct access to the Application Launcher, Quick Settings, and Power Menu from the top panel.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -51,6 +51,19 @@ The project is currently under active development, with its desktop interface, a
 - **Live Desktop Updates** — Sends settings change signals to the desktop so supported preferences can be applied immediately.
 
 *Note: Quick Settings has been integrated into the desktop interface. Individual controls and their runtime behavior still require testing.*
+
+### System Power Menu
+- **Power Menu Module** — Provides a dedicated interface for managing the Novux desktop session.
+- **Desktop Integration** — Opens the Power Menu through a dedicated button on the top panel.
+- **Lock Screen Option** — Provides a simulated lock screen action.
+- **Sleep Mode Option** — Provides a simulated sleep mode action.
+- **Restart Novux** — Requests confirmation before restarting the Novux application.
+- **Shut Down Novux** — Requests confirmation before closing the Novux application.
+- **Action Signals** — Uses signals to communicate selected power actions to the main desktop.
+- **Confirmation Dialogs** — Helps prevent accidental restarts and shutdowns.
+- **Application-Level Power Management** — Power actions operate on the Novux application rather than shutting down or restarting Windows.
+
+*Note: Lock Screen and Sleep Mode currently display simulated responses. They do not yet lock the Windows session or suspend the computer. Restart and Shut Down are designed to restart or close Novux only. Runtime testing is still required.*
 
 ### System Monitor
 - **CPU Usage** — Displays real-time processor usage.
@@ -165,6 +178,7 @@ Novux/
 │   ├── __init__.py
 │   ├── application_launcher.py
 │   ├── quick_settings.py
+│   ├── power_menu.py
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
@@ -259,6 +273,13 @@ python main.py
 | Quick Settings Desktop Controls | Implemented in Code |
 | Quick Settings Appearance Controls | Implemented in Code |
 | Quick Settings Runtime Testing | Pending |
+| System Power Menu | Implemented |
+| Power Menu Desktop Integration | Integrated in Code |
+| Lock Screen Action | Simulated |
+| Sleep Mode Action | Simulated |
+| Restart Novux Action | Implemented in Code |
+| Shut Down Novux Action | Implemented in Code |
+| Power Menu Runtime Testing | Pending |
 | System Monitor | Implemented and Tested |
 | Process Manager | Implemented |
 | File Manager | Expanded Implementation |
@@ -292,7 +313,7 @@ python main.py
 
 Novux is currently in active development. The project has progressed from a basic desktop interface into a desktop environment simulator with multiple built-in applications and system utilities.
 
-The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, and a System Information application.
+The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu.
 
 The Application Launcher is integrated into the main desktop interface and provides a dedicated application browsing and search experience. Users can access it from the top panel or application dock and launch available applications through the existing window management system.
 
@@ -310,8 +331,4 @@ The Notification System introduces a centralized notification manager and a dedi
 
 The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
 
-Future development will focus on testing and improving the existing applications, completing runtime testing of the Application Launcher and Quick Settings, refining appearance customization, improving notification integration, and expanding Novux with additional built-in applications and system utilities.
-
-## License
-
-This project is currently under development. License details will be added in a future update.
+The System Power Menu adds a dedicated power interface accessible from the desktop's top panel. It provides options for simulated locking and sleep behavior, restarting Novux, and shutting down the Novux application. Confirmation dialogs are included for restart and shutdown actions. These features are designed to manage the Novux application and
