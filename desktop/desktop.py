@@ -1,6 +1,9 @@
+import os
+import sys
+
 from datetime import datetime
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QProcess
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QWidget,
@@ -11,6 +14,8 @@ from PySide6.QtWidgets import (
     QFrame,
     QMdiArea,
     QMdiSubWindow,
+    QApplication,
+    QMessageBox,
 )
 
 from apps.application_launcher import ApplicationLauncher
@@ -25,6 +30,7 @@ from apps.notification_manager import NotificationManager
 from apps.notification_center import NotificationCenter
 from apps.system_information import SystemInformation
 from apps.quick_settings import QuickSettings
+from apps.power_menu import PowerMenu
 
 
 class NovuxDesktop(QWidget):
@@ -161,6 +167,17 @@ class NovuxDesktop(QWidget):
             lambda: self.open_application("quick_settings")
         )
 
+        # Power Menu button
+        self.power_button = QPushButton("⏻  Power")
+        self.power_button.setObjectName("powerButton")
+        self.power_button.setToolTip(
+            "Open Novux Power Menu"
+        )
+
+        self.power_button.clicked.connect(
+            self.open_power_menu
+        )
+
         # System status
         self.system_status_label = QLabel(
             "● SYSTEM ONLINE"
@@ -172,6 +189,7 @@ class NovuxDesktop(QWidget):
         layout.addWidget(logo)
         layout.addWidget(self.launcher_button)
         layout.addWidget(self.quick_settings_button)
+        layout.addWidget(self.power_button)
         layout.addSpacing(10)
         layout.addWidget(self.system_status_label)
 
@@ -327,6 +345,8 @@ class NovuxDesktop(QWidget):
                     "Personalized Workspace",
                     "Notification Center",
                     "System Information",
+                    "Application Launcher",
+                    "Quick Settings",
                 ],
             },
         }
@@ -565,6 +585,113 @@ class NovuxDesktop(QWidget):
         self.workspace.setActiveSubWindow(
             window
         )
+
+    # ==========================================
+    # POWER MENU INTEGRATION
+    # ==========================================
+
+    def open_power_menu(self):
+
+        self.power_menu = PowerMenu(self)
+
+        self.power_menu.action_requested.connect(
+            self.handle_power_action
+        )
+
+        self.power_menu.exec()
+
+    def handle_power_action(self, action):
+
+        if action == "lock":
+
+            QMessageBox.information(
+                self,
+                "Novux Lock Screen",
+                "Novux session locked.\n\n"
+                "This is currently a simulated lock screen."
+            )
+
+        elif action == "sleep":
+
+            QMessageBox.information(
+                self,
+                "Novux Sleep Mode",
+                "Novux has entered simulated sleep mode."
+            )
+
+        elif action == "restart":
+
+            self.restart_novux()
+
+        elif action == "shutdown":
+
+            self.shutdown_novux()
+
+    # ==========================================
+    # RESTART NOVUX
+    # ==========================================
+
+    def restart_novux(self):
+
+        confirmation = QMessageBox.question(
+            self,
+            "Restart Novux",
+            "Are you sure you want to restart Novux?",
+            QMessageBox.StandardButton.Yes |
+            QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+
+        if confirmation != QMessageBox.StandardButton.Yes:
+            return
+
+        script_path = os.path.abspath(sys.argv[0])
+
+        arguments = [
+            script_path,
+            *sys.argv[1:]
+        ]
+
+        result = QProcess.startDetached(
+            sys.executable,
+            arguments,
+            os.getcwd()
+        )
+
+        # PySide6 can return a tuple containing
+        # the success state and process ID.
+        if isinstance(result, tuple):
+            started = result[0]
+        else:
+            started = result
+
+        if started:
+            QApplication.quit()
+
+        else:
+            QMessageBox.warning(
+                self,
+                "Restart Failed",
+                "Novux could not restart automatically."
+            )
+
+    # ==========================================
+    # SHUT DOWN NOVUX
+    # ==========================================
+
+    def shutdown_novux(self):
+
+        confirmation = QMessageBox.question(
+            self,
+            "Shut Down Novux",
+            "Are you sure you want to close Novux?",
+            QMessageBox.StandardButton.Yes |
+            QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+
+        if confirmation == QMessageBox.StandardButton.Yes:
+            QApplication.quit()
 
     # ==========================================
     # NOTIFICATION INTEGRATION
