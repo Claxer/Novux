@@ -12,6 +12,15 @@ class NotificationManager(QObject):
     notification_added = Signal(object)
     notifications_changed = Signal()
 
+    MAX_NOTIFICATIONS = 100
+
+    CATEGORIES = [
+        "System",
+        "Applications",
+        "Security",
+        "Updates"
+    ]
+
     def __init__(self, settings_manager=None):
         super().__init__()
 
@@ -68,10 +77,57 @@ class NotificationManager(QObject):
 
                 data = json.load(file)
 
-                if isinstance(data, list):
-                    self.notifications = data
-                else:
-                    self.notifications = []
+            if not isinstance(data, list):
+                self.notifications = []
+                return
+
+            valid_notifications = []
+
+            for notification in data:
+
+                if not isinstance(notification, dict):
+                    continue
+
+                if not notification.get("id"):
+                    continue
+
+                notification.setdefault(
+                    "title",
+                    "Notification"
+                )
+
+                notification.setdefault(
+                    "message",
+                    ""
+                )
+
+                notification.setdefault(
+                    "application",
+                    "Novux"
+                )
+
+                notification.setdefault(
+                    "category",
+                    "System"
+                )
+
+                notification.setdefault(
+                    "timestamp",
+                    datetime.now().isoformat(
+                        timespec="seconds"
+                    )
+                )
+
+                notification.setdefault(
+                    "read",
+                    False
+                )
+
+                valid_notifications.append(notification)
+
+            self.notifications = valid_notifications[
+                :self.MAX_NOTIFICATIONS
+            ]
 
         except (OSError, json.JSONDecodeError):
             self.notifications = []
@@ -115,12 +171,17 @@ class NotificationManager(QObject):
         if not self.notifications_enabled():
             return None
 
+        category = str(category)
+
+        if category not in self.CATEGORIES:
+            category = "System"
+
         notification = {
             "id": str(uuid.uuid4()),
             "title": str(title),
             "message": str(message),
             "application": str(application),
-            "category": str(category),
+            "category": category,
             "timestamp": datetime.now().isoformat(
                 timespec="seconds"
             ),
@@ -132,8 +193,9 @@ class NotificationManager(QObject):
             notification
         )
 
-        # Keep the most recent 100 notifications.
-        self.notifications = self.notifications[:100]
+        self.notifications = self.notifications[
+            :self.MAX_NOTIFICATIONS
+        ]
 
         self.save_notifications()
 
@@ -153,6 +215,48 @@ class NotificationManager(QObject):
 
         return list(self.notifications)
 
+    def get_latest_notifications(self, limit=10):
+
+        limit = max(0, int(limit))
+
+        return list(
+            self.notifications[:limit]
+        )
+
+    def get_notifications_by_category(self, category):
+
+        if category == "All":
+            return self.get_notifications()
+
+        return [
+            notification
+            for notification in self.notifications
+            if notification.get("category") == category
+        ]
+
+    def search_notifications(self, query):
+
+        query = str(query).strip().lower()
+
+        if not query:
+            return self.get_notifications()
+
+        results = []
+
+        for notification in self.notifications:
+
+            searchable_text = " ".join([
+                str(notification.get("title", "")),
+                str(notification.get("message", "")),
+                str(notification.get("application", "")),
+                str(notification.get("category", ""))
+            ]).lower()
+
+            if query in searchable_text:
+                results.append(notification)
+
+        return results
+
     def get_unread_count(self):
 
         return sum(
@@ -161,8 +265,25 @@ class NotificationManager(QObject):
             if not notification.get("read", False)
         )
 
+    def get_category_counts(self):
+
+        counts = {
+            "All": len(self.notifications),
+            "Unread": self.get_unread_count()
+        }
+
+        for category in self.CATEGORIES:
+
+            counts[category] = sum(
+                1
+                for notification in self.notifications
+                if notification.get("category") == category
+            )
+
+        return counts
+
     # ==========================================
-    # MARK AS READ
+    # MARK AS READ / UNREAD
     # ==========================================
 
     def mark_as_read(self, notification_id):
@@ -170,6 +291,9 @@ class NotificationManager(QObject):
         for notification in self.notifications:
 
             if notification.get("id") == notification_id:
+
+                if notification.get("read", False):
+                    return True
 
                 notification["read"] = True
 
@@ -180,13 +304,37 @@ class NotificationManager(QObject):
 
         return False
 
-    def mark_all_as_read(self):
+    def mark_as_unread(self, notification_id):
 
         for notification in self.notifications:
-            notification["read"] = True
 
-        self.save_notifications()
-        self.notifications_changed.emit()
+            if notification.get("id") == notification_id:
+
+                if not notification.get("read", False):
+                    return True
+
+                notification["read"] = False
+
+                self.save_notifications()
+                self.notifications_changed.emit()
+
+                return True
+
+        return False
+
+    def mark_all_as_read(self):
+
+        changed = False
+
+        for notification in self.notifications:
+
+            if not notification.get("read", False):
+                notification["read"] = True
+                changed = True
+
+        if changed:
+            self.save_notifications()
+            self.notifications_changed.emit()
 
     # ==========================================
     # REMOVE NOTIFICATIONS
@@ -213,7 +361,25 @@ class NotificationManager(QObject):
 
     def clear_notifications(self):
 
+        if not self.notifications:
+            return
+
         self.notifications.clear()
 
         self.save_notifications()
         self.notifications_changed.emit()
+
+    def clear_notifications_by_category(self, category):
+
+        original_count = len(self.notifications)
+
+        self.notifications = [
+            notification
+            for notification in self.notifications
+            if notification.get("category") != category
+        ]
+
+        if len(self.notifications) != original_count:
+
+            self.save_notifications()
+            self.notifications_changed.emit()
