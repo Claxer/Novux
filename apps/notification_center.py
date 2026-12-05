@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (
     QPushButton,
     QFrame,
     QScrollArea,
+    QLineEdit,
+    QComboBox,
 )
 
 
@@ -18,6 +20,7 @@ class NotificationCenter(QWidget):
         super().__init__()
 
         self.notification_manager = notification_manager
+        self.active_category = "All"
 
         self.setObjectName("notificationCenter")
         self.setMinimumSize(650, 500)
@@ -34,11 +37,10 @@ class NotificationCenter(QWidget):
 
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(24, 22, 24, 22)
-        main_layout.setSpacing(16)
+        main_layout.setSpacing(14)
 
         # Header
         header_layout = QHBoxLayout()
-
         title_layout = QVBoxLayout()
 
         self.title_label = QLabel("Notification Center")
@@ -56,13 +58,17 @@ class NotificationCenter(QWidget):
         header_layout.addStretch()
 
         self.mark_read_button = QPushButton("Mark All Read")
-        self.mark_read_button.setObjectName("notificationMarkReadButton")
+        self.mark_read_button.setObjectName(
+            "notificationMarkReadButton"
+        )
         self.mark_read_button.clicked.connect(
             self.mark_all_as_read
         )
 
         self.clear_button = QPushButton("Clear All")
-        self.clear_button.setObjectName("notificationClearButton")
+        self.clear_button.setObjectName(
+            "notificationClearButton"
+        )
         self.clear_button.clicked.connect(
             self.clear_all_notifications
         )
@@ -72,7 +78,7 @@ class NotificationCenter(QWidget):
 
         main_layout.addLayout(header_layout)
 
-        # Notification summary
+        # Summary
         summary_layout = QHBoxLayout()
 
         self.total_label = QLabel("0 Notifications")
@@ -87,6 +93,50 @@ class NotificationCenter(QWidget):
 
         main_layout.addLayout(summary_layout)
 
+        # Search
+        self.search_input = QLineEdit()
+        self.search_input.setObjectName("notificationSearch")
+        self.search_input.setPlaceholderText(
+            "Search notifications..."
+        )
+
+        self.search_input.textChanged.connect(
+            self.refresh_notifications
+        )
+
+        main_layout.addWidget(self.search_input)
+
+        # Category filters
+        filter_layout = QHBoxLayout()
+
+        self.category_filter = QComboBox()
+        self.category_filter.setObjectName(
+            "notificationCategoryFilter"
+        )
+
+        self.category_filter.addItems([
+            "All",
+            "Unread",
+            "System",
+            "Applications",
+            "Security",
+            "Updates"
+        ])
+
+        self.category_filter.currentTextChanged.connect(
+            self.change_category
+        )
+
+        filter_layout.addWidget(
+            QLabel("Filter:")
+        )
+        filter_layout.addWidget(
+            self.category_filter
+        )
+        filter_layout.addStretch()
+
+        main_layout.addLayout(filter_layout)
+
         # Separator
         separator = QFrame()
         separator.setFrameShape(QFrame.Shape.HLine)
@@ -94,10 +144,13 @@ class NotificationCenter(QWidget):
 
         main_layout.addWidget(separator)
 
-        # Scrollable notification list
+        # Notification list
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
-        self.scroll_area.setObjectName("notificationScrollArea")
+        self.scroll_area.setObjectName(
+            "notificationScrollArea"
+        )
+
         self.scroll_area.setHorizontalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff
         )
@@ -136,6 +189,15 @@ class NotificationCenter(QWidget):
         )
 
     # ==========================================
+    # CATEGORY FILTER
+    # ==========================================
+
+    def change_category(self, category):
+
+        self.active_category = category
+        self.refresh_notifications()
+
+    # ==========================================
     # REFRESH NOTIFICATIONS
     # ==========================================
 
@@ -149,7 +211,7 @@ class NotificationCenter(QWidget):
             if widget:
                 widget.deleteLater()
 
-        notifications = (
+        all_notifications = (
             self.notification_manager.get_notifications()
         )
 
@@ -158,7 +220,7 @@ class NotificationCenter(QWidget):
         )
 
         self.total_label.setText(
-            f"{len(notifications)} Notifications"
+            f"{len(all_notifications)} Notifications"
         )
 
         self.unread_label.setText(
@@ -170,14 +232,51 @@ class NotificationCenter(QWidget):
         )
 
         self.clear_button.setEnabled(
-            len(notifications) > 0
+            len(all_notifications) > 0
         )
+
+        # Apply category filter
+        if self.active_category == "Unread":
+
+            notifications = [
+                item
+                for item in all_notifications
+                if not item.get("read", False)
+            ]
+
+        elif self.active_category == "All":
+
+            notifications = all_notifications
+
+        else:
+
+            notifications = [
+                item
+                for item in all_notifications
+                if item.get("category") == self.active_category
+            ]
+
+        # Apply search
+        query = self.search_input.text().strip().lower()
+
+        if query:
+
+            notifications = [
+                item
+                for item in notifications
+                if query in " ".join([
+                    str(item.get("title", "")),
+                    str(item.get("message", "")),
+                    str(item.get("application", "")),
+                    str(item.get("category", ""))
+                ]).lower()
+            ]
 
         if not notifications:
 
             empty_label = QLabel(
-                "You're all caught up.\n"
-                "New notifications will appear here."
+                "No notifications found.\n"
+                "Try another filter or search."
             )
 
             empty_label.setObjectName(
@@ -221,7 +320,6 @@ class NotificationCenter(QWidget):
         title = QLabel(
             notification.get("title", "Notification")
         )
-
         title.setObjectName("notificationCardTitle")
 
         top_layout.addWidget(title)
@@ -242,7 +340,6 @@ class NotificationCenter(QWidget):
         message = QLabel(
             notification.get("message", "")
         )
-
         message.setObjectName("notificationCardMessage")
         message.setWordWrap(True)
 
@@ -254,9 +351,15 @@ class NotificationCenter(QWidget):
         application = QLabel(
             notification.get("application", "Novux")
         )
-
         application.setObjectName(
             "notificationCardApplication"
+        )
+
+        category = QLabel(
+            notification.get("category", "System")
+        )
+        category.setObjectName(
+            "notificationCardCategory"
         )
 
         timestamp = QLabel(
@@ -264,12 +367,12 @@ class NotificationCenter(QWidget):
                 notification.get("timestamp", "")
             )
         )
-
         timestamp.setObjectName(
             "notificationCardTimestamp"
         )
 
         info_layout.addWidget(application)
+        info_layout.addWidget(category)
         info_layout.addStretch()
         info_layout.addWidget(timestamp)
 
@@ -277,12 +380,25 @@ class NotificationCenter(QWidget):
 
         # Action buttons
         action_layout = QHBoxLayout()
-
         action_layout.addStretch()
 
         notification_id = notification.get("id")
 
-        if not notification.get("read", False):
+        if notification.get("read", False):
+
+            unread_button = QPushButton("Mark Unread")
+            unread_button.setObjectName(
+                "notificationReadButton"
+            )
+
+            unread_button.clicked.connect(
+                lambda checked=False, nid=notification_id:
+                self.notification_manager.mark_as_unread(nid)
+            )
+
+            action_layout.addWidget(unread_button)
+
+        else:
 
             read_button = QPushButton("Mark as Read")
             read_button.setObjectName(
@@ -310,10 +426,10 @@ class NotificationCenter(QWidget):
 
         card_layout.addLayout(action_layout)
 
-        if not notification.get("read", False):
-            card.setProperty("unread", True)
-        else:
-            card.setProperty("unread", False)
+        card.setProperty(
+            "unread",
+            not notification.get("read", False)
+        )
 
         return card
 
@@ -327,7 +443,9 @@ class NotificationCenter(QWidget):
 
             date = datetime.fromisoformat(timestamp)
 
-            return date.strftime("%b %d, %Y  |  %I:%M %p")
+            return date.strftime(
+                "%b %d, %Y  |  %I:%M %p"
+            )
 
         except (ValueError, TypeError):
 
