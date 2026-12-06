@@ -840,3 +840,69 @@ QMessageBox QLabel {
 QMessageBox QPushButton {
     min-width: 75px;
 }
+
+/* ==========================================
+   NOVUX DESKTOP WIDGETS
+========================================== */
+
+QWidget#desktopWidgets {
+    background-color: #0B1020;
+    color: #E8EEFF;
+}
+
+QFrame#widgetCard {
+    background-color: #131B2F;
+    border: 1px solid #263750;
+    border-radius: 14px;
+}
+
+QLabel#widgetTitle {
+    color: #E8EEFF;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+QLabel#widgetSubtitle {
+    color: #8C9BB8;
+    font-size: 13px;
+}
+
+QLabel#widgetHeading {
+    color: #48DDF5;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QLabel#widgetClock {
+    color: #FFFFFF;
+    font-size: 43px;
+    font-weight: bold;
+}
+
+QLabel#widgetDate {
+    color: #8C9BB8;
+    font-size: 14px;
+}
+
+QLabel#widgetValue {
+    color: #E8EEFF;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+QLabel#widgetInfo {
+    color: #8C9BB8;
+    font-size: 12px;
+}
+
+QProgressBar {
+    background-color: #080B14;
+    border: none;
+    border-radius: 4px;
+}
+
+QProgressBar::chunk {
+    background-color: #48DDF5;
+    border-radius: 4px;
+}
