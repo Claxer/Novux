@@ -1,8 +1,8 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, and System Power Menu implemented and integrated into the main desktop.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, and System Power Menu implemented. The Desktop Widget Center module has also been added and is awaiting desktop integration and runtime testing.
 
 ## Implemented Features
 
@@ -160,6 +160,21 @@ The project is currently under active development, with its desktop interface, a
 - **Refresh Information** — Allows users to refresh displayed system information.
 - **Copy System Report** — Provides an option to copy the system information report.
 
+### Desktop Widget Center
+- **Desktop Widget Module** — Introduces a dedicated widget interface for displaying useful system information.
+- **Digital Clock** — Displays the current time with a live clock.
+- **Date Display** — Shows the current date.
+- **CPU Usage Widget** — Displays processor utilization through a progress indicator.
+- **Memory Usage Widget** — Displays RAM utilization and memory information.
+- **Storage Usage Widget** — Displays system drive utilization.
+- **System Information Widget** — Presents additional system details.
+- **System Uptime** — Displays how long the computer has been running.
+- **Automatic Updates** — Refreshes clock and system resource information every two seconds.
+- **Manual Refresh** — Includes a refresh control for updating displayed information.
+- **Widget Card Layout** — Organizes information into separate cards using the Novux dark visual style.
+
+*Note: The Desktop Widget Center module has been added in code. Desktop integration and runtime testing are still pending.*
+
 ## Technologies Used
 
 - **Python 3.14** — Main programming language.
@@ -179,6 +194,7 @@ Novux/
 │   ├── application_launcher.py
 │   ├── quick_settings.py
 │   ├── power_menu.py
+│   ├── desktop_widgets.py
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
@@ -304,6 +320,13 @@ python main.py
 | Notification Settings Integration | Implemented in Code |
 | System Information | Initial Implementation |
 | System Information Desktop Integration | Implemented in Code |
+| Desktop Widget Center Module | Added in Code |
+| Desktop Widget Clock and Date | Implemented in Code |
+| Desktop Widget CPU, RAM, and Storage | Implemented in Code |
+| Desktop Widget System Information | Implemented in Code |
+| Desktop Widget Automatic Refresh | Implemented in Code |
+| Desktop Widget Desktop Integration | Pending |
+| Desktop Widget Runtime Testing | Pending |
 | Expanded Desktop QSS Styling | Implemented |
 | Appearance Runtime Testing | Pending |
 | Notification Runtime Testing | Pending |
@@ -331,4 +354,8 @@ The Notification System introduces a centralized notification manager and a dedi
 
 The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
 
-The System Power Menu adds a dedicated power interface accessible from the desktop's top panel. It provides options for simulated locking and sleep behavior, restarting Novux, and shutting down the Novux application. Confirmation dialogs are included for restart and shutdown actions. These features are designed to manage the Novux application and
+The System Power Menu adds a dedicated power interface accessible from the desktop's top panel. It provides options for simulated locking and sleep behavior, restarting Novux, and shutting down the Novux application. Confirmation dialogs are included for restart and shutdown actions. These features are designed to manage the Novux application and do not directly control Windows power states.
+
+The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
+
+Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, and expanding the functionality of the desktop environment.
