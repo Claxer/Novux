@@ -3,8 +3,8 @@ import sys
 
 from datetime import datetime
 
-from PySide6.QtCore import Qt, QTimer, QProcess
-from PySide6.QtGui import QColor
+from PySide6.QtCore import Qt, QTimer, QProcess, QUrl
+from PySide6.QtGui import QColor, QKeySequence, QShortcut, QDesktopServices
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from apps.application_launcher import ApplicationLauncher
+from apps.universal_search import UniversalSearch
 from apps.system_monitor import SystemMonitor
 from apps.process_manager import ProcessManager
 from apps.file_manager import FileManager
@@ -36,6 +37,7 @@ from apps.power_menu import PowerMenu
 class NovuxDesktop(QWidget):
 
     def __init__(self):
+
         super().__init__()
 
         self.setWindowTitle("Novux")
@@ -57,6 +59,9 @@ class NovuxDesktop(QWidget):
 
         self.setup_ui()
 
+        # Universal Search keyboard shortcut
+        self.setup_search_shortcut()
+
         # Listen for notification changes
         self.notification_manager.notifications_changed.connect(
             self.update_notification_indicator
@@ -74,7 +79,11 @@ class NovuxDesktop(QWidget):
     def setup_ui(self):
 
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(24, 16, 24, 18)
+
+        main_layout.setContentsMargins(
+            24, 16, 24, 18
+        )
+
         main_layout.setSpacing(14)
 
         main_layout.addWidget(
@@ -124,6 +133,43 @@ class NovuxDesktop(QWidget):
         )
 
     # ==========================================
+    # UNIVERSAL SEARCH SHORTCUT
+    # ==========================================
+
+    def setup_search_shortcut(self):
+
+        self.search_shortcut = QShortcut(
+            QKeySequence("Ctrl+Space"),
+            self
+        )
+
+        self.search_shortcut.setContext(
+            Qt.ShortcutContext.ApplicationShortcut
+        )
+
+        self.search_shortcut.activated.connect(
+            self.open_universal_search
+        )
+
+    def open_universal_search(self):
+
+        self.open_application("universal_search")
+
+        # Focus the search field after the window opens
+        for window in self.workspace.subWindowList():
+
+            if window.property("app_id") == "universal_search":
+
+                search_widget = window.widget()
+
+                if hasattr(search_widget, "search_input"):
+
+                    search_widget.search_input.setFocus()
+                    search_widget.search_input.selectAll()
+
+                break
+
+    # ==========================================
     # TOP SYSTEM PANEL
     # ==========================================
 
@@ -134,7 +180,11 @@ class NovuxDesktop(QWidget):
         panel.setFixedHeight(58)
 
         layout = QHBoxLayout(panel)
-        layout.setContentsMargins(20, 0, 20, 0)
+
+        layout.setContentsMargins(
+            20, 0, 20, 0
+        )
+
         layout.setSpacing(15)
 
         # Logo
@@ -142,8 +192,14 @@ class NovuxDesktop(QWidget):
         logo.setObjectName("logo")
 
         # Application launcher button
-        self.launcher_button = QPushButton("▦  Apps")
-        self.launcher_button.setObjectName("launcherButton")
+        self.launcher_button = QPushButton(
+            "▦  Apps"
+        )
+
+        self.launcher_button.setObjectName(
+            "launcherButton"
+        )
+
         self.launcher_button.setToolTip(
             "Open Application Launcher"
         )
@@ -156,9 +212,11 @@ class NovuxDesktop(QWidget):
         self.quick_settings_button = QPushButton(
             "⚙  Quick Settings"
         )
+
         self.quick_settings_button.setObjectName(
             "quickSettingsButton"
         )
+
         self.quick_settings_button.setToolTip(
             "Open Quick Settings"
         )
@@ -168,8 +226,14 @@ class NovuxDesktop(QWidget):
         )
 
         # Power Menu button
-        self.power_button = QPushButton("⏻  Power")
-        self.power_button.setObjectName("powerButton")
+        self.power_button = QPushButton(
+            "⏻  Power"
+        )
+
+        self.power_button.setObjectName(
+            "powerButton"
+        )
+
         self.power_button.setToolTip(
             "Open Novux Power Menu"
         )
@@ -182,6 +246,7 @@ class NovuxDesktop(QWidget):
         self.system_status_label = QLabel(
             "● SYSTEM ONLINE"
         )
+
         self.system_status_label.setObjectName(
             "systemStatus"
         )
@@ -199,6 +264,7 @@ class NovuxDesktop(QWidget):
         self.cpu_status_label = QLabel(
             "CPU  •  MONITORING"
         )
+
         self.cpu_status_label.setObjectName(
             "statusLabel"
         )
@@ -207,6 +273,7 @@ class NovuxDesktop(QWidget):
         self.ram_status_label = QLabel(
             "MEMORY  •  MONITORING"
         )
+
         self.ram_status_label.setObjectName(
             "statusLabel"
         )
@@ -215,9 +282,11 @@ class NovuxDesktop(QWidget):
         self.notification_button = QPushButton(
             "🔔  Notifications"
         )
+
         self.notification_button.setObjectName(
             "notificationButton"
         )
+
         self.notification_button.setToolTip(
             "Open Notification Center"
         )
@@ -228,9 +297,7 @@ class NovuxDesktop(QWidget):
 
         # Clock
         self.clock_label = QLabel()
-        self.clock_label.setObjectName(
-            "clockLabel"
-        )
+        self.clock_label.setObjectName("clockLabel")
 
         layout.addWidget(self.cpu_status_label)
         layout.addWidget(self.ram_status_label)
@@ -251,7 +318,11 @@ class NovuxDesktop(QWidget):
         container.setFixedWidth(105)
 
         layout = QVBoxLayout(container)
-        layout.setContentsMargins(0, 10, 0, 10)
+
+        layout.setContentsMargins(
+            0, 10, 0, 10
+        )
+
         layout.setSpacing(14)
 
         applications = [
@@ -261,6 +332,7 @@ class NovuxDesktop(QWidget):
             ("◉", "System Monitor", "monitor"),
             ("ⓘ", "System Info", "system_info"),
             ("⚙", "Settings", "settings"),
+            ("⌕", "Search", "universal_search"),
         ]
 
         for icon, name, app_id in applications:
@@ -294,7 +366,11 @@ class NovuxDesktop(QWidget):
         dock.setFixedHeight(82)
 
         layout = QHBoxLayout(dock)
-        layout.setContentsMargins(15, 10, 15, 10)
+
+        layout.setContentsMargins(
+            15, 10, 15, 10
+        )
+
         layout.setSpacing(10)
 
         applications = [
@@ -308,11 +384,13 @@ class NovuxDesktop(QWidget):
             ("⚙", "Quick Settings", "quick_settings"),
             ("🔔", "Notifications", "notifications"),
             ("⚙", "Settings", "settings"),
+            ("⌕", "Search", "universal_search"),
         ]
 
         for icon, name, app_id in applications:
 
             button = QPushButton(icon)
+
             button.setObjectName("dockButton")
             button.setToolTip(name)
             button.setFixedSize(54, 54)
@@ -347,6 +425,7 @@ class NovuxDesktop(QWidget):
                     "System Information",
                     "Application Launcher",
                     "Quick Settings",
+                    "Universal Search",
                 ],
             },
         }
@@ -360,7 +439,11 @@ class NovuxDesktop(QWidget):
         content.setObjectName("appWindowContent")
 
         layout = QVBoxLayout(content)
-        layout.setContentsMargins(25, 25, 25, 25)
+
+        layout.setContentsMargins(
+            25, 25, 25, 25
+        )
+
         layout.setSpacing(15)
 
         title = QLabel(data["title"])
@@ -369,7 +452,11 @@ class NovuxDesktop(QWidget):
         description = QLabel(
             data["description"]
         )
-        description.setObjectName("appDescription")
+
+        description.setObjectName(
+            "appDescription"
+        )
+
         description.setWordWrap(True)
 
         layout.addWidget(title)
@@ -384,7 +471,10 @@ class NovuxDesktop(QWidget):
         features_title = QLabel(
             "AVAILABLE MODULES"
         )
-        features_title.setObjectName("sectionTitle")
+
+        features_title.setObjectName(
+            "sectionTitle"
+        )
 
         layout.addWidget(features_title)
 
@@ -393,6 +483,7 @@ class NovuxDesktop(QWidget):
             feature_label = QLabel(
                 f"  •  {feature}"
             )
+
             feature_label.setObjectName(
                 "featureLabel"
             )
@@ -404,6 +495,7 @@ class NovuxDesktop(QWidget):
         status = QLabel(
             "NOVUX  /  MODULE INITIALIZED"
         )
+
         status.setObjectName("appStatus")
 
         layout.addWidget(status)
@@ -418,7 +510,6 @@ class NovuxDesktop(QWidget):
 
         launcher = self.sender()
 
-        # Close the launcher window after selection
         for window in self.workspace.subWindowList():
 
             if window.widget() is launcher:
@@ -426,6 +517,54 @@ class NovuxDesktop(QWidget):
                 break
 
         self.open_application(app_id)
+
+    # ==========================================
+    # UNIVERSAL SEARCH INTEGRATION
+    # ==========================================
+
+    def launch_from_search(self, app_id):
+
+        search_widget = self.sender()
+
+        for window in self.workspace.subWindowList():
+
+            if window.widget() is search_widget:
+                window.close()
+                break
+
+        self.open_application(app_id)
+
+    def open_searched_path(self, path):
+
+        search_widget = self.sender()
+
+        for window in self.workspace.subWindowList():
+
+            if window.widget() is search_widget:
+                window.close()
+                break
+
+        if not os.path.exists(path):
+
+            QMessageBox.warning(
+                self,
+                "Search Result",
+                "The selected file or folder no longer exists."
+            )
+
+            return
+
+        opened = QDesktopServices.openUrl(
+            QUrl.fromLocalFile(path)
+        )
+
+        if not opened:
+
+            QMessageBox.warning(
+                self,
+                "Unable to Open",
+                "Windows could not open the selected item."
+            )
 
     # ==========================================
     # APPLICATION WINDOW MANAGEMENT
@@ -454,6 +593,7 @@ class NovuxDesktop(QWidget):
         applications = {
             "home": "Novux Dashboard",
             "launcher": "Application Launcher",
+            "universal_search": "Novux Search",
             "quick_settings": "Quick Settings",
             "files": "File Manager",
             "terminal": "Novux Terminal",
@@ -482,6 +622,18 @@ class NovuxDesktop(QWidget):
 
             content.app_selected.connect(
                 self.launch_from_launcher
+            )
+
+        elif app_id == "universal_search":
+
+            content = UniversalSearch()
+
+            content.app_selected.connect(
+                self.launch_from_search
+            )
+
+            content.file_selected.connect(
+                self.open_searched_path
             )
 
         elif app_id == "quick_settings":
@@ -549,9 +701,10 @@ class NovuxDesktop(QWidget):
             "notifications",
             "launcher",
             "quick_settings",
+            "universal_search",
         ):
 
-            window.setMinimumSize(650, 450)
+            window.setMinimumSize(600, 420)
             window.resize(950, 650)
 
         else:
@@ -645,7 +798,9 @@ class NovuxDesktop(QWidget):
         if confirmation != QMessageBox.StandardButton.Yes:
             return
 
-        script_path = os.path.abspath(sys.argv[0])
+        script_path = os.path.abspath(
+            sys.argv[0]
+        )
 
         arguments = [
             script_path,
@@ -658,17 +813,17 @@ class NovuxDesktop(QWidget):
             os.getcwd()
         )
 
-        # PySide6 can return a tuple containing
-        # the success state and process ID.
         if isinstance(result, tuple):
             started = result[0]
         else:
             started = result
 
         if started:
+
             QApplication.quit()
 
         else:
+
             QMessageBox.warning(
                 self,
                 "Restart Failed",
