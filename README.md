@@ -1,8 +1,8 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, and System Power Menu implemented. The Desktop Widget Center module has also been added and is awaiting desktop integration and runtime testing.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, and Universal Search implemented in code. The Desktop Widget Center module has also been added and is awaiting desktop integration and runtime testing.
 
 ## Implemented Features
 
@@ -15,6 +15,8 @@ The project is currently under active development, with its desktop interface, a
 - **Application Integration** — Connects built-in applications to the desktop environment.
 - **Desktop Settings Integration** — Applies saved preferences to desktop interface elements.
 - **Quick Access Controls** — Provides direct access to the Application Launcher, Quick Settings, and Power Menu from the top panel.
+- **Universal Search Integration** — Connects the Universal Search interface to the main desktop environment.
+- **Keyboard Shortcut** — Provides quick access to Universal Search using `Ctrl + Space`.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -23,6 +25,7 @@ The project is currently under active development, with its desktop interface, a
 - **Minimize and Maximize** — Control application window states.
 - **Window Closing** — Close individual application windows.
 - **Window Reuse** — Selecting an already-open application activates its existing window.
+- **Updated Desktop Integration** — Connects the built-in applications, including Universal Search, to the desktop window management system.
 
 ### Application Launcher
 - **Application Launcher Module** — Provides a dedicated application launcher interface.
@@ -34,6 +37,23 @@ The project is currently under active development, with its desktop interface, a
 - **Application Launching** — Opens selected applications through the existing desktop window manager.
 - **Window Integration** — Closes the launcher after an application is selected.
 - **Built-in Application Entries** — Includes Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, and Settings.
+
+### Universal Search
+- **Universal Search Module** — Provides a centralized search interface for accessing applications and files.
+- **Desktop Integration** — Connects Universal Search to the main desktop environment.
+- **Keyboard Shortcut** — Opens Universal Search using `Ctrl + Space`.
+- **Application Search** — Searches through available built-in Novux applications.
+- **File and Folder Search** — Searches for files and folders in selected common Windows user directories.
+- **Application Launching** — Allows users to select search results and open the corresponding Novux application.
+- **File Opening** — Opens selected files using their default Windows applications.
+- **Folder Access** — Opens selected folders through Windows.
+- **Search Suggestions** — Displays matching results while the user types.
+- **Keyboard Navigation** — Supports selecting and opening search results using the keyboard.
+- **Background File Search** — Performs file-search operations using a background worker to help keep the interface responsive.
+- **Search Result Filtering** — Filters results according to the entered search query.
+- **Desktop Window Integration** — Uses the existing desktop application management system when launching applications from search.
+
+*Note: Universal Search and its desktop integration have been provided in code. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. File searching is limited to the directories configured in the module.*
 
 ### Quick Settings
 - **Quick Settings Interface** — Provides a dedicated interface for frequently used desktop preferences.
@@ -192,6 +212,7 @@ Novux/
 ├── apps/
 │   ├── __init__.py
 │   ├── application_launcher.py
+│   ├── universal_search.py
 │   ├── quick_settings.py
 │   ├── power_menu.py
 │   ├── desktop_widgets.py
@@ -272,17 +293,25 @@ python main.py
 | Project Setup | Completed |
 | Virtual Environment | Completed |
 | PySide6 Configuration | Completed |
-| Desktop Interface | Completed |
+| Desktop Interface | Updated in Code |
 | Dark Theme and Styling | Implemented |
 | Top Panel and Live Clock | Completed |
 | Desktop Shortcuts | Completed |
 | Application Dock | Completed |
 | Window Management | Completed |
+| Updated Desktop Integration | Implemented in Code |
 | Application Launcher Module | Implemented |
 | Application Launcher Search | Implemented in Code |
 | Application Launcher Cards | Implemented in Code |
 | Application Launcher Desktop Integration | Integrated |
 | Application Launcher Runtime Testing | Pending |
+| Universal Search Module | Implemented in Code |
+| Universal Search Application Search | Implemented in Code |
+| Universal Search File and Folder Search | Implemented in Code |
+| Universal Search Keyboard Shortcut | Implemented in Code |
+| Universal Search Desktop Integration | Implemented in Code |
+| Universal Search File Opening | Implemented in Code |
+| Universal Search Runtime Testing | Pending |
 | Quick Settings Module | Implemented |
 | Quick Settings Desktop Integration | Integrated |
 | Quick Settings System Overview | Implemented in Code |
@@ -340,6 +369,8 @@ The current implementation includes desktop window management, system monitoring
 
 The Application Launcher is integrated into the main desktop interface and provides a dedicated application browsing and search experience. Users can access it from the top panel or application dock and launch available applications through the existing window management system.
 
+Universal Search introduces a centralized search interface for accessing applications and files from the Novux desktop. It can be opened using `Ctrl + Space`, allowing users to search for built-in applications and files or folders in configured Windows user directories. Search results can be selected using the keyboard or mouse. Applications are opened through the desktop window manager, while files and folders are opened through their associated Windows applications. File searching is designed to run in the background to help keep the desktop responsive. Runtime testing is still required.
+
 Quick Settings has also been integrated into the desktop. It provides quick access to system usage information, desktop visibility controls, notification preferences, theme selection, and accent color customization. It uses the shared Settings Manager to store preference changes.
 
 The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability.
@@ -357,5 +388,7 @@ The System Information application expands Novux's system utilities by presentin
 The System Power Menu adds a dedicated power interface accessible from the desktop's top panel. It provides options for simulated locking and sleep behavior, restarting Novux, and shutting down the Novux application. Confirmation dialogs are included for restart and shutdown actions. These features are designed to manage the Novux application and do not directly control Windows power states.
 
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
+
+The desktop has also been updated to accommodate the newer application integrations, including Universal Search. The goal is to make the desktop environment more cohesive by connecting built-in utilities through a shared application window management system.
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, and expanding the functionality of the desktop environment.
