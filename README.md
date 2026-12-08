@@ -1,15 +1,15 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, and Universal Search implemented in code. The Desktop Widget Center module has also been added and is awaiting desktop integration and runtime testing.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, and Startup Manager implemented in code. The Desktop Widget Center module has also been added and is awaiting desktop integration and runtime testing.
 
 ## Implemented Features
 
 ### Desktop Environment
 - **Desktop Interface** — A full-screen desktop environment with a futuristic design.
 - **Top Panel** — Displays system information, status indicators, application shortcuts, and a live clock.
-- **Desktop Shortcuts** — Provides quick access to available applications.
+- **Desktop Shortcuts** — Provides quick access to available applications and system utilities.
 - **Application Dock** — A dock for launching applications and system utilities.
 - **Dark Theme** — A modern dark interface with cyan and blue accents.
 - **Application Integration** — Connects built-in applications to the desktop environment.
@@ -17,6 +17,9 @@ The project is currently under active development, with its desktop interface, a
 - **Quick Access Controls** — Provides direct access to the Application Launcher, Quick Settings, and Power Menu from the top panel.
 - **Universal Search Integration** — Connects the Universal Search interface to the main desktop environment.
 - **Keyboard Shortcut** — Provides quick access to Universal Search using `Ctrl + Space`.
+- **Storage Analyzer Integration** — Adds Storage Analyzer to the desktop shortcuts, dock, and application window management system.
+- **Startup Manager Integration** — Adds Startup Manager to the desktop shortcuts, dock, and application window management system.
+- **Expanded Application Access** — Provides direct desktop access to the new Storage Analyzer and Startup Manager modules.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -25,7 +28,7 @@ The project is currently under active development, with its desktop interface, a
 - **Minimize and Maximize** — Control application window states.
 - **Window Closing** — Close individual application windows.
 - **Window Reuse** — Selecting an already-open application activates its existing window.
-- **Updated Desktop Integration** — Connects the built-in applications, including Universal Search, to the desktop window management system.
+- **Updated Desktop Integration** — Connects built-in applications, including Universal Search, Storage Analyzer, and Startup Manager, to the desktop window management system.
 
 ### Application Launcher
 - **Application Launcher Module** — Provides a dedicated application launcher interface.
@@ -37,6 +40,8 @@ The project is currently under active development, with its desktop interface, a
 - **Application Launching** — Opens selected applications through the existing desktop window manager.
 - **Window Integration** — Closes the launcher after an application is selected.
 - **Built-in Application Entries** — Includes Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, and Settings.
+
+*Note: Storage Analyzer and Startup Manager have been integrated into the desktop shortcuts and dock. Their addition to the Application Launcher's internal application entries is still pending.*
 
 ### Universal Search
 - **Universal Search Module** — Provides a centralized search interface for accessing applications and files.
@@ -53,7 +58,7 @@ The project is currently under active development, with its desktop interface, a
 - **Search Result Filtering** — Filters results according to the entered search query.
 - **Desktop Window Integration** — Uses the existing desktop application management system when launching applications from search.
 
-*Note: Universal Search and its desktop integration have been provided in code. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. File searching is limited to the directories configured in the module.*
+*Note: Universal Search and its desktop integration have been provided in code. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. File searching is limited to the directories configured in the module. Storage Analyzer and Startup Manager have not yet been added to Universal Search's internal application list.*
 
 ### Quick Settings
 - **Quick Settings Interface** — Provides a dedicated interface for frequently used desktop preferences.
@@ -195,12 +200,48 @@ The project is currently under active development, with its desktop interface, a
 
 *Note: The Desktop Widget Center module has been added in code. Desktop integration and runtime testing are still pending.*
 
+### Storage Analyzer
+- **Storage Analyzer Interface** — Provides a dedicated application for inspecting available disk space.
+- **Drive Detection** — Detects accessible disk partitions using `psutil`.
+- **Drive Overview** — Displays total capacity, used space, available free space, and percentage utilization.
+- **Disk Usage Indicator** — Displays drive utilization through a progress bar.
+- **Drive Refresh** — Allows users to refresh the list of detected drives.
+- **Folder Selection** — Allows users to choose a folder for storage analysis.
+- **Background Folder Scanning** — Uses a separate `QThread` worker to scan folders without blocking the main interface.
+- **Folder Size Calculation** — Calculates the combined size of files found in the selected folder.
+- **File and Folder Counting** — Displays the number of scanned files and folders.
+- **Largest Files** — Identifies and displays up to 15 of the largest files found during a scan.
+- **Folder Size Breakdown** — Organizes storage usage by the first-level folders inside the selected directory.
+- **Scan Progress Updates** — Displays scanning status and progress information.
+- **Error Handling** — Handles inaccessible files and folders during scanning.
+- **Desktop Integration** — Opens Storage Analyzer through a dedicated desktop shortcut and dock entry.
+- **Window Management Integration** — Uses the existing Novux desktop window management system.
+
+*Note: Storage Analyzer has been added in code and connected to the desktop. Runtime testing is still required. The application scans only the folder selected by the user and does not delete or modify files.*
+
+### Startup Manager
+- **Startup Manager Interface** — Provides a dedicated application for inspecting Windows startup entries.
+- **Registry Inspection** — Reads startup application entries from selected Windows Run registry locations.
+- **Startup Folder Inspection** — Checks the current user's and all users' Windows Startup folders.
+- **Application Listing** — Displays detected startup entries in a table.
+- **Startup Information** — Shows application names, sources, commands or locations, and entry types.
+- **Startup Search** — Filters startup entries using the entered search query.
+- **Manual Refresh** — Allows users to refresh the displayed startup entries.
+- **Open Startup Location** — Provides an option to open the parent folder of a selected Startup Folder entry.
+- **Read-Only Operation** — Does not disable, delete, or modify startup entries or Windows registry values.
+- **Desktop Integration** — Opens Startup Manager through a dedicated desktop shortcut and dock entry.
+- **Window Management Integration** — Uses the existing Novux desktop window management system.
+
+*Note: Startup Manager has been added in code and connected to the desktop. Runtime testing is still required. Registry entries are inspected in read-only mode, and their displayed commands are not executed by the application.*
+
 ## Technologies Used
 
 - **Python 3.14** — Main programming language.
 - **PySide6** — Desktop application framework.
 - **Qt Style Sheets (QSS)** — Interface styling and customization.
-- **psutil** — System monitoring and process management.
+- **psutil** — System monitoring, process management, and disk information.
+- **threading through QThread** — Background storage scanning.
+- **Windows Registry (`winreg`)** — Read-only inspection of startup entries.
 - **JSON** — Local settings storage and configuration.
 - **Visual Studio Code** — Development environment.
 
@@ -216,6 +257,9 @@ Novux/
 │   ├── quick_settings.py
 │   ├── power_menu.py
 │   ├── desktop_widgets.py
+│   ├── storage_analyzer.py
+│   ├── storage_scan_worker.py
+│   ├── startup_manager.py
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
@@ -239,12 +283,13 @@ Novux/
 │   ├── styles.qss
 │   └── settings_styles.qss
 ├── data/
-│   └── settings.json
+│   ├── settings.json
+│   └── notifications.json
 ├── requirements.txt
 └── README.md
 ```
 
-*The `data/` directory and `settings.json` file are generated automatically when the Settings Manager initializes and saves the default configuration.*
+*The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data.*
 
 ## Installation and Setup
 
@@ -296,8 +341,8 @@ python main.py
 | Desktop Interface | Updated in Code |
 | Dark Theme and Styling | Implemented |
 | Top Panel and Live Clock | Completed |
-| Desktop Shortcuts | Completed |
-| Application Dock | Completed |
+| Desktop Shortcuts | Updated in Code |
+| Application Dock | Updated in Code |
 | Window Management | Completed |
 | Updated Desktop Integration | Implemented in Code |
 | Application Launcher Module | Implemented |
@@ -356,6 +401,25 @@ python main.py
 | Desktop Widget Automatic Refresh | Implemented in Code |
 | Desktop Widget Desktop Integration | Pending |
 | Desktop Widget Runtime Testing | Pending |
+| Storage Analyzer Module | Added in Code |
+| Storage Analyzer Drive Detection | Implemented in Code |
+| Storage Analyzer Disk Usage Overview | Implemented in Code |
+| Storage Analyzer Background Folder Scanning | Implemented in Code |
+| Storage Analyzer Largest Files | Implemented in Code |
+| Storage Analyzer Folder Breakdown | Implemented in Code |
+| Storage Analyzer Desktop Integration | Implemented in Code |
+| Storage Analyzer Launcher Integration | Pending |
+| Storage Analyzer Universal Search Integration | Pending |
+| Storage Analyzer Runtime Testing | Pending |
+| Startup Manager Module | Added in Code |
+| Startup Manager Registry Inspection | Implemented in Code |
+| Startup Manager Startup Folder Inspection | Implemented in Code |
+| Startup Manager Search and Filtering | Implemented in Code |
+| Startup Manager Read-Only Operation | Implemented in Code |
+| Startup Manager Desktop Integration | Implemented in Code |
+| Startup Manager Launcher Integration | Pending |
+| Startup Manager Universal Search Integration | Pending |
+| Startup Manager Runtime Testing | Pending |
 | Expanded Desktop QSS Styling | Implemented |
 | Appearance Runtime Testing | Pending |
 | Notification Runtime Testing | Pending |
@@ -389,6 +453,10 @@ The System Power Menu adds a dedicated power interface accessible from the deskt
 
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
 
-The desktop has also been updated to accommodate the newer application integrations, including Universal Search. The goal is to make the desktop environment more cohesive by connecting built-in utilities through a shared application window management system.
+The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
+
+The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
+
+The desktop has also been updated to accommodate the newer application integrations, including Universal Search, Storage Analyzer, and Startup Manager. The goal is to make the desktop environment more cohesive by connecting built-in utilities through a shared application window management system. The new applications still need to be added to the Application Launcher's and Universal Search's internal application lists.
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, and expanding the functionality of the desktop environment.
