@@ -39,9 +39,14 @@ from apps.system_information import SystemInformation
 from apps.quick_settings import QuickSettings
 from apps.power_menu import PowerMenu
 
-# New applications
+# Existing applications
 from apps.storage_analyzer import StorageAnalyzer
 from apps.startup_manager import StartupManager
+
+# New applications
+from apps.notes import NovuxNotes
+from apps.clipboard_manager import ClipboardManager
+from apps.task_manager import NovuxTaskManager
 
 
 class NovuxDesktop(QWidget):
@@ -332,7 +337,7 @@ class NovuxDesktop(QWidget):
             0, 10, 0, 10
         )
 
-        layout.setSpacing(14)
+        layout.setSpacing(7)
 
         applications = [
             ("▣", "My Files", "files"),
@@ -344,6 +349,9 @@ class NovuxDesktop(QWidget):
             ("⌕", "Search", "universal_search"),
             ("▣", "Storage", "storage"),
             ("◷", "Startup", "startup"),
+            ("▤", "Notes", "notes"),
+            ("▣", "Clipboard", "clipboard"),
+            ("✓", "Tasks", "tasks"),
         ]
 
         for icon, name, app_id in applications:
@@ -353,7 +361,7 @@ class NovuxDesktop(QWidget):
             )
 
             button.setObjectName("desktopIcon")
-            button.setFixedSize(100, 76)
+            button.setFixedSize(100, 62)
 
             button.clicked.connect(
                 lambda checked=False, key=app_id:
@@ -398,6 +406,9 @@ class NovuxDesktop(QWidget):
             ("⌕", "Search", "universal_search"),
             ("▣", "Storage", "storage"),
             ("◷", "Startup", "startup"),
+            ("▤", "Notes", "notes"),
+            ("▣", "Clipboard", "clipboard"),
+            ("✓", "Tasks", "tasks"),
         ]
 
         for icon, name, app_id in applications:
@@ -441,6 +452,9 @@ class NovuxDesktop(QWidget):
                     "Universal Search",
                     "Storage Analyzer",
                     "Startup Manager",
+                    "Novux Notes",
+                    "Clipboard Manager",
+                    "Novux Task Manager",
                 ],
             },
         }
@@ -619,6 +633,9 @@ class NovuxDesktop(QWidget):
             "notifications": "Notification Center",
             "storage": "Storage Analyzer",
             "startup": "Startup Manager",
+            "notes": "Novux Notes",
+            "clipboard": "Clipboard Manager",
+            "tasks": "Novux Task Manager",
         }
 
         title = applications.get(app_id)
@@ -707,6 +724,18 @@ class NovuxDesktop(QWidget):
 
             content = StartupManager()
 
+        elif app_id == "notes":
+
+            content = NovuxNotes()
+
+        elif app_id == "clipboard":
+
+            content = ClipboardManager()
+
+        elif app_id == "tasks":
+
+            content = NovuxTaskManager()
+
         else:
 
             content = self.create_application_content(
@@ -729,6 +758,9 @@ class NovuxDesktop(QWidget):
             "universal_search",
             "storage",
             "startup",
+            "notes",
+            "clipboard",
+            "tasks",
         ):
 
             window.setMinimumSize(600, 420)
