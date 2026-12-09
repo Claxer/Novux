@@ -906,3 +906,101 @@ QProgressBar::chunk {
     background-color: #48DDF5;
     border-radius: 4px;
 }
+
+/* =========================================
+   NOVUX UNIVERSAL SEARCH
+========================================= */
+
+QWidget#universalSearch {
+    background-color: #0B1020;
+    color: #E8EEFF;
+    border: 1px solid #263650;
+    border-radius: 14px;
+    font-family: "Segoe UI";
+}
+
+QLabel#searchTitle {
+    color: #48DDF5;
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QLabel#searchSubtitle {
+    color: #8998B5;
+    font-size: 11px;
+}
+
+QPushButton#searchCloseButton {
+    background-color: #18243A;
+    color: #AAB8D0;
+    border: 1px solid #293B59;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+QPushButton#searchCloseButton:hover {
+    background-color: #263650;
+    color: #FFFFFF;
+}
+
+QLineEdit#searchInput {
+    background-color: #111B2E;
+    color: #E8EEFF;
+    border: 1px solid #29405F;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 14px;
+    selection-background-color: #287FA0;
+}
+
+QLineEdit#searchInput:focus {
+    border: 1px solid #48DDF5;
+}
+
+QLabel#searchSectionTitle {
+    color: #48DDF5;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    padding-top: 5px;
+}
+
+QListWidget#searchResults {
+    background-color: #0E1728;
+    border: 1px solid #1D2C43;
+    border-radius: 10px;
+    padding: 7px;
+    outline: none;
+}
+
+QListWidget#searchResults::item {
+    color: #E8EEFF;
+    background-color: #131F33;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 12px;
+    min-height: 42px;
+    font-size: 12px;
+}
+
+QListWidget#searchResults::item:hover {
+    background-color: #192B43;
+    border: 1px solid #294A65;
+}
+
+QListWidget#searchResults::item:selected {
+    background-color: #17384A;
+    border: 1px solid #48DDF5;
+    color: #FFFFFF;
+}
+
+QLabel#searchStatus {
+    color: #7F91AD;
+    font-size: 10px;
+}
+
+QLabel#searchShortcut {
+    color: #62738E;
+    font-size: 10px;
+}
