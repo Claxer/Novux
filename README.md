@@ -19,7 +19,7 @@ The project is currently under active development, with its desktop interface, a
 - **Keyboard Shortcut** — Provides quick access to Universal Search using `Ctrl + Space`.
 - **Storage Analyzer Integration** — Adds Storage Analyzer to the desktop shortcuts, dock, and application window management system.
 - **Startup Manager Integration** — Adds Startup Manager to the desktop shortcuts, dock, and application window management system.
-- **Personal Productivity Integration** — Adds desktop shortcuts and dock entries for Novux Notes, Clipboard Manager, and Novux Task Manager in the updated desktop code.
+- **Personal Productivity Integration** — Desktop integration code for Novux Notes, Clipboard Manager, and Novux Task Manager has been discussed and provided separately. Their actual integration still needs verification.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -28,7 +28,7 @@ The project is currently under active development, with its desktop interface, a
 - **Minimize and Maximize** — Control application window states.
 - **Window Closing** — Close individual application windows.
 - **Window Reuse** — Selecting an already-open application activates its existing window.
-- **Updated Desktop Integration** — Connects built-in applications, including Universal Search, Storage Analyzer, Startup Manager, Novux Notes, Clipboard Manager, and Novux Task Manager, to the desktop window management system in the updated desktop code.
+- **Updated Desktop Integration** — Connects built-in applications, including Universal Search, Storage Analyzer, and Startup Manager, to the desktop window management system. Integration of Novux Notes, Clipboard Manager, and Novux Task Manager remains subject to verification.
 
 ### Application Launcher
 - **Application Launcher Module** — Provides a dedicated application launcher interface.
@@ -236,17 +236,21 @@ The project is currently under active development, with its desktop interface, a
 
 ### Novux Notes
 - **Notes Interface** — Provides a dedicated application for creating and managing personal notes.
+- **Resizable Split Layout** — Separates the saved-notes list from the note editor using a resizable panel.
 - **Create Notes** — Allows users to create new notes.
 - **Edit Notes** — Allows users to update existing note titles and content.
 - **Save Notes** — Stores note information locally in JSON format.
-- **Delete Notes** — Allows users to remove unwanted notes.
+- **Delete Notes** — Allows users to remove unwanted notes after confirmation.
 - **Note Search** — Filters saved notes using their titles and content.
+- **Recent Update Sorting** — Displays notes in descending order based on their last updated timestamps.
 - **Note Identification** — Assigns a unique identifier to each note.
-- **Timestamps** — Stores creation and update timestamps.
+- **Timestamps** — Stores creation and update timestamps for each note.
+- **Save Feedback** — Displays status messages when notes are saved, deleted, or when there is nothing to save.
 - **Local Data Storage** — Uses `data/notes.json` to store saved notes.
-- **Desktop Integration Code** — Adds a Notes application entry to the desktop window manager, shortcuts, and dock.
+- **Safe File Writing** — Writes note data to a temporary file before replacing the existing JSON file.
+- **Local Storage** — Keeps saved notes on the local computer.
 
-*Note: Novux Notes has been provided in code. Desktop integration, application launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
+*Note: The current `apps/notes.py` module provides the note-taking interface and local storage functionality. It does not implement automatic background saving, pinned notes, tags, or desktop shortcuts. Desktop window integration, Application Launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
 
 ### Clipboard Manager
 - **Clipboard Manager Interface** — Provides a dedicated application for viewing and managing copied text.
@@ -259,9 +263,8 @@ The project is currently under active development, with its desktop interface, a
 - **Delete Entries** — Allows users to remove individual clipboard history entries.
 - **Clear History** — Provides an option to delete the saved clipboard history.
 - **Local Data Storage** — Uses `data/clipboard_history.json` to store clipboard entries.
-- **Desktop Integration Code** — Adds a Clipboard Manager application entry to the desktop window manager, shortcuts, and dock.
 
-*Note: Clipboard Manager has been provided in code. Clipboard capture is limited to text and is connected while the application is open. Clipboard history is stored as plain text, so users should avoid capturing passwords and other sensitive information. Desktop integration, application launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
+*Note: Clipboard Manager has been provided in code. Clipboard capture is limited to text and is connected while the application is open. Clipboard history is stored as plain text, so users should avoid capturing passwords and other sensitive information. Desktop integration, Application Launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
 
 ### Novux Task Manager
 - **Task Manager Interface** — Provides a dedicated application for organizing and tracking tasks.
@@ -277,9 +280,8 @@ The project is currently under active development, with its desktop interface, a
 - **Delete Tasks** — Allows users to remove selected tasks after confirmation.
 - **Timestamps** — Stores creation and update timestamps.
 - **Local Data Storage** — Uses `data/tasks.json` to store task information.
-- **Desktop Integration Code** — Adds a Task Manager application entry to the desktop window manager, shortcuts, and dock.
 
-*Note: Novux Task Manager has been provided in code. Desktop integration, application launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
+*Note: Novux Task Manager has been provided in code. Desktop integration, Application Launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
 
 ## Technologies Used
 
@@ -477,8 +479,11 @@ python main.py
 | Novux Notes Module | Provided in Code |
 | Novux Notes Create and Edit | Implemented in Code |
 | Novux Notes Search and Delete | Implemented in Code |
+| Novux Notes Recent Update Sorting | Implemented in Code |
+| Novux Notes Creation and Update Timestamps | Implemented in Code |
+| Novux Notes Temporary-File Saving | Implemented in Code |
 | Novux Notes JSON Storage | Implemented in Code |
-| Novux Notes Desktop Integration | Provided in Code; Verification Pending |
+| Novux Notes Desktop Integration | Pending |
 | Novux Notes Launcher Integration | Pending |
 | Novux Notes Universal Search Integration | Pending |
 | Novux Notes Runtime Testing | Pending |
@@ -488,7 +493,7 @@ python main.py
 | Clipboard History Search and Copy | Implemented in Code |
 | Clipboard History Delete and Clear | Implemented in Code |
 | Clipboard History JSON Storage | Implemented in Code |
-| Clipboard Manager Desktop Integration | Provided in Code; Verification Pending |
+| Clipboard Manager Desktop Integration | Pending Verification |
 | Clipboard Manager Launcher Integration | Pending |
 | Clipboard Manager Universal Search Integration | Pending |
 | Clipboard Manager Runtime Testing | Pending |
@@ -499,7 +504,7 @@ python main.py
 | Task Search and Filtering | Implemented in Code |
 | Task Statistics | Implemented in Code |
 | Task JSON Storage | Implemented in Code |
-| Novux Task Manager Desktop Integration | Provided in Code; Verification Pending |
+| Novux Task Manager Desktop Integration | Pending Verification |
 | Novux Task Manager Launcher Integration | Pending |
 | Novux Task Manager Universal Search Integration | Pending |
 | Novux Task Manager Runtime Testing | Pending |
@@ -540,12 +545,12 @@ The Storage Analyzer expands Novux's system utilities by providing an overview o
 
 The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
 
-Novux Notes introduces a personal note-taking application within the desktop environment. Users can create, edit, search, save, and delete notes. Each note has a unique identifier and creation and update timestamps. Notes are stored locally in `data/notes.json`, allowing saved information to remain available between application sessions. Its desktop integration code has been provided, with further verification and launcher and search integration still pending.
+Novux Notes introduces a personal note-taking application within the desktop environment. The current `apps/notes.py` module provides a resizable split interface with a saved-notes list and note editor. Users can create, edit, search, save, and delete notes. Notes are sorted by their most recent update, and each note has a unique identifier along with creation and update timestamps. Note data is stored locally in `data/notes.json`. The module writes through a temporary file before replacing the saved JSON file. Desktop window integration, Application Launcher integration, Universal Search integration, and runtime testing remain pending. Automatic background saving, pinned notes, and tags are not currently included.
 
 The Clipboard Manager introduces a way to manage recently copied text within Novux. It captures text while the application is open and capture is enabled, stores up to 100 entries, and provides controls to pause or resume capture. Users can search saved entries, copy selected entries back to the clipboard, delete individual entries, or clear the history. Clipboard history is stored locally in `data/clipboard_history.json`. Since clipboard history is stored as plain text, users should avoid capturing sensitive information such as passwords. Desktop integration and runtime testing still require verification.
 
 The Novux Task Manager introduces a productivity tool for organizing tasks. Users can create and edit tasks, add descriptions, assign Low, Medium, or High priorities, set due dates, and mark tasks as completed or pending. It also provides search, status filters, task statistics, and deletion controls. Task information is stored locally in `data/tasks.json`. Desktop integration and runtime testing still require verification.
 
-The desktop update adds code for connecting Novux Notes, Clipboard Manager, and Novux Task Manager to the desktop window management system, desktop shortcuts, and application dock. Their addition to the Application Launcher's and Universal Search's internal application lists remains pending.
+The desktop update has included proposed code for connecting Novux Notes, Clipboard Manager, and Novux Task Manager to the desktop window management system, desktop shortcuts, and application dock. These connections still need to be checked against the current desktop source code. Their addition to the Application Launcher's and Universal Search's internal application lists remains pending.
 
 Novux remains under active development, with further work focused on completing application integration, testing existing modules, improving application interactions, refining the interface, and expanding the functionality of the desktop environment.
