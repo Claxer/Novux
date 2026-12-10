@@ -1,15 +1,11 @@
+import json
+from pathlib import Path
+
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QHBoxLayout,
-    QGridLayout,
-    QLabel,
-    QPushButton,
-    QLineEdit,
-    QFrame,
-    QScrollArea,
-    QSizePolicy,
+    QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
+    QLabel, QPushButton, QLineEdit, QComboBox,
+    QFrame, QScrollArea, QSizePolicy, QToolButton
 )
 
 
@@ -22,340 +18,297 @@ class ApplicationLauncher(QWidget):
 
         self.setObjectName("applicationLauncher")
 
+        self.data_directory = Path(__file__).resolve().parent.parent / "data"
+        self.data_directory.mkdir(parents=True, exist_ok=True)
+        self.preferences_file = self.data_directory / "launcher_preferences.json"
+
+        self.favorites = []
+        self.recent = []
+        self.selected_category = "All Categories"
+
         self.applications = [
-            {
-                "name": "Dashboard",
-                "description": "Your Novux workspace",
-                "icon": "⌂",
-                "category": "System",
-                "app_id": "home"
-            },
-            {
-                "name": "File Manager",
-                "description": "Browse files and folders",
-                "icon": "▣",
-                "category": "Utilities",
-                "app_id": "files"
-            },
-            {
-                "name": "Terminal",
-                "description": "Execute system commands",
-                "icon": "⌘",
-                "category": "Utilities",
-                "app_id": "terminal"
-            },
-            {
-                "name": "Process Manager",
-                "description": "Manage running processes",
-                "icon": "▤",
-                "category": "System",
-                "app_id": "processes"
-            },
-            {
-                "name": "System Monitor",
-                "description": "Monitor system resources",
-                "icon": "◉",
-                "category": "System",
-                "app_id": "monitor"
-            },
-            {
-                "name": "System Information",
-                "description": "View hardware information",
-                "icon": "ⓘ",
-                "category": "System",
-                "app_id": "system_info"
-            },
-            {
-                "name": "Notifications",
-                "description": "View desktop notifications",
-                "icon": "♧",
-                "category": "System",
-                "app_id": "notifications"
-            },
-            {
-                "name": "Settings",
-                "description": "Configure your desktop",
-                "icon": "⚙",
-                "category": "Personalization",
-                "app_id": "settings"
-            },
+            {"name": "Dashboard", "description": "Your Novux workspace",
+             "icon": "⌂", "category": "System", "app_id": "home"},
+            {"name": "File Manager", "description": "Browse files and folders",
+             "icon": "▣", "category": "Utilities", "app_id": "files"},
+            {"name": "Terminal", "description": "Execute system commands",
+             "icon": "⌘", "category": "Utilities", "app_id": "terminal"},
+            {"name": "Process Manager", "description": "Manage running processes",
+             "icon": "▤", "category": "System", "app_id": "processes"},
+            {"name": "System Monitor", "description": "Monitor system resources",
+             "icon": "◉", "category": "System", "app_id": "monitor"},
+            {"name": "System Information", "description": "View hardware information",
+             "icon": "ⓘ", "category": "System", "app_id": "system_info"},
+            {"name": "Notifications", "description": "View desktop notifications",
+             "icon": "♧", "category": "System", "app_id": "notifications"},
+            {"name": "Desktop Widgets", "description": "View live clock and system resources",
+             "icon": "◫", "category": "Personalization", "app_id": "desktop_widgets"},
+            {"name": "Settings", "description": "Configure your desktop",
+             "icon": "⚙", "category": "Personalization", "app_id": "settings"},
         ]
 
+        self.load_preferences()
         self.setup_ui()
         self.populate_applications()
 
-    # ==========================================
-    # MAIN INTERFACE
-    # ==========================================
+    def load_preferences(self):
+        if not self.preferences_file.exists():
+            return
+
+        try:
+            with self.preferences_file.open("r", encoding="utf-8") as file:
+                data = json.load(file)
+
+            if isinstance(data, dict):
+                valid_ids = {app["app_id"] for app in self.applications}
+                self.favorites = [
+                    item for item in data.get("favorites", [])
+                    if item in valid_ids
+                ]
+                self.recent = [
+                    item for item in data.get("recent", [])
+                    if item in valid_ids
+                ][:8]
+
+        except (OSError, json.JSONDecodeError):
+            self.favorites = []
+            self.recent = []
+
+    def save_preferences(self):
+        temporary_file = self.preferences_file.with_suffix(".tmp")
+
+        try:
+            with temporary_file.open("w", encoding="utf-8") as file:
+                json.dump({
+                    "favorites": self.favorites,
+                    "recent": self.recent
+                }, file, indent=4)
+
+            temporary_file.replace(self.preferences_file)
+
+        except OSError:
+            pass
 
     def setup_ui(self):
-
         main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(25, 25, 25, 25)
+        main_layout.setSpacing(14)
 
-        main_layout.setContentsMargins(
-            25, 25, 25, 25
-        )
-
-        main_layout.setSpacing(18)
-
-        # Header
-        header_layout = QHBoxLayout()
-
+        header = QHBoxLayout()
         header_text = QVBoxLayout()
 
         title = QLabel("Application Launcher")
         title.setObjectName("launcherTitle")
 
-        subtitle = QLabel(
-            "Discover and launch your Novux applications."
-        )
+        subtitle = QLabel("Discover and launch your Novux applications.")
         subtitle.setObjectName("launcherSubtitle")
 
         header_text.addWidget(title)
         header_text.addWidget(subtitle)
+        header.addLayout(header_text)
+        header.addStretch()
+        main_layout.addLayout(header)
 
-        header_layout.addLayout(header_text)
-        header_layout.addStretch()
-
-        main_layout.addLayout(header_layout)
-
-        # Search field
         self.search_input = QLineEdit()
-
-        self.search_input.setObjectName(
-            "launcherSearch"
-        )
-
-        self.search_input.setPlaceholderText(
-            "Search applications..."
-        )
-
+        self.search_input.setObjectName("launcherSearch")
+        self.search_input.setPlaceholderText("Search applications...")
         self.search_input.setClearButtonEnabled(True)
-
-        self.search_input.textChanged.connect(
-            self.search_applications
-        )
-
+        self.search_input.textChanged.connect(self.populate_applications)
         main_layout.addWidget(self.search_input)
 
-        # Application count
-        self.application_count = QLabel()
-        self.application_count.setObjectName(
-            "launcherCount"
+        filter_row = QHBoxLayout()
+
+        self.category_combo = QComboBox()
+        self.category_combo.addItems([
+            "All Categories", "System", "Utilities", "Personalization"
+        ])
+        self.category_combo.currentTextChanged.connect(
+            self.category_changed
         )
 
+        self.view_combo = QComboBox()
+        self.view_combo.addItems([
+            "All Applications", "Favorites", "Recently Opened"
+        ])
+        self.view_combo.currentTextChanged.connect(
+            self.populate_applications
+        )
+
+        filter_row.addWidget(QLabel("Category"))
+        filter_row.addWidget(self.category_combo)
+        filter_row.addWidget(QLabel("View"))
+        filter_row.addWidget(self.view_combo)
+        filter_row.addStretch()
+
+        main_layout.addLayout(filter_row)
+
+        self.application_count = QLabel()
+        self.application_count.setObjectName("launcherCount")
         main_layout.addWidget(self.application_count)
 
-        # Scroll area
         self.scroll_area = QScrollArea()
-
         self.scroll_area.setWidgetResizable(True)
-        self.scroll_area.setFrameShape(
-            QFrame.Shape.NoFrame
-        )
-
-        self.scroll_area.setObjectName(
-            "launcherScrollArea"
-        )
+        self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll_area.setObjectName("launcherScrollArea")
 
         self.application_container = QWidget()
+        self.application_container.setObjectName("launcherContainer")
 
-        self.application_container.setObjectName(
-            "launcherContainer"
-        )
-
-        self.grid_layout = QGridLayout(
-            self.application_container
-        )
-
-        self.grid_layout.setContentsMargins(
-            5, 5, 5, 5
-        )
-
+        self.grid_layout = QGridLayout(self.application_container)
+        self.grid_layout.setContentsMargins(5, 5, 5, 5)
         self.grid_layout.setSpacing(14)
 
-        self.scroll_area.setWidget(
-            self.application_container
-        )
+        self.scroll_area.setWidget(self.application_container)
+        main_layout.addWidget(self.scroll_area, 1)
 
-        main_layout.addWidget(
-            self.scroll_area,
-            1
-        )
-
-        # Footer
-        footer = QLabel(
-            "NOVUX  /  APPLICATION CENTER"
-        )
-
+        footer = QLabel("NOVUX  /  APPLICATION CENTER")
         footer.setObjectName("launcherFooter")
-
         main_layout.addWidget(footer)
 
-    # ==========================================
-    # APPLICATION CARDS
-    # ==========================================
+    def category_changed(self, category):
+        self.selected_category = category
+        self.populate_applications()
 
     def create_application_card(self, application):
-
-        card = QPushButton()
-
+        card = QFrame()
         card.setObjectName("launcherAppCard")
-
-        card.setCursor(
-            Qt.CursorShape.PointingHandCursor
-        )
-
-        card.setMinimumHeight(125)
-
+        card.setMinimumHeight(145)
         card.setSizePolicy(
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Fixed
         )
 
-        card.setToolTip(
-            application["description"]
-        )
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(14, 12, 14, 12)
+        layout.setSpacing(6)
 
-        card_layout = QVBoxLayout(card)
-
-        card_layout.setContentsMargins(
-            15, 14, 15, 14
-        )
-
-        card_layout.setSpacing(7)
+        top_row = QHBoxLayout()
 
         icon = QLabel(application["icon"])
-
         icon.setObjectName("launcherAppIcon")
 
-        name = QLabel(application["name"])
+        favorite_button = QToolButton()
+        favorite_button.setText(
+            "★" if application["app_id"] in self.favorites else "☆"
+        )
+        favorite_button.setToolTip("Add or remove favorite")
+        favorite_button.clicked.connect(
+            lambda checked=False, key=application["app_id"]:
+            self.toggle_favorite(key)
+        )
 
+        top_row.addWidget(icon)
+        top_row.addStretch()
+        top_row.addWidget(favorite_button)
+        layout.addLayout(top_row)
+
+        name = QLabel(application["name"])
         name.setObjectName("launcherAppName")
 
-        description = QLabel(
-            application["description"]
-        )
-
-        description.setObjectName(
-            "launcherAppDescription"
-        )
-
+        description = QLabel(application["description"])
+        description.setObjectName("launcherAppDescription")
         description.setWordWrap(True)
 
-        category = QLabel(
-            application["category"].upper()
-        )
+        category = QLabel(application["category"].upper())
+        category.setObjectName("launcherAppCategory")
 
-        category.setObjectName(
-            "launcherAppCategory"
-        )
-
-        card_layout.addWidget(icon)
-        card_layout.addWidget(name)
-        card_layout.addWidget(description)
-        card_layout.addStretch()
-        card_layout.addWidget(category)
-
-        card.clicked.connect(
+        launch_button = QPushButton("Open Application")
+        launch_button.clicked.connect(
             lambda checked=False, key=application["app_id"]:
             self.launch_application(key)
         )
 
+        layout.addWidget(name)
+        layout.addWidget(description)
+        layout.addStretch()
+        layout.addWidget(category)
+        layout.addWidget(launch_button)
+
         return card
 
-    # ==========================================
-    # POPULATE APPLICATION GRID
-    # ==========================================
-
-    def populate_applications(self, search_text=""):
-
-        # Remove previous application cards.
+    def populate_applications(self, *_):
         while self.grid_layout.count():
-
             item = self.grid_layout.takeAt(0)
-
             widget = item.widget()
 
             if widget is not None:
                 widget.deleteLater()
 
-        search_text = search_text.strip().lower()
+        search_text = self.search_input.text().strip().lower()
+        selected_category = self.category_combo.currentText()
+        selected_view = self.view_combo.currentText()
 
-        filtered_applications = []
+        filtered = []
+
+        if selected_view == "Favorites":
+            source_ids = self.favorites
+        elif selected_view == "Recently Opened":
+            source_ids = self.recent
+        else:
+            source_ids = None
 
         for application in self.applications:
+            app_id = application["app_id"]
 
-            searchable_text = (
+            searchable = (
                 application["name"] + " " +
                 application["description"] + " " +
                 application["category"]
             ).lower()
 
-            if search_text in searchable_text:
-                filtered_applications.append(
-                    application
-                )
+            if search_text and search_text not in searchable:
+                continue
 
-        # Display filtered applications.
+            if selected_category != "All Categories":
+                if application["category"] != selected_category:
+                    continue
+
+            if source_ids is not None and app_id not in source_ids:
+                continue
+
+            filtered.append(application)
+
+        if selected_view == "Recently Opened":
+            filtered.sort(
+                key=lambda app: self.recent.index(app["app_id"])
+                if app["app_id"] in self.recent else 999
+            )
+        elif selected_view == "Favorites":
+            filtered.sort(key=lambda app: app["name"].lower())
+
         columns = 3
 
-        for index, application in enumerate(
-            filtered_applications
-        ):
-
-            row = index // columns
-            column = index % columns
-
-            card = self.create_application_card(
-                application
-            )
-
+        for index, application in enumerate(filtered):
+            card = self.create_application_card(application)
             self.grid_layout.addWidget(
-                card,
-                row,
-                column
+                card, index // columns, index % columns
             )
 
         self.application_count.setText(
-            f"{len(filtered_applications)} APPLICATIONS AVAILABLE"
+            f"{len(filtered)} APPLICATIONS AVAILABLE"
         )
 
-        # Empty search result
-        if not filtered_applications:
+        if not filtered:
+            empty_label = QLabel("No applications found.")
+            empty_label.setObjectName("launcherEmptyMessage")
+            empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.grid_layout.addWidget(empty_label, 0, 0, 1, columns)
 
-            empty_label = QLabel(
-                "No applications found."
-            )
+    def toggle_favorite(self, app_id):
+        if app_id in self.favorites:
+            self.favorites.remove(app_id)
+        else:
+            self.favorites.append(app_id)
 
-            empty_label.setObjectName(
-                "launcherEmptyMessage"
-            )
-
-            empty_label.setAlignment(
-                Qt.AlignmentFlag.AlignCenter
-            )
-
-            self.grid_layout.addWidget(
-                empty_label,
-                0,
-                0,
-                1,
-                columns
-            )
-
-    # ==========================================
-    # SEARCH
-    # ==========================================
-
-    def search_applications(self, text):
-
-        self.populate_applications(text)
-
-    # ==========================================
-    # LAUNCH APPLICATION
-    # ==========================================
+        self.save_preferences()
+        self.populate_applications()
 
     def launch_application(self, app_id):
+        if app_id in self.recent:
+            self.recent.remove(app_id)
 
+        self.recent.insert(0, app_id)
+        self.recent = self.recent[:8]
+
+        self.save_preferences()
         self.app_selected.emit(app_id)
