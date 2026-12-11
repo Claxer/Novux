@@ -20,7 +20,10 @@ class SystemMonitor(QWidget):
         super().__init__()
 
         self.setObjectName("systemMonitor")
-        self.setMinimumSize(550, 400)
+        self.setMinimumSize(600, 500)
+
+        # Previous network counter values
+        self.previous_network = psutil.net_io_counters()
 
         self.setup_ui()
         self.start_monitoring()
@@ -35,7 +38,6 @@ class SystemMonitor(QWidget):
         main_layout.setContentsMargins(25, 25, 25, 25)
         main_layout.setSpacing(20)
 
-        # HEADER
         title = QLabel("System Monitor")
         title.setObjectName("monitorTitle")
 
@@ -68,6 +70,60 @@ class SystemMonitor(QWidget):
         cards_layout.addWidget(self.disk_card)
 
         main_layout.addLayout(cards_layout)
+
+        # NETWORK MONITORING
+        network_panel = QFrame()
+        network_panel.setObjectName("monitorInfoPanel")
+
+        network_layout = QVBoxLayout(network_panel)
+        network_layout.setContentsMargins(20, 18, 20, 18)
+        network_layout.setSpacing(12)
+
+        network_title = QLabel("NETWORK ACTIVITY")
+        network_title.setObjectName("monitorSectionTitle")
+
+        network_layout.addWidget(network_title)
+
+        network_values = QHBoxLayout()
+        network_values.setSpacing(20)
+
+        upload_column = QVBoxLayout()
+        download_column = QVBoxLayout()
+
+        upload_heading = QLabel("UPLOAD SPEED")
+        upload_heading.setObjectName("monitorCardTitle")
+
+        download_heading = QLabel("DOWNLOAD SPEED")
+        download_heading.setObjectName("monitorCardTitle")
+
+        self.upload_value = QLabel("0 B/s")
+        self.upload_value.setObjectName("monitorCardValue")
+
+        self.download_value = QLabel("0 B/s")
+        self.download_value.setObjectName("monitorCardValue")
+
+        upload_column.addWidget(upload_heading)
+        upload_column.addWidget(self.upload_value)
+
+        download_column.addWidget(download_heading)
+        download_column.addWidget(self.download_value)
+
+        network_values.addLayout(upload_column)
+        network_values.addLayout(download_column)
+
+        network_layout.addLayout(network_values)
+
+        self.network_total_label = QLabel(
+            "Total Sent: 0 B  |  Total Received: 0 B"
+        )
+
+        self.network_total_label.setObjectName(
+            "monitorInfoLabel"
+        )
+
+        network_layout.addWidget(self.network_total_label)
+
+        main_layout.addWidget(network_panel)
 
         # SYSTEM INFORMATION
         info_panel = QFrame()
@@ -145,11 +201,15 @@ class SystemMonitor(QWidget):
 
         memory = psutil.virtual_memory()
 
-        disk_path = os.environ.get("SystemDrive", "C:") + "\\"
+        disk_path = os.environ.get(
+            "SystemDrive",
+            "C:"
+        ) + "\\"
 
         try:
             disk = psutil.disk_usage(disk_path)
             disk_total = self.format_bytes(disk.total)
+
         except OSError:
             disk_total = "Unavailable"
 
@@ -165,8 +225,10 @@ class SystemMonitor(QWidget):
         )
 
         self.cpu_cores_label.setText(
-            f"CPU Cores: {psutil.cpu_count(logical=False) or 'Unknown'} "
-            f"physical / {psutil.cpu_count(logical=True) or 'Unknown'} logical"
+            f"CPU Cores: "
+            f"{psutil.cpu_count(logical=False) or 'Unknown'} "
+            f"physical / "
+            f"{psutil.cpu_count(logical=True) or 'Unknown'} logical"
         )
 
         self.ram_total_label.setText(
@@ -184,10 +246,13 @@ class SystemMonitor(QWidget):
     def start_monitoring(self):
 
         self.timer = QTimer(self)
-        self.timer.timeout.connect(self.update_statistics)
+
+        self.timer.timeout.connect(
+            self.update_statistics
+        )
+
         self.timer.start(1000)
 
-        # Initialize CPU measurement.
         psutil.cpu_percent(interval=None)
 
         self.update_statistics()
@@ -197,8 +262,13 @@ class SystemMonitor(QWidget):
         # CPU
         cpu = psutil.cpu_percent(interval=None)
 
-        self.cpu_value.setText(f"{cpu:.1f}%")
-        self.cpu_bar.setValue(round(cpu))
+        self.cpu_value.setText(
+            f"{cpu:.1f}%"
+        )
+
+        self.cpu_bar.setValue(
+            round(cpu)
+        )
 
         # MEMORY
         memory = psutil.virtual_memory()
@@ -206,10 +276,16 @@ class SystemMonitor(QWidget):
         self.ram_value.setText(
             f"{memory.percent:.1f}%"
         )
-        self.ram_bar.setValue(round(memory.percent))
+
+        self.ram_bar.setValue(
+            round(memory.percent)
+        )
 
         # DISK
-        disk_path = os.environ.get("SystemDrive", "C:") + "\\"
+        disk_path = os.environ.get(
+            "SystemDrive",
+            "C:"
+        ) + "\\"
 
         try:
             disk = psutil.disk_usage(disk_path)
@@ -226,6 +302,54 @@ class SystemMonitor(QWidget):
             self.disk_value.setText("N/A")
             self.disk_bar.setValue(0)
 
+        # NETWORK
+        self.update_network_statistics()
+
+    # ==========================================
+    # NETWORK MONITORING
+    # ==========================================
+
+    def update_network_statistics(self):
+
+        current_network = psutil.net_io_counters()
+
+        if current_network is None:
+            self.upload_value.setText("Unavailable")
+            self.download_value.setText("Unavailable")
+            return
+
+        uploaded = (
+            current_network.bytes_sent
+            - self.previous_network.bytes_sent
+        )
+
+        downloaded = (
+            current_network.bytes_recv
+            - self.previous_network.bytes_recv
+        )
+
+        # Prevent negative values if counters reset.
+        uploaded = max(0, uploaded)
+        downloaded = max(0, downloaded)
+
+        # Monitoring interval is approximately one second.
+        self.upload_value.setText(
+            f"{self.format_speed(uploaded)}"
+        )
+
+        self.download_value.setText(
+            f"{self.format_speed(downloaded)}"
+        )
+
+        self.network_total_label.setText(
+            f"Total Sent: "
+            f"{self.format_bytes(current_network.bytes_sent)}"
+            f"  |  Total Received: "
+            f"{self.format_bytes(current_network.bytes_recv)}"
+        )
+
+        self.previous_network = current_network
+
     # ==========================================
     # UTILITIES
     # ==========================================
@@ -234,9 +358,24 @@ class SystemMonitor(QWidget):
     def format_bytes(value):
 
         for unit in ("B", "KB", "MB", "GB", "TB"):
+
             if value < 1024:
                 return f"{value:.2f} {unit}"
 
             value /= 1024
 
         return f"{value:.2f} PB"
+
+    @staticmethod
+    def format_speed(value):
+
+        units = ("B/s", "KB/s", "MB/s", "GB/s")
+
+        for unit in units:
+
+            if value < 1024:
+                return f"{value:.2f} {unit}"
+
+            value /= 1024
+
+        return f"{value:.2f} TB/s"
