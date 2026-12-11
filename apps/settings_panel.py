@@ -20,6 +20,7 @@ class SettingsPanel(QWidget):
     settings_changed = Signal()
 
     def __init__(self, settings_manager=None):
+
         super().__init__()
 
         self.setObjectName("settingsPanel")
@@ -35,14 +36,18 @@ class SettingsPanel(QWidget):
         self.setup_ui()
         self.load_current_settings()
 
-    # --------------------------------------------------
+    # ==========================================
     # MAIN INTERFACE
-    # --------------------------------------------------
+    # ==========================================
 
     def setup_ui(self):
 
         main_layout = QHBoxLayout(self)
-        main_layout.setContentsMargins(20, 20, 20, 20)
+
+        main_layout.setContentsMargins(
+            20, 20, 20, 20
+        )
+
         main_layout.setSpacing(18)
 
         self.sidebar = QFrame()
@@ -50,7 +55,11 @@ class SettingsPanel(QWidget):
         self.sidebar.setFixedWidth(190)
 
         sidebar_layout = QVBoxLayout(self.sidebar)
-        sidebar_layout.setContentsMargins(12, 16, 12, 16)
+
+        sidebar_layout.setContentsMargins(
+            12, 16, 12, 16
+        )
+
         sidebar_layout.setSpacing(8)
 
         logo = QLabel("✦ NOVUX")
@@ -60,7 +69,9 @@ class SettingsPanel(QWidget):
         sidebar_layout.addSpacing(18)
 
         navigation_title = QLabel("SYSTEM SETTINGS")
-        navigation_title.setObjectName("settingsNavigationTitle")
+        navigation_title.setObjectName(
+            "settingsNavigationTitle"
+        )
 
         sidebar_layout.addWidget(navigation_title)
 
@@ -84,7 +95,11 @@ class SettingsPanel(QWidget):
         for title, index in self.navigation_items:
 
             button = QPushButton(title)
-            button.setObjectName("settingsNavigationButton")
+
+            button.setObjectName(
+                "settingsNavigationButton"
+            )
+
             button.setCheckable(True)
 
             button.clicked.connect(
@@ -97,7 +112,10 @@ class SettingsPanel(QWidget):
 
         sidebar_layout.addStretch()
 
-        version_label = QLabel("NOVUX SYSTEM\nVersion 1.0")
+        version_label = QLabel(
+            "NOVUX SYSTEM\nVersion 1.0"
+        )
+
         version_label.setObjectName("settingsVersion")
 
         sidebar_layout.addWidget(version_label)
@@ -106,16 +124,26 @@ class SettingsPanel(QWidget):
         content_frame.setObjectName("settingsContent")
 
         content_layout = QVBoxLayout(content_frame)
-        content_layout.setContentsMargins(22, 18, 22, 18)
+
+        content_layout.setContentsMargins(
+            22, 18, 22, 18
+        )
+
         content_layout.setSpacing(14)
 
         self.page_title = QLabel("General")
-        self.page_title.setObjectName("settingsPageTitle")
+        self.page_title.setObjectName(
+            "settingsPageTitle"
+        )
 
         self.page_description = QLabel(
             "Manage general preferences and application behavior."
         )
-        self.page_description.setObjectName("settingsPageDescription")
+
+        self.page_description.setObjectName(
+            "settingsPageDescription"
+        )
+
         self.page_description.setWordWrap(True)
 
         separator = QFrame()
@@ -132,23 +160,40 @@ class SettingsPanel(QWidget):
 
         self.change_page(0)
 
-    # --------------------------------------------------
+    # ==========================================
     # PAGE CREATION
-    # --------------------------------------------------
+    # ==========================================
 
     def create_general_page(self):
 
         page = QWidget()
+
         layout = QVBoxLayout(page)
         layout.setSpacing(18)
 
         self.startup_combo = QComboBox()
-        self.startup_combo.addItems([
-            "Dashboard",
-            "System Monitor",
-            "File Manager",
-            "Terminal",
-        ])
+
+        # Display text and saved setting value.
+        self.startup_options = {
+            "Dashboard": "dashboard",
+            "Application Launcher": "launcher",
+            "System Monitor": "monitor",
+            "File Manager": "files",
+            "Terminal": "terminal",
+            "Process Manager": "processes",
+            "System Information": "system_info",
+            "Quick Settings": "quick_settings",
+            "Notification Center": "notifications",
+            "Universal Search": "universal_search",
+            "Storage Analyzer": "storage",
+            "Startup Manager": "startup",
+            "Novux Notes": "notes",
+            "Clipboard Manager": "clipboard",
+            "Novux Task Manager": "tasks",
+        }
+
+        for application_name in self.startup_options:
+            self.startup_combo.addItem(application_name)
 
         self.startup_combo.currentTextChanged.connect(
             self.save_general_settings
@@ -157,22 +202,29 @@ class SettingsPanel(QWidget):
         layout.addWidget(
             self.create_setting_card(
                 "Startup Application",
-                "Choose which application should be selected at startup.",
+                "Choose which application should open automatically "
+                "when Novux starts.",
                 self.startup_combo
             )
         )
 
         layout.addStretch()
+
         self.pages.addWidget(page)
 
     def create_appearance_page(self):
 
         page = QWidget()
+
         layout = QVBoxLayout(page)
         layout.setSpacing(18)
 
         self.theme_combo = QComboBox()
-        self.theme_combo.addItems(["Dark", "Light"])
+
+        self.theme_combo.addItems([
+            "Dark",
+            "Light"
+        ])
 
         self.theme_combo.currentTextChanged.connect(
             self.save_appearance_settings
@@ -187,6 +239,7 @@ class SettingsPanel(QWidget):
         )
 
         self.accent_combo = QComboBox()
+
         self.accent_combo.addItems([
             "Cyan",
             "Blue",
@@ -207,6 +260,7 @@ class SettingsPanel(QWidget):
         )
 
         self.wallpaper_combo = QComboBox()
+
         self.wallpaper_combo.addItems([
             "Default",
             "Midnight",
@@ -226,11 +280,13 @@ class SettingsPanel(QWidget):
         )
 
         layout.addStretch()
+
         self.pages.addWidget(page)
 
     def create_desktop_page(self):
 
         page = QWidget()
+
         layout = QVBoxLayout(page)
         layout.setSpacing(18)
 
@@ -246,11 +302,11 @@ class SettingsPanel(QWidget):
             "Show system status"
         )
 
-        for checkbox in [
+        for checkbox in (
             self.desktop_icons_checkbox,
             self.clock_checkbox,
             self.status_checkbox,
-        ]:
+        ):
 
             checkbox.stateChanged.connect(
                 self.save_desktop_settings
@@ -281,11 +337,13 @@ class SettingsPanel(QWidget):
         )
 
         layout.addStretch()
+
         self.pages.addWidget(page)
 
     def create_notifications_page(self):
 
         page = QWidget()
+
         layout = QVBoxLayout(page)
         layout.setSpacing(18)
 
@@ -306,11 +364,13 @@ class SettingsPanel(QWidget):
         )
 
         layout.addStretch()
+
         self.pages.addWidget(page)
 
     def create_system_page(self):
 
         page = QWidget()
+
         layout = QVBoxLayout(page)
         layout.setSpacing(18)
 
@@ -330,8 +390,13 @@ class SettingsPanel(QWidget):
             )
         )
 
-        reset_button = QPushButton("Reset All Settings")
-        reset_button.setObjectName("settingsResetButton")
+        reset_button = QPushButton(
+            "Reset All Settings"
+        )
+
+        reset_button.setObjectName(
+            "settingsResetButton"
+        )
 
         reset_button.clicked.connect(
             self.reset_all_settings
@@ -346,26 +411,42 @@ class SettingsPanel(QWidget):
         )
 
         layout.addStretch()
+
         self.pages.addWidget(page)
 
-    # --------------------------------------------------
+    # ==========================================
     # SETTING CARD
-    # --------------------------------------------------
+    # ==========================================
 
-    def create_setting_card(self, title, description, control):
+    def create_setting_card(
+        self,
+        title,
+        description,
+        control
+    ):
 
         card = QFrame()
         card.setObjectName("settingsCard")
 
         layout = QVBoxLayout(card)
-        layout.setContentsMargins(16, 14, 16, 14)
+
+        layout.setContentsMargins(
+            16, 14, 16, 14
+        )
+
         layout.setSpacing(8)
 
         title_label = QLabel(title)
-        title_label.setObjectName("settingsCardTitle")
+        title_label.setObjectName(
+            "settingsCardTitle"
+        )
 
         description_label = QLabel(description)
-        description_label.setObjectName("settingsCardDescription")
+
+        description_label.setObjectName(
+            "settingsCardDescription"
+        )
+
         description_label.setWordWrap(True)
 
         layout.addWidget(title_label)
@@ -374,9 +455,9 @@ class SettingsPanel(QWidget):
 
         return card
 
-    # --------------------------------------------------
+    # ==========================================
     # NAVIGATION
-    # --------------------------------------------------
+    # ==========================================
 
     def change_page(self, index):
 
@@ -401,18 +482,25 @@ class SettingsPanel(QWidget):
             "Configure system behavior and settings.",
         ]
 
-        self.page_title.setText(titles[index])
-        self.page_description.setText(descriptions[index])
+        self.page_title.setText(
+            titles[index]
+        )
+
+        self.page_description.setText(
+            descriptions[index]
+        )
 
         for button_index, button in enumerate(
             self.navigation_buttons
         ):
 
-            button.setChecked(button_index == index)
+            button.setChecked(
+                button_index == index
+            )
 
-    # --------------------------------------------------
+    # ==========================================
     # LOAD SAVED SETTINGS
-    # --------------------------------------------------
+    # ==========================================
 
     def load_current_settings(self):
 
@@ -431,29 +519,43 @@ class SettingsPanel(QWidget):
         for control in controls:
             control.blockSignals(True)
 
+        # STARTUP APPLICATION
         startup = self.settings_manager.get_setting(
-            "system", "startup_app", "dashboard"
+            "system",
+            "startup_app",
+            "dashboard"
         )
 
-        startup_options = {
-            "dashboard": "Dashboard",
-            "monitor": "System Monitor",
-            "files": "File Manager",
-            "terminal": "Terminal",
-        }
+        startup_display = "Dashboard"
+
+        for display_name, setting_value in (
+            self.startup_options.items()
+        ):
+
+            if setting_value == startup:
+                startup_display = display_name
+                break
 
         self.startup_combo.setCurrentText(
-            startup_options.get(startup, "Dashboard")
+            startup_display
         )
 
+        # THEME
         theme = self.settings_manager.get_setting(
-            "appearance", "theme", "dark"
+            "appearance",
+            "theme",
+            "dark"
         )
 
-        self.theme_combo.setCurrentText(theme.capitalize())
+        self.theme_combo.setCurrentText(
+            theme.capitalize()
+        )
 
+        # ACCENT COLOR
         accent = self.settings_manager.get_setting(
-            "appearance", "accent_color", "#48DDF5"
+            "appearance",
+            "accent_color",
+            "#48DDF5"
         )
 
         accent_options = {
@@ -467,8 +569,11 @@ class SettingsPanel(QWidget):
             accent_options.get(accent, "Cyan")
         )
 
+        # WALLPAPER
         wallpaper = self.settings_manager.get_setting(
-            "appearance", "wallpaper", "default"
+            "appearance",
+            "wallpaper",
+            "default"
         )
 
         wallpaper_options = {
@@ -481,59 +586,67 @@ class SettingsPanel(QWidget):
             wallpaper_options.get(wallpaper, "Default")
         )
 
+        # DESKTOP
         self.desktop_icons_checkbox.setChecked(
             self.settings_manager.get_setting(
-                "desktop", "show_desktop_icons", True
+                "desktop",
+                "show_desktop_icons",
+                True
             )
         )
 
         self.clock_checkbox.setChecked(
             self.settings_manager.get_setting(
-                "desktop", "show_clock", True
+                "desktop",
+                "show_clock",
+                True
             )
         )
 
         self.status_checkbox.setChecked(
             self.settings_manager.get_setting(
-                "desktop", "show_system_status", True
+                "desktop",
+                "show_system_status",
+                True
             )
         )
 
+        # NOTIFICATIONS
         self.notifications_checkbox.setChecked(
             self.settings_manager.get_setting(
-                "system", "notifications_enabled", True
+                "system",
+                "notifications_enabled",
+                True
             )
         )
 
+        # SYSTEM
         self.confirm_close_checkbox.setChecked(
             self.settings_manager.get_setting(
-                "system", "confirm_before_closing", True
+                "system",
+                "confirm_before_closing",
+                True
             )
         )
 
         for control in controls:
             control.blockSignals(False)
 
-    # --------------------------------------------------
+    # ==========================================
     # SAVE SETTINGS
-    # --------------------------------------------------
+    # ==========================================
 
     def save_general_settings(self):
 
-        startup_options = {
-            "Dashboard": "dashboard",
-            "System Monitor": "monitor",
-            "File Manager": "files",
-            "Terminal": "terminal",
-        }
-
-        value = startup_options.get(
+        value = self.startup_options.get(
             self.startup_combo.currentText(),
             "dashboard"
         )
 
         self.settings_manager.set_setting(
-            "system", "startup_app", value
+            "system",
+            "startup_app",
+            value
         )
 
         self.settings_changed.emit()
@@ -566,15 +679,21 @@ class SettingsPanel(QWidget):
         )
 
         self.settings_manager.set_setting(
-            "appearance", "theme", theme
+            "appearance",
+            "theme",
+            theme
         )
 
         self.settings_manager.set_setting(
-            "appearance", "accent_color", accent
+            "appearance",
+            "accent_color",
+            accent
         )
 
         self.settings_manager.set_setting(
-            "appearance", "wallpaper", wallpaper
+            "appearance",
+            "wallpaper",
+            wallpaper
         )
 
         self.settings_changed.emit()
@@ -621,9 +740,9 @@ class SettingsPanel(QWidget):
 
         self.settings_changed.emit()
 
-    # --------------------------------------------------
+    # ==========================================
     # RESET SETTINGS
-    # --------------------------------------------------
+    # ==========================================
 
     def reset_all_settings(self):
 
@@ -640,7 +759,9 @@ class SettingsPanel(QWidget):
         if result == QMessageBox.StandardButton.Yes:
 
             self.settings_manager.reset_settings()
+
             self.load_current_settings()
+
             self.settings_changed.emit()
 
             QMessageBox.information(
