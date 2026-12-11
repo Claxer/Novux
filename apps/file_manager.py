@@ -1,4 +1,7 @@
 import os
+import json
+
+from pathlib import Path
 
 from PySide6.QtCore import QDir, QUrl, Qt
 from PySide6.QtGui import QDesktopServices
@@ -13,7 +16,7 @@ from PySide6.QtWidgets import (
     QFileSystemModel,
     QMessageBox,
     QInputDialog,
-    QMenu,
+    QComboBox,
 )
 
 from apps.file_manager_tools.file_operations import FileOperations
@@ -25,6 +28,7 @@ from apps.file_manager_tools.file_search import find_files
 class FileManager(QWidget):
 
     def __init__(self):
+
         super().__init__()
 
         self.setObjectName("fileManager")
@@ -37,8 +41,25 @@ class FileManager(QWidget):
         self.clipboard_path = None
         self.clipboard_operation = None
 
+        # Bookmark storage
+        self.data_directory = (
+            Path(__file__).resolve().parent.parent / "data"
+        )
+
+        self.bookmarks_file = (
+            self.data_directory / "file_manager_bookmarks.json"
+        )
+
+        self.bookmarks = self.load_bookmarks()
+
         self.setup_ui()
-        self.navigate_to(self.current_directory, add_history=False)
+
+        self.navigate_to(
+            self.current_directory,
+            add_history=False
+        )
+
+        self.refresh_bookmark_combo()
 
     # ==========================================
     # MAIN INTERFACE
@@ -47,7 +68,11 @@ class FileManager(QWidget):
     def setup_ui(self):
 
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(20, 18, 20, 18)
+
+        main_layout.setContentsMargins(
+            20, 18, 20, 18
+        )
+
         main_layout.setSpacing(12)
 
         self.title = QLabel("NOVUX FILE MANAGER")
@@ -56,12 +81,18 @@ class FileManager(QWidget):
         self.subtitle = QLabel(
             "Browse and manage files and folders on your computer."
         )
-        self.subtitle.setObjectName("fileManagerSubtitle")
+
+        self.subtitle.setObjectName(
+            "fileManagerSubtitle"
+        )
 
         main_layout.addWidget(self.title)
         main_layout.addWidget(self.subtitle)
 
+        # ======================================
         # NAVIGATION AND FILE ACTIONS
+        # ======================================
+
         navigation_layout = QHBoxLayout()
         navigation_layout.setSpacing(8)
 
@@ -78,16 +109,24 @@ class FileManager(QWidget):
         self.up_button.clicked.connect(self.go_up)
 
         self.refresh_button = QPushButton("Refresh")
-        self.refresh_button.clicked.connect(self.refresh_directory)
+        self.refresh_button.clicked.connect(
+            self.refresh_directory
+        )
 
         self.new_folder_button = QPushButton("+ Folder")
-        self.new_folder_button.clicked.connect(self.create_folder)
+        self.new_folder_button.clicked.connect(
+            self.create_folder
+        )
 
         self.new_file_button = QPushButton("+ File")
-        self.new_file_button.clicked.connect(self.create_file)
+        self.new_file_button.clicked.connect(
+            self.create_file
+        )
 
         self.search_button = QPushButton("Search")
-        self.search_button.clicked.connect(self.search_items)
+        self.search_button.clicked.connect(
+            self.search_items
+        )
 
         navigation_layout.addWidget(self.back_button)
         navigation_layout.addWidget(self.forward_button)
@@ -99,10 +138,74 @@ class FileManager(QWidget):
 
         main_layout.addLayout(navigation_layout)
 
+        # ======================================
+        # BOOKMARK TOOLBAR
+        # ======================================
+
+        bookmark_layout = QHBoxLayout()
+        bookmark_layout.setSpacing(8)
+
+        bookmark_label = QLabel("BOOKMARKS")
+        bookmark_label.setObjectName(
+            "fileManagerLocation"
+        )
+
+        self.bookmark_combo = QComboBox()
+        self.bookmark_combo.setObjectName(
+            "fileManagerBookmarks"
+        )
+
+        self.bookmark_combo.setMinimumWidth(180)
+
+        self.bookmark_combo.currentIndexChanged.connect(
+            self.open_bookmark
+        )
+
+        self.add_bookmark_button = QPushButton(
+            "+ Bookmark"
+        )
+
+        self.add_bookmark_button.setToolTip(
+            "Bookmark the current folder"
+        )
+
+        self.add_bookmark_button.clicked.connect(
+            self.add_bookmark
+        )
+
+        self.remove_bookmark_button = QPushButton(
+            "Remove"
+        )
+
+        self.remove_bookmark_button.setToolTip(
+            "Remove the selected bookmark"
+        )
+
+        self.remove_bookmark_button.clicked.connect(
+            self.remove_bookmark
+        )
+
+        bookmark_layout.addWidget(bookmark_label)
+        bookmark_layout.addWidget(self.bookmark_combo, 1)
+        bookmark_layout.addWidget(self.add_bookmark_button)
+        bookmark_layout.addWidget(self.remove_bookmark_button)
+
+        main_layout.addLayout(bookmark_layout)
+
+        # ======================================
         # PATH INPUT
+        # ======================================
+
         self.path_input = QLineEdit()
-        self.path_input.setObjectName("fileManagerPath")
-        self.path_input.setPlaceholderText("Enter a directory path...")
+
+        self.path_input.setObjectName(
+            "fileManagerPath"
+        )
+
+        self.path_input.setPlaceholderText(
+            "Enter a directory path..."
+        )
+
         self.path_input.returnPressed.connect(
             self.navigate_from_input
         )
@@ -110,11 +213,17 @@ class FileManager(QWidget):
         main_layout.addWidget(self.path_input)
 
         self.location_label = QLabel()
-        self.location_label.setObjectName("fileManagerLocation")
+
+        self.location_label.setObjectName(
+            "fileManagerLocation"
+        )
 
         main_layout.addWidget(self.location_label)
 
+        # ======================================
         # FILE SYSTEM MODEL
+        # ======================================
+
         self.file_model = QFileSystemModel(self)
 
         self.file_model.setFilter(
@@ -122,15 +231,28 @@ class FileManager(QWidget):
             QDir.Filter.NoDotAndDotDot
         )
 
-        self.file_model.setRootPath(QDir.rootPath())
+        self.file_model.setRootPath(
+            QDir.rootPath()
+        )
 
+        # ======================================
         # FILE TREE
-        self.file_view = QTreeView()
-        self.file_view.setObjectName("fileManagerTree")
+        # ======================================
 
-        self.file_view.setModel(self.file_model)
+        self.file_view = QTreeView()
+
+        self.file_view.setObjectName(
+            "fileManagerTree"
+        )
+
+        self.file_view.setModel(
+            self.file_model
+        )
+
         self.file_view.setRootIndex(
-            self.file_model.index(self.current_directory)
+            self.file_model.index(
+                self.current_directory
+            )
         )
 
         self.file_view.setAlternatingRowColors(True)
@@ -160,12 +282,262 @@ class FileManager(QWidget):
             self.open_context_menu
         )
 
-        main_layout.addWidget(self.file_view, 1)
+        main_layout.addWidget(
+            self.file_view,
+            1
+        )
 
         self.status_label = QLabel()
-        self.status_label.setObjectName("fileManagerStatus")
+
+        self.status_label.setObjectName(
+            "fileManagerStatus"
+        )
 
         main_layout.addWidget(self.status_label)
+
+    # ==========================================
+    # BOOKMARK STORAGE
+    # ==========================================
+
+    def load_bookmarks(self):
+
+        self.data_directory.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        if not self.bookmarks_file.exists():
+            return []
+
+        try:
+
+            with open(
+                self.bookmarks_file,
+                "r",
+                encoding="utf-8"
+            ) as file:
+
+                bookmarks = json.load(file)
+
+            if not isinstance(bookmarks, list):
+                return []
+
+            valid_bookmarks = []
+
+            for path in bookmarks:
+
+                if (
+                    isinstance(path, str)
+                    and path
+                    and path not in valid_bookmarks
+                ):
+
+                    valid_bookmarks.append(path)
+
+            return valid_bookmarks
+
+        except (OSError, json.JSONDecodeError):
+
+            return []
+
+    def save_bookmarks(self):
+
+        self.data_directory.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        temporary_file = self.bookmarks_file.with_suffix(
+            ".tmp"
+        )
+
+        try:
+
+            with open(
+                temporary_file,
+                "w",
+                encoding="utf-8"
+            ) as file:
+
+                json.dump(
+                    self.bookmarks,
+                    file,
+                    indent=4
+                )
+
+            os.replace(
+                temporary_file,
+                self.bookmarks_file
+            )
+
+            return True
+
+        except OSError as error:
+
+            QMessageBox.warning(
+                self,
+                "Bookmark Error",
+                f"Unable to save bookmarks:\n{error}"
+            )
+
+            try:
+                if temporary_file.exists():
+                    temporary_file.unlink()
+            except OSError:
+                pass
+
+            return False
+
+    # ==========================================
+    # REFRESH BOOKMARK LIST
+    # ==========================================
+
+    def refresh_bookmark_combo(self):
+
+        self.bookmark_combo.blockSignals(True)
+
+        self.bookmark_combo.clear()
+
+        self.bookmark_combo.addItem(
+            "Select a bookmarked folder...",
+            None
+        )
+
+        for path in self.bookmarks:
+
+            folder_name = os.path.basename(
+                os.path.normpath(path)
+            )
+
+            if not folder_name:
+                folder_name = path
+
+            self.bookmark_combo.addItem(
+                folder_name,
+                path
+            )
+
+            index = self.bookmark_combo.count() - 1
+
+            self.bookmark_combo.setItemData(
+                index,
+                path,
+                Qt.ItemDataRole.ToolTipRole
+            )
+
+        self.bookmark_combo.setCurrentIndex(0)
+
+        self.bookmark_combo.blockSignals(False)
+
+        self.remove_bookmark_button.setEnabled(
+            bool(self.bookmarks)
+        )
+
+    # ==========================================
+    # ADD BOOKMARK
+    # ==========================================
+
+    def add_bookmark(self):
+
+        path = os.path.abspath(
+            self.current_directory
+        )
+
+        if path in self.bookmarks:
+
+            QMessageBox.information(
+                self,
+                "Bookmark",
+                "This folder is already bookmarked."
+            )
+
+            return
+
+        self.bookmarks.append(path)
+
+        if self.save_bookmarks():
+
+            self.refresh_bookmark_combo()
+
+            self.status_label.setText(
+                f"Bookmarked folder: {path}"
+            )
+
+    # ==========================================
+    # OPEN BOOKMARK
+    # ==========================================
+
+    def open_bookmark(self, index):
+
+        if index <= 0:
+            return
+
+        path = self.bookmark_combo.itemData(index)
+
+        if not path:
+            return
+
+        if not os.path.isdir(path):
+
+            QMessageBox.warning(
+                self,
+                "Bookmark Unavailable",
+                "This bookmarked folder no longer exists."
+            )
+
+            self.bookmark_combo.setCurrentIndex(0)
+
+            return
+
+        self.navigate_to(path)
+
+    # ==========================================
+    # REMOVE BOOKMARK
+    # ==========================================
+
+    def remove_bookmark(self):
+
+        index = self.bookmark_combo.currentIndex()
+
+        if index <= 0:
+            QMessageBox.information(
+                self,
+                "Remove Bookmark",
+                "Select a bookmarked folder first."
+            )
+
+            return
+
+        path = self.bookmark_combo.itemData(index)
+
+        if path not in self.bookmarks:
+            return
+
+        folder_name = os.path.basename(
+            os.path.normpath(path)
+        )
+
+        confirmation = QMessageBox.question(
+            self,
+            "Remove Bookmark",
+            f"Remove '{folder_name}' from your bookmarks?",
+            QMessageBox.StandardButton.Yes |
+            QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+
+        if confirmation != QMessageBox.StandardButton.Yes:
+            return
+
+        self.bookmarks.remove(path)
+
+        if self.save_bookmarks():
+
+            self.refresh_bookmark_combo()
+
+            self.status_label.setText(
+                f"Bookmark removed: {folder_name}"
+            )
 
     # ==========================================
     # DIRECTORY NAVIGATION
@@ -184,6 +556,7 @@ class FileManager(QWidget):
                 "Invalid Directory",
                 "The selected directory does not exist."
             )
+
             return
 
         self.current_directory = path
@@ -215,7 +588,11 @@ class FileManager(QWidget):
 
     def navigate_from_input(self):
 
-        path = self.path_input.text().strip().strip('"')
+        path = (
+            self.path_input.text()
+            .strip()
+            .strip('"')
+        )
 
         if path:
             self.navigate_to(path)
@@ -254,7 +631,9 @@ class FileManager(QWidget):
     def refresh_directory(self):
 
         self.file_view.setRootIndex(
-            self.file_model.index(self.current_directory)
+            self.file_model.index(
+                self.current_directory
+            )
         )
 
         self.status_label.setText(
@@ -403,20 +782,29 @@ class FileManager(QWidget):
             os.path.basename(new_name) != new_name
             or "/" in new_name
             or "\\" in new_name
-            or (os.name == "nt" and any(
-                char in '<>:"|?*' for char in new_name
-            ))
+            or (
+                os.name == "nt"
+                and any(
+                    char in '<>:"|?*'
+                    for char in new_name
+                )
+            )
         ):
+
             QMessageBox.warning(
                 self,
                 "Invalid Name",
                 "Enter a valid file or folder name."
             )
+
             return
 
         try:
 
-            FileOperations.rename(path, new_name)
+            FileOperations.rename(
+                path,
+                new_name
+            )
 
             self.refresh_directory()
 
@@ -476,13 +864,16 @@ class FileManager(QWidget):
         source = self.clipboard_path
 
         if not os.path.exists(source):
+
             QMessageBox.warning(
                 self,
                 "Paste",
                 "The original item no longer exists."
             )
+
             self.clipboard_path = None
             self.clipboard_operation = None
+
             return
 
         try:
