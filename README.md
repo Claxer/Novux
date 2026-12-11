@@ -1,8 +1,8 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, note management, clipboard history, task management, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Novux Notes, Clipboard Manager, and Novux Task Manager implemented or provided in code. The Desktop Widget Center module has also been added and is awaiting desktop integration and runtime testing.
+The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, and Startup Manager implemented in code. Recent updates have also introduced network activity monitoring, persistent File Manager bookmarks, and expanded startup application preferences. The Desktop Widget Center module has also been added and is awaiting desktop integration and runtime testing.
 
 ## Implemented Features
 
@@ -19,7 +19,10 @@ The project is currently under active development, with its desktop interface, a
 - **Keyboard Shortcut** — Provides quick access to Universal Search using `Ctrl + Space`.
 - **Storage Analyzer Integration** — Adds Storage Analyzer to the desktop shortcuts, dock, and application window management system.
 - **Startup Manager Integration** — Adds Startup Manager to the desktop shortcuts, dock, and application window management system.
-- **Personal Productivity Integration** — Desktop integration code for Novux Notes, Clipboard Manager, and Novux Task Manager has been discussed and provided separately. Their actual integration still needs verification.
+- **Expanded Application Access** — Provides direct desktop access to built-in applications and system utilities.
+- **Startup Application Selection** — Allows users to select which supported application should open when Novux starts.
+- **Automatic Startup Application Launching** — Opens the saved startup application after the desktop has initialized.
+- **Persistent Startup Preferences** — Loads the saved startup application preference from the settings configuration.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -28,7 +31,7 @@ The project is currently under active development, with its desktop interface, a
 - **Minimize and Maximize** — Control application window states.
 - **Window Closing** — Close individual application windows.
 - **Window Reuse** — Selecting an already-open application activates its existing window.
-- **Updated Desktop Integration** — Connects built-in applications, including Universal Search, Storage Analyzer, and Startup Manager, to the desktop window management system. Integration of Novux Notes, Clipboard Manager, and Novux Task Manager remains subject to verification.
+- **Updated Desktop Integration** — Connects built-in applications, including Universal Search, Storage Analyzer, and Startup Manager, to the desktop window management system.
 
 ### Application Launcher
 - **Application Launcher Module** — Provides a dedicated application launcher interface.
@@ -41,7 +44,7 @@ The project is currently under active development, with its desktop interface, a
 - **Window Integration** — Closes the launcher after an application is selected.
 - **Built-in Application Entries** — Includes Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, and Settings.
 
-*Note: Storage Analyzer and Startup Manager have been integrated into the desktop shortcuts and dock. Their addition to the Application Launcher's internal application entries is still pending. Novux Notes, Clipboard Manager, and Novux Task Manager also need to be added to its internal application entries.*
+*Note: Storage Analyzer and Startup Manager have been integrated into the desktop shortcuts and dock. Their addition to the Application Launcher's internal application entries is still pending.*
 
 ### Universal Search
 - **Universal Search Module** — Provides a centralized search interface for accessing applications and files.
@@ -58,7 +61,7 @@ The project is currently under active development, with its desktop interface, a
 - **Search Result Filtering** — Filters results according to the entered search query.
 - **Desktop Window Integration** — Uses the existing desktop application management system when launching applications from search.
 
-*Note: Universal Search and its desktop integration have been provided in code. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. File searching is limited to the directories configured in the module. Storage Analyzer, Startup Manager, Novux Notes, Clipboard Manager, and Novux Task Manager still need to be added to Universal Search's internal application list.*
+*Note: Universal Search and its desktop integration have been provided in code. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. File searching is limited to the directories configured in the module. Storage Analyzer and Startup Manager have not yet been added to Universal Search's internal application list.*
 
 ### Quick Settings
 - **Quick Settings Interface** — Provides a dedicated interface for frequently used desktop preferences.
@@ -95,7 +98,12 @@ The project is currently under active development, with its desktop interface, a
 - **RAM Usage** — Displays memory utilization.
 - **Disk Usage** — Displays system drive utilization.
 - **Hardware Information** — Shows processor details, core counts, total RAM, and system drive capacity.
-- **Automatic Updates** — Refreshes system statistics every second.
+- **Network Activity Monitoring** — Displays current network upload and download speeds.
+- **Upload Speed Tracking** — Measures outgoing network traffic between monitoring updates.
+- **Download Speed Tracking** — Measures incoming network traffic between monitoring updates.
+- **Automatic Updates** — Refreshes system statistics and network activity every second.
+
+*Note: Network speeds represent system-wide network traffic measured between updates. They do not represent the maximum speed of the user's internet connection.*
 
 ### Process Manager
 - **Running Process List** — Displays currently running system processes.
@@ -124,7 +132,13 @@ The project is currently under active development, with its desktop interface, a
 - **File Properties** — View information about files and folders, including file size and modification details.
 - **Context Menu** — Access file management actions through a right-click menu.
 - **File Search** — Search for files and folders by name within a selected directory tree.
+- **Folder Bookmarks** — Save frequently accessed folder locations for quicker navigation.
+- **Bookmark Navigation** — Select a saved bookmark to navigate directly to its folder.
+- **Bookmark Management** — Add and remove saved folder bookmarks.
+- **Persistent Bookmarks** — Stores bookmark information locally in `data/file_manager_bookmarks.json` so saved locations can be restored between sessions.
 - **Modular File Management** — Separates file operations, file properties, context menus, and search functionality into dedicated Python modules.
+
+*Note: Folder bookmarks store folder paths. A bookmarked folder may no longer be accessible if it is moved, renamed, or deleted outside Novux.*
 
 ### Terminal
 - **Terminal Interface** — Provides a built-in command-line interface within the Novux desktop environment.
@@ -140,6 +154,8 @@ The project is currently under active development, with its desktop interface, a
 - **Settings Interface** — Provides a dedicated settings application within the Novux desktop environment.
 - **Settings Navigation** — Organizes configuration options into General, Appearance, Desktop, Notifications, and System sections.
 - **General Settings** — Provides startup application preferences.
+- **Expanded Startup Application Options** — Allows users to choose from supported applications, including Dashboard, System Monitor, File Manager, Terminal, Process Manager, System Information, Storage Analyzer, Startup Manager, Notes, Clipboard Manager, and Task Manager.
+- **Startup Preference Storage** — Saves the selected startup application using the shared Settings Manager.
 - **Appearance Settings** — Includes options for dark and light themes, accent colors, and wallpaper preferences.
 - **Desktop Settings** — Allows users to configure the visibility of desktop shortcuts, the clock, and system status indicators.
 - **Notification Settings** — Provides an option to enable or disable notifications.
@@ -149,6 +165,8 @@ The project is currently under active development, with its desktop interface, a
 - **Shared Settings Manager** — Uses a centralized settings manager to load, update, save, and reset configuration values.
 - **Settings Change Signals** — Notifies the desktop when a setting is changed so that the interface can be updated.
 - **Desktop Integration** — Connects desktop visibility preferences to the main desktop interface.
+
+*Note: Startup application choices depend on the corresponding application being available and registered in the desktop environment. Startup behavior still requires runtime testing.*
 
 ### Appearance Customization
 - **Appearance Manager** — Provides a dedicated module for applying saved appearance preferences.
@@ -234,65 +252,15 @@ The project is currently under active development, with its desktop interface, a
 
 *Note: Startup Manager has been added in code and connected to the desktop. Runtime testing is still required. Registry entries are inspected in read-only mode, and their displayed commands are not executed by the application.*
 
-### Novux Notes
-- **Notes Interface** — Provides a dedicated application for creating and managing personal notes.
-- **Resizable Split Layout** — Separates the saved-notes list from the note editor using a resizable panel.
-- **Create Notes** — Allows users to create new notes.
-- **Edit Notes** — Allows users to update existing note titles and content.
-- **Save Notes** — Stores note information locally in JSON format.
-- **Delete Notes** — Allows users to remove unwanted notes after confirmation.
-- **Note Search** — Filters saved notes using their titles and content.
-- **Recent Update Sorting** — Displays notes in descending order based on their last updated timestamps.
-- **Note Identification** — Assigns a unique identifier to each note.
-- **Timestamps** — Stores creation and update timestamps for each note.
-- **Save Feedback** — Displays status messages when notes are saved, deleted, or when there is nothing to save.
-- **Local Data Storage** — Uses `data/notes.json` to store saved notes.
-- **Safe File Writing** — Writes note data to a temporary file before replacing the existing JSON file.
-- **Local Storage** — Keeps saved notes on the local computer.
-
-*Note: The current `apps/notes.py` module provides the note-taking interface and local storage functionality. It does not implement automatic background saving, pinned notes, tags, or desktop shortcuts. Desktop window integration, Application Launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
-
-### Clipboard Manager
-- **Clipboard Manager Interface** — Provides a dedicated application for viewing and managing copied text.
-- **Clipboard Capture** — Captures text copied while the Clipboard Manager is open and capture is enabled.
-- **Capture Controls** — Allows users to pause and resume clipboard capture.
-- **Clipboard History** — Stores up to 100 clipboard text entries.
-- **Duplicate Prevention** — Prevents consecutive duplicate entries from being added to history.
-- **Clipboard Search** — Filters saved entries using their text content.
-- **Copy Saved Entries** — Allows users to copy a selected history entry back to the system clipboard.
-- **Delete Entries** — Allows users to remove individual clipboard history entries.
-- **Clear History** — Provides an option to delete the saved clipboard history.
-- **Local Data Storage** — Uses `data/clipboard_history.json` to store clipboard entries.
-
-*Note: Clipboard Manager has been provided in code. Clipboard capture is limited to text and is connected while the application is open. Clipboard history is stored as plain text, so users should avoid capturing passwords and other sensitive information. Desktop integration, Application Launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
-
-### Novux Task Manager
-- **Task Manager Interface** — Provides a dedicated application for organizing and tracking tasks.
-- **Create Tasks** — Allows users to create tasks with a title and description.
-- **Edit Tasks** — Allows users to update existing task information.
-- **Task Priorities** — Supports Low, Medium, and High priority levels.
-- **Due Dates** — Allows users to assign due dates to tasks.
-- **Task Completion** — Allows users to mark tasks as completed or pending.
-- **Task Filtering** — Displays all tasks, pending tasks, or completed tasks.
-- **Task Search** — Filters tasks using their titles and descriptions.
-- **Task Statistics** — Displays total, pending, and completed task counts.
-- **Task Sorting** — Organizes tasks by completion status and due date.
-- **Delete Tasks** — Allows users to remove selected tasks after confirmation.
-- **Timestamps** — Stores creation and update timestamps.
-- **Local Data Storage** — Uses `data/tasks.json` to store task information.
-
-*Note: Novux Task Manager has been provided in code. Desktop integration, Application Launcher integration, Universal Search integration, and runtime testing still need to be completed and verified.*
-
 ## Technologies Used
 
 - **Python 3.14** — Main programming language.
 - **PySide6** — Desktop application framework.
 - **Qt Style Sheets (QSS)** — Interface styling and customization.
-- **psutil** — System monitoring, process management, and disk information.
-- **QThread** — Background file searching and storage scanning.
+- **psutil** — System monitoring, process management, network activity, and disk information.
+- **QThread** — Background storage scanning.
 - **Windows Registry (`winreg`)** — Read-only inspection of startup entries.
-- **JSON** — Local settings, notifications, notes, clipboard history, and task storage.
-- **UUID** — Unique identifiers for notes, clipboard entries, and tasks.
+- **JSON** — Local settings, notifications, bookmarks, and configuration storage.
 - **Visual Studio Code** — Development environment.
 
 ## Project Structure
@@ -310,9 +278,6 @@ Novux/
 │   ├── storage_analyzer.py
 │   ├── storage_scan_worker.py
 │   ├── startup_manager.py
-│   ├── notes.py
-│   ├── clipboard_manager.py
-│   ├── task_manager.py
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
@@ -338,14 +303,12 @@ Novux/
 ├── data/
 │   ├── settings.json
 │   ├── notifications.json
-│   ├── notes.json
-│   ├── clipboard_history.json
-│   └── tasks.json
+│   └── file_manager_bookmarks.json
 ├── requirements.txt
 └── README.md
 ```
 
-*Note: The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. Some files may not exist until the corresponding application has saved information.*
+*The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data.*
 
 ## Installation and Setup
 
@@ -401,6 +364,9 @@ python main.py
 | Application Dock | Updated in Code |
 | Window Management | Completed |
 | Updated Desktop Integration | Implemented in Code |
+| Startup Application Selection | Implemented in Code |
+| Automatic Startup Application Launching | Implemented in Code |
+| Startup Application Runtime Testing | Pending |
 | Application Launcher Module | Implemented |
 | Application Launcher Search | Implemented in Code |
 | Application Launcher Cards | Implemented in Code |
@@ -427,15 +393,22 @@ python main.py
 | Shut Down Novux Action | Implemented in Code |
 | Power Menu Runtime Testing | Pending |
 | System Monitor | Implemented and Tested |
+| System Monitor Network Activity | Implemented in Code |
+| System Monitor Network Speed Updates | Implemented in Code |
+| Network Activity Runtime Testing | Pending |
 | Process Manager | Implemented |
 | File Manager | Expanded Implementation |
 | File Operations | Implemented |
 | File Properties | Implemented |
 | File Context Menu | Implemented |
 | File Search | Implemented |
+| File Manager Folder Bookmarks | Implemented in Code |
+| File Manager Bookmark Persistence | Implemented in Code |
+| File Manager Bookmark Runtime Testing | Pending |
 | Terminal | Implemented |
 | Settings Manager | Implemented |
 | Settings Panel | Implemented |
+| Expanded Startup Application Options | Implemented in Code |
 | JSON Settings Storage | Implemented |
 | Desktop Settings Integration | Implemented in Code |
 | Appearance Manager | Initial Implementation |
@@ -476,38 +449,6 @@ python main.py
 | Startup Manager Launcher Integration | Pending |
 | Startup Manager Universal Search Integration | Pending |
 | Startup Manager Runtime Testing | Pending |
-| Novux Notes Module | Provided in Code |
-| Novux Notes Create and Edit | Implemented in Code |
-| Novux Notes Search and Delete | Implemented in Code |
-| Novux Notes Recent Update Sorting | Implemented in Code |
-| Novux Notes Creation and Update Timestamps | Implemented in Code |
-| Novux Notes Temporary-File Saving | Implemented in Code |
-| Novux Notes JSON Storage | Implemented in Code |
-| Novux Notes Desktop Integration | Pending |
-| Novux Notes Launcher Integration | Pending |
-| Novux Notes Universal Search Integration | Pending |
-| Novux Notes Runtime Testing | Pending |
-| Clipboard Manager Module | Provided in Code |
-| Clipboard Text Capture | Implemented in Code |
-| Clipboard Capture Pause and Resume | Implemented in Code |
-| Clipboard History Search and Copy | Implemented in Code |
-| Clipboard History Delete and Clear | Implemented in Code |
-| Clipboard History JSON Storage | Implemented in Code |
-| Clipboard Manager Desktop Integration | Pending Verification |
-| Clipboard Manager Launcher Integration | Pending |
-| Clipboard Manager Universal Search Integration | Pending |
-| Clipboard Manager Runtime Testing | Pending |
-| Novux Task Manager Module | Provided in Code |
-| Task Creation and Editing | Implemented in Code |
-| Task Priorities and Due Dates | Implemented in Code |
-| Task Completion Tracking | Implemented in Code |
-| Task Search and Filtering | Implemented in Code |
-| Task Statistics | Implemented in Code |
-| Task JSON Storage | Implemented in Code |
-| Novux Task Manager Desktop Integration | Pending Verification |
-| Novux Task Manager Launcher Integration | Pending |
-| Novux Task Manager Universal Search Integration | Pending |
-| Novux Task Manager Runtime Testing | Pending |
 | Expanded Desktop QSS Styling | Implemented |
 | Appearance Runtime Testing | Pending |
 | Notification Runtime Testing | Pending |
@@ -525,11 +466,13 @@ Universal Search introduces a centralized search interface for accessing applica
 
 Quick Settings has also been integrated into the desktop. It provides quick access to system usage information, desktop visibility controls, notification preferences, theme selection, and accent color customization. It uses the shared Settings Manager to store preference changes.
 
-The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability.
+The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability. The latest update adds folder bookmarks, allowing users to save frequently accessed locations and navigate back to them through the File Manager. Bookmark information is stored locally so saved locations can be restored between sessions.
 
 The built-in Terminal adds command-line functionality to the desktop environment by allowing users to execute supported commands and navigate directories without leaving Novux.
 
-The System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions.
+The System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions. The General settings section now provides an expanded list of startup application choices. Users can select a supported application to open automatically when Novux starts.
+
+The desktop has also been updated to load the saved startup application preference and open the selected application after the desktop interface initializes. This behavior is intended to make the Novux startup experience more configurable. Runtime testing is still required to confirm that the saved selection works correctly for each supported application.
 
 The Appearance Manager connects appearance preferences to the desktop interface. Users can select themes, accent colors, and wallpaper preferences. These choices are applied through dynamically updated Qt Style Sheets (QSS), with further runtime testing and visual refinement still required.
 
@@ -539,18 +482,14 @@ The System Information application expands Novux's system utilities by presentin
 
 The System Power Menu adds a dedicated power interface accessible from the desktop's top panel. It provides options for simulated locking and sleep behavior, restarting Novux, and shutting down the Novux application. Confirmation dialogs are included for restart and shutdown actions. These features are designed to manage the Novux application and do not directly control Windows power states.
 
+The System Monitor has been expanded to include network activity monitoring alongside its existing CPU, RAM, and disk information. It calculates upload and download speeds by comparing system-wide network traffic between consecutive monitoring updates. This provides an additional view of current network activity within the Novux desktop.
+
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
 
 The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
 
 The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
 
-Novux Notes introduces a personal note-taking application within the desktop environment. The current `apps/notes.py` module provides a resizable split interface with a saved-notes list and note editor. Users can create, edit, search, save, and delete notes. Notes are sorted by their most recent update, and each note has a unique identifier along with creation and update timestamps. Note data is stored locally in `data/notes.json`. The module writes through a temporary file before replacing the saved JSON file. Desktop window integration, Application Launcher integration, Universal Search integration, and runtime testing remain pending. Automatic background saving, pinned notes, and tags are not currently included.
+The desktop has also been updated to accommodate the newer application integrations, including Universal Search, Storage Analyzer, and Startup Manager. The goal is to make the desktop environment more cohesive by connecting built-in utilities through a shared application window management system. The new applications still need to be added to the Application Launcher's and Universal Search's internal application lists.
 
-The Clipboard Manager introduces a way to manage recently copied text within Novux. It captures text while the application is open and capture is enabled, stores up to 100 entries, and provides controls to pause or resume capture. Users can search saved entries, copy selected entries back to the clipboard, delete individual entries, or clear the history. Clipboard history is stored locally in `data/clipboard_history.json`. Since clipboard history is stored as plain text, users should avoid capturing sensitive information such as passwords. Desktop integration and runtime testing still require verification.
-
-The Novux Task Manager introduces a productivity tool for organizing tasks. Users can create and edit tasks, add descriptions, assign Low, Medium, or High priorities, set due dates, and mark tasks as completed or pending. It also provides search, status filters, task statistics, and deletion controls. Task information is stored locally in `data/tasks.json`. Desktop integration and runtime testing still require verification.
-
-The desktop update has included proposed code for connecting Novux Notes, Clipboard Manager, and Novux Task Manager to the desktop window management system, desktop shortcuts, and application dock. These connections still need to be checked against the current desktop source code. Their addition to the Application Launcher's and Universal Search's internal application lists remains pending.
-
-Novux remains under active development, with further work focused on completing application integration, testing existing modules, improving application interactions, refining the interface, and expanding the functionality of the desktop environment.
+Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, and expanding the functionality of the desktop environment.
