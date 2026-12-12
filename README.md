@@ -2,7 +2,7 @@
 
 Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, and a customizable desktop appearance.
 
-The project is currently under active development, with its desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, and Startup Manager implemented in code. Recent updates have also introduced network activity monitoring, persistent File Manager bookmarks, and expanded startup application preferences. The Desktop Widget Center module has also been added and is awaiting desktop integration and runtime testing.
+The project is currently under active development. Its existing modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, and Startup Manager. The Desktop Widget Center module has also been added in code and is awaiting desktop integration and runtime testing.
 
 ## Implemented Features
 
@@ -19,10 +19,7 @@ The project is currently under active development, with its desktop interface, a
 - **Keyboard Shortcut** — Provides quick access to Universal Search using `Ctrl + Space`.
 - **Storage Analyzer Integration** — Adds Storage Analyzer to the desktop shortcuts, dock, and application window management system.
 - **Startup Manager Integration** — Adds Startup Manager to the desktop shortcuts, dock, and application window management system.
-- **Expanded Application Access** — Provides direct desktop access to built-in applications and system utilities.
-- **Startup Application Selection** — Allows users to select which supported application should open when Novux starts.
-- **Automatic Startup Application Launching** — Opens the saved startup application after the desktop has initialized.
-- **Persistent Startup Preferences** — Loads the saved startup application preference from the settings configuration.
+- **Expanded Application Access** — Provides direct desktop access to additional system utilities.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -31,7 +28,7 @@ The project is currently under active development, with its desktop interface, a
 - **Minimize and Maximize** — Control application window states.
 - **Window Closing** — Close individual application windows.
 - **Window Reuse** — Selecting an already-open application activates its existing window.
-- **Updated Desktop Integration** — Connects built-in applications, including Universal Search, Storage Analyzer, and Startup Manager, to the desktop window management system.
+- **Desktop Integration** — Connects built-in applications to the shared desktop window management system.
 
 ### Application Launcher
 - **Application Launcher Module** — Provides a dedicated application launcher interface.
@@ -39,12 +36,24 @@ The project is currently under active development, with its desktop interface, a
 - **Application Listing** — Organizes available applications into individual application entries.
 - **Application Cards** — Displays application icons, names, descriptions, and categories.
 - **Application Search** — Filters applications using their names, descriptions, or categories.
+- **Category Filtering** — Organizes applications into System, Utilities, and Personalization categories.
+- **Application Views** — Provides All Applications, Favorites, and Recently Opened views.
+- **Favorites System** — Allows users to add or remove applications from their favorites.
+- **Favorite Indicators** — Displays a star indicator for applications marked as favorites.
+- **Recent Application Tracking** — Records applications that users have opened through the launcher.
+- **Recent Application History** — Keeps up to eight recently opened application entries.
+- **Persistent Launcher Preferences** — Saves favorite applications and recent application history in a local JSON file.
+- **Combined Filtering** — Allows application search, category selection, and view filtering to work together.
+- **Application Count** — Displays the number of applications matching the current filters.
+- **Empty Search Message** — Displays a message when no applications match the selected filters.
 - **Application Selection** — Emits an application identifier when an application is selected.
 - **Application Launching** — Opens selected applications through the existing desktop window manager.
 - **Window Integration** — Closes the launcher after an application is selected.
-- **Built-in Application Entries** — Includes Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, and Settings.
+- **Application Card Layout** — Organizes application cards in a three-column grid.
+- **Launcher Styling** — Uses dedicated QSS object names to style the launcher interface, cards, search field, category labels, and other elements.
+- **Built-in Application Entries** — Includes Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, Desktop Widgets, and Settings.
 
-*Note: Storage Analyzer and Startup Manager have been integrated into the desktop shortcuts and dock. Their addition to the Application Launcher's internal application entries is still pending.*
+*Note: The Application Launcher improvements have been added in code. The launcher preferences file is generated automatically when the application saves favorites or recent application history. Runtime testing is still required. Additional modules such as Storage Analyzer and Startup Manager have not yet been added to the launcher's internal application list.*
 
 ### Universal Search
 - **Universal Search Module** — Provides a centralized search interface for accessing applications and files.
@@ -97,13 +106,9 @@ The project is currently under active development, with its desktop interface, a
 - **CPU Usage** — Displays real-time processor usage.
 - **RAM Usage** — Displays memory utilization.
 - **Disk Usage** — Displays system drive utilization.
+- **Network Monitoring** — Tracks system-wide network upload and download rates.
 - **Hardware Information** — Shows processor details, core counts, total RAM, and system drive capacity.
-- **Network Activity Monitoring** — Displays current network upload and download speeds.
-- **Upload Speed Tracking** — Measures outgoing network traffic between monitoring updates.
-- **Download Speed Tracking** — Measures incoming network traffic between monitoring updates.
-- **Automatic Updates** — Refreshes system statistics and network activity every second.
-
-*Note: Network speeds represent system-wide network traffic measured between updates. They do not represent the maximum speed of the user's internet connection.*
+- **Automatic Updates** — Refreshes system statistics periodically.
 
 ### Process Manager
 - **Running Process List** — Displays currently running system processes.
@@ -132,13 +137,9 @@ The project is currently under active development, with its desktop interface, a
 - **File Properties** — View information about files and folders, including file size and modification details.
 - **Context Menu** — Access file management actions through a right-click menu.
 - **File Search** — Search for files and folders by name within a selected directory tree.
-- **Folder Bookmarks** — Save frequently accessed folder locations for quicker navigation.
-- **Bookmark Navigation** — Select a saved bookmark to navigate directly to its folder.
-- **Bookmark Management** — Add and remove saved folder bookmarks.
-- **Persistent Bookmarks** — Stores bookmark information locally in `data/file_manager_bookmarks.json` so saved locations can be restored between sessions.
+- **Folder Bookmarks** — Save frequently used folder locations for easier access.
+- **Persistent Bookmarks** — Store folder bookmarks locally so they remain available between sessions.
 - **Modular File Management** — Separates file operations, file properties, context menus, and search functionality into dedicated Python modules.
-
-*Note: Folder bookmarks store folder paths. A bookmarked folder may no longer be accessible if it is moved, renamed, or deleted outside Novux.*
 
 ### Terminal
 - **Terminal Interface** — Provides a built-in command-line interface within the Novux desktop environment.
@@ -154,8 +155,7 @@ The project is currently under active development, with its desktop interface, a
 - **Settings Interface** — Provides a dedicated settings application within the Novux desktop environment.
 - **Settings Navigation** — Organizes configuration options into General, Appearance, Desktop, Notifications, and System sections.
 - **General Settings** — Provides startup application preferences.
-- **Expanded Startup Application Options** — Allows users to choose from supported applications, including Dashboard, System Monitor, File Manager, Terminal, Process Manager, System Information, Storage Analyzer, Startup Manager, Notes, Clipboard Manager, and Task Manager.
-- **Startup Preference Storage** — Saves the selected startup application using the shared Settings Manager.
+- **Startup Application Selection** — Allows users to select an application to open when Novux starts.
 - **Appearance Settings** — Includes options for dark and light themes, accent colors, and wallpaper preferences.
 - **Desktop Settings** — Allows users to configure the visibility of desktop shortcuts, the clock, and system status indicators.
 - **Notification Settings** — Provides an option to enable or disable notifications.
@@ -165,8 +165,6 @@ The project is currently under active development, with its desktop interface, a
 - **Shared Settings Manager** — Uses a centralized settings manager to load, update, save, and reset configuration values.
 - **Settings Change Signals** — Notifies the desktop when a setting is changed so that the interface can be updated.
 - **Desktop Integration** — Connects desktop visibility preferences to the main desktop interface.
-
-*Note: Startup application choices depend on the corresponding application being available and registered in the desktop environment. Startup behavior still requires runtime testing.*
 
 ### Appearance Customization
 - **Appearance Manager** — Provides a dedicated module for applying saved appearance preferences.
@@ -257,10 +255,10 @@ The project is currently under active development, with its desktop interface, a
 - **Python 3.14** — Main programming language.
 - **PySide6** — Desktop application framework.
 - **Qt Style Sheets (QSS)** — Interface styling and customization.
-- **psutil** — System monitoring, process management, network activity, and disk information.
+- **psutil** — System monitoring, process management, and disk information.
 - **QThread** — Background storage scanning.
 - **Windows Registry (`winreg`)** — Read-only inspection of startup entries.
-- **JSON** — Local settings, notifications, bookmarks, and configuration storage.
+- **JSON** — Local settings and application preference storage.
 - **Visual Studio Code** — Development environment.
 
 ## Project Structure
@@ -288,12 +286,12 @@ Novux/
 │   ├── notification_manager.py
 │   ├── notification_center.py
 │   ├── system_information.py
-│   ├── file_manager_tools/
-│   │   ├── __init__.py
-│   │   ├── file_operations.py
-│   │   ├── file_properties.py
-│   │   ├── file_context_menu.py
-│   │   └── file_search.py
+│   └── file_manager_tools/
+│       ├── __init__.py
+│       ├── file_operations.py
+│       ├── file_properties.py
+│       ├── file_context_menu.py
+│       └── file_search.py
 ├── desktop/
 │   ├── __init__.py
 │   └── desktop.py
@@ -303,12 +301,13 @@ Novux/
 ├── data/
 │   ├── settings.json
 │   ├── notifications.json
-│   └── file_manager_bookmarks.json
+│   ├── file_manager_bookmarks.json
+│   └── launcher_preferences.json
 ├── requirements.txt
 └── README.md
 ```
 
-*The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data.*
+*The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. Some files are created only when the corresponding feature is used.*
 
 ## Installation and Setup
 
@@ -364,12 +363,15 @@ python main.py
 | Application Dock | Updated in Code |
 | Window Management | Completed |
 | Updated Desktop Integration | Implemented in Code |
-| Startup Application Selection | Implemented in Code |
-| Automatic Startup Application Launching | Implemented in Code |
-| Startup Application Runtime Testing | Pending |
 | Application Launcher Module | Implemented |
 | Application Launcher Search | Implemented in Code |
 | Application Launcher Cards | Implemented in Code |
+| Application Launcher Category Filtering | Implemented in Code |
+| Application Launcher View Filtering | Implemented in Code |
+| Application Launcher Favorites | Implemented in Code |
+| Application Launcher Recent History | Implemented in Code |
+| Application Launcher Preference Storage | Implemented in Code |
+| Application Launcher QSS Styling | Added in Code |
 | Application Launcher Desktop Integration | Integrated |
 | Application Launcher Runtime Testing | Pending |
 | Universal Search Module | Implemented in Code |
@@ -392,10 +394,8 @@ python main.py
 | Restart Novux Action | Implemented in Code |
 | Shut Down Novux Action | Implemented in Code |
 | Power Menu Runtime Testing | Pending |
-| System Monitor | Implemented and Tested |
-| System Monitor Network Activity | Implemented in Code |
-| System Monitor Network Speed Updates | Implemented in Code |
-| Network Activity Runtime Testing | Pending |
+| System Monitor | Implemented |
+| Network Upload and Download Monitoring | Implemented in Code |
 | Process Manager | Implemented |
 | File Manager | Expanded Implementation |
 | File Operations | Implemented |
@@ -404,13 +404,12 @@ python main.py
 | File Search | Implemented |
 | File Manager Folder Bookmarks | Implemented in Code |
 | File Manager Bookmark Persistence | Implemented in Code |
-| File Manager Bookmark Runtime Testing | Pending |
 | Terminal | Implemented |
 | Settings Manager | Implemented |
 | Settings Panel | Implemented |
-| Expanded Startup Application Options | Implemented in Code |
 | JSON Settings Storage | Implemented |
-| Desktop Settings Integration | Implemented in Code |
+| Startup Application Preferences | Implemented in Code |
+| Desktop Startup Application Integration | Implemented in Code |
 | Appearance Manager | Initial Implementation |
 | Theme Customization | Implemented in Code |
 | Accent Color Customization | Implemented in Code |
@@ -460,19 +459,17 @@ Novux is currently in active development. The project has progressed from a basi
 
 The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu.
 
-The Application Launcher is integrated into the main desktop interface and provides a dedicated application browsing and search experience. Users can access it from the top panel or application dock and launch available applications through the existing window management system.
+The Application Launcher provides a dedicated application browsing and launching experience. It includes application cards, search, category filtering, and separate views for all applications, favorites, and recently opened applications. Users can mark applications as favorites and revisit up to eight recently opened applications. These preferences are saved locally in `data/launcher_preferences.json`. Additional QSS styling has been added to give the launcher a consistent appearance with the Novux desktop. Runtime testing is still required.
 
 Universal Search introduces a centralized search interface for accessing applications and files from the Novux desktop. It can be opened using `Ctrl + Space`, allowing users to search for built-in applications and files or folders in configured Windows user directories. Search results can be selected using the keyboard or mouse. Applications are opened through the desktop window manager, while files and folders are opened through their associated Windows applications. File searching is designed to run in the background to help keep the desktop responsive. Runtime testing is still required.
 
-Quick Settings has also been integrated into the desktop. It provides quick access to system usage information, desktop visibility controls, notification preferences, theme selection, and accent color customization. It uses the shared Settings Manager to store preference changes.
+Quick Settings provides quick access to system usage information, desktop visibility controls, notification preferences, theme selection, and accent color customization. It uses the shared Settings Manager to store preference changes.
 
-The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. Its functionality is organized into separate modules to improve project structure and maintainability. The latest update adds folder bookmarks, allowing users to save frequently accessed locations and navigate back to them through the File Manager. Bookmark information is stored locally so saved locations can be restored between sessions.
+The expanded File Manager introduces additional file management functionality, including creating, renaming, copying, moving, deleting, searching, and viewing properties of files and folders. It also supports persistent folder bookmarks. Its functionality is organized into separate modules to improve project structure and maintainability.
 
 The built-in Terminal adds command-line functionality to the desktop environment by allowing users to execute supported commands and navigate directories without leaving Novux.
 
-The System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions. The General settings section now provides an expanded list of startup application choices. Users can select a supported application to open automatically when Novux starts.
-
-The desktop has also been updated to load the saved startup application preference and open the selected application after the desktop interface initializes. This behavior is intended to make the Novux startup experience more configurable. Runtime testing is still required to confirm that the saved selection works correctly for each supported application.
+The System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. It also supports startup application selection. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions.
 
 The Appearance Manager connects appearance preferences to the desktop interface. Users can select themes, accent colors, and wallpaper preferences. These choices are applied through dynamically updated Qt Style Sheets (QSS), with further runtime testing and visual refinement still required.
 
@@ -482,14 +479,12 @@ The System Information application expands Novux's system utilities by presentin
 
 The System Power Menu adds a dedicated power interface accessible from the desktop's top panel. It provides options for simulated locking and sleep behavior, restarting Novux, and shutting down the Novux application. Confirmation dialogs are included for restart and shutdown actions. These features are designed to manage the Novux application and do not directly control Windows power states.
 
-The System Monitor has been expanded to include network activity monitoring alongside its existing CPU, RAM, and disk information. It calculates upload and download speeds by comparing system-wide network traffic between consecutive monitoring updates. This provides an additional view of current network activity within the Novux desktop.
-
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
 
 The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
 
 The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
 
-The desktop has also been updated to accommodate the newer application integrations, including Universal Search, Storage Analyzer, and Startup Manager. The goal is to make the desktop environment more cohesive by connecting built-in utilities through a shared application window management system. The new applications still need to be added to the Application Launcher's and Universal Search's internal application lists.
+The desktop has been updated to accommodate newer application integrations, including Universal Search, Storage Analyzer, and Startup Manager. The goal is to make the desktop environment more cohesive by connecting built-in utilities through a shared application window management system. Storage Analyzer and Startup Manager still need to be added to the Application Launcher's and Universal Search's internal application lists.
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, and expanding the functionality of the desktop environment.
