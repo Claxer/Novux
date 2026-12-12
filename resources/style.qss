@@ -1004,3 +1004,112 @@ QLabel#searchShortcut {
     color: #62738E;
     font-size: 10px;
 }
+
+/* ==========================================
+   NOVUX APPLICATION LAUNCHER
+   ========================================== */
+
+QWidget#applicationLauncher {
+    background-color: #080B14;
+    color: #E8EEFF;
+}
+
+QLabel#launcherTitle {
+    color: #E8EEFF;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#launcherSubtitle {
+    color: #8995B0;
+    font-size: 12px;
+}
+
+QLineEdit#launcherSearch {
+    background-color: #0B1220;
+    color: #E8EEFF;
+    border: 1px solid #304362;
+    border-radius: 9px;
+    padding: 11px;
+    font-size: 12px;
+}
+
+QLineEdit#launcherSearch:focus {
+    border: 1px solid #48DDF5;
+}
+
+QLabel#launcherCount {
+    color: #48DDF5;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QScrollArea#launcherScrollArea {
+    background-color: transparent;
+    border: none;
+}
+
+QWidget#launcherContainer {
+    background-color: transparent;
+}
+
+QFrame#launcherAppCard {
+    background-color: #131B2F;
+    border: 1px solid #253450;
+    border-radius: 11px;
+}
+
+QFrame#launcherAppCard:hover {
+    border: 1px solid #48DDF5;
+    background-color: #17243B;
+}
+
+QLabel#launcherAppIcon {
+    color: #48DDF5;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+QLabel#launcherAppName {
+    color: #E8EEFF;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QLabel#launcherAppDescription {
+    color: #8995B0;
+    font-size: 11px;
+}
+
+QLabel#launcherAppCategory {
+    color: #48DDF5;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QToolButton {
+    background-color: transparent;
+    color: #8995B0;
+    border: none;
+    font-size: 19px;
+    padding: 3px;
+}
+
+QToolButton:hover {
+    color: #48DDF5;
+}
+
+QLabel#launcherEmptyMessage {
+    color: #8995B0;
+    font-size: 13px;
+    padding: 35px;
+}
+
+QLabel#launcherFooter {
+    color: #62738E;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
