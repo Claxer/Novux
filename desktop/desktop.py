@@ -39,11 +39,9 @@ from apps.system_information import SystemInformation
 from apps.quick_settings import QuickSettings
 from apps.power_menu import PowerMenu
 
-# Existing applications
 from apps.storage_analyzer import StorageAnalyzer
 from apps.startup_manager import StartupManager
 
-# New applications
 from apps.notes import NovuxNotes
 from apps.clipboard_manager import ClipboardManager
 from apps.task_manager import NovuxTaskManager
@@ -59,25 +57,20 @@ class NovuxDesktop(QWidget):
         self.setObjectName("novuxDesktop")
         self.setMinimumSize(900, 600)
 
-        # Shared settings manager
         self.settings_manager = SettingsManager()
 
-        # Appearance manager
         self.appearance_manager = AppearanceManager(
             self.settings_manager
         )
 
-        # Notification manager
         self.notification_manager = NotificationManager(
             self.settings_manager
         )
 
         self.setup_ui()
 
-        # Universal Search keyboard shortcut
         self.setup_search_shortcut()
 
-        # Listen for notification changes
         self.notification_manager.notifications_changed.connect(
             self.update_notification_indicator
         )
@@ -86,6 +79,13 @@ class NovuxDesktop(QWidget):
 
         self.apply_settings()
         self.start_clock()
+
+        # Open the selected startup application after
+        # the desktop interface has finished initializing.
+        QTimer.singleShot(
+            250,
+            self.open_startup_application
+        )
 
     # ==========================================
     # MAIN DESKTOP
@@ -148,6 +148,44 @@ class NovuxDesktop(QWidget):
         )
 
     # ==========================================
+    # STARTUP APPLICATION
+    # ==========================================
+
+    def open_startup_application(self):
+
+        startup_app = self.settings_manager.get_setting(
+            "system",
+            "startup_app",
+            "dashboard"
+        )
+
+        startup_applications = {
+            "dashboard": "home",
+            "home": "home",
+            "launcher": "launcher",
+            "monitor": "monitor",
+            "files": "files",
+            "terminal": "terminal",
+            "processes": "processes",
+            "system_info": "system_info",
+            "quick_settings": "quick_settings",
+            "notifications": "notifications",
+            "universal_search": "universal_search",
+            "storage": "storage",
+            "startup": "startup",
+            "notes": "notes",
+            "clipboard": "clipboard",
+            "tasks": "tasks",
+        }
+
+        app_id = startup_applications.get(
+            startup_app,
+            "home"
+        )
+
+        self.open_application(app_id)
+
+    # ==========================================
     # UNIVERSAL SEARCH SHORTCUT
     # ==========================================
 
@@ -201,11 +239,9 @@ class NovuxDesktop(QWidget):
 
         layout.setSpacing(15)
 
-        # Logo
         logo = QLabel("✦  NOVUX")
         logo.setObjectName("logo")
 
-        # Application launcher
         self.launcher_button = QPushButton(
             "▦  Apps"
         )
@@ -222,7 +258,6 @@ class NovuxDesktop(QWidget):
             lambda: self.open_application("launcher")
         )
 
-        # Quick Settings
         self.quick_settings_button = QPushButton(
             "⚙  Quick Settings"
         )
@@ -239,7 +274,6 @@ class NovuxDesktop(QWidget):
             lambda: self.open_application("quick_settings")
         )
 
-        # Power Menu
         self.power_button = QPushButton(
             "⏻  Power"
         )
@@ -256,7 +290,6 @@ class NovuxDesktop(QWidget):
             self.open_power_menu
         )
 
-        # System status
         self.system_status_label = QLabel(
             "● SYSTEM ONLINE"
         )
@@ -274,7 +307,6 @@ class NovuxDesktop(QWidget):
 
         layout.addStretch()
 
-        # CPU status
         self.cpu_status_label = QLabel(
             "CPU  •  MONITORING"
         )
@@ -283,7 +315,6 @@ class NovuxDesktop(QWidget):
             "statusLabel"
         )
 
-        # Memory status
         self.ram_status_label = QLabel(
             "MEMORY  •  MONITORING"
         )
@@ -292,7 +323,6 @@ class NovuxDesktop(QWidget):
             "statusLabel"
         )
 
-        # Notifications
         self.notification_button = QPushButton(
             "🔔  Notifications"
         )
@@ -309,7 +339,6 @@ class NovuxDesktop(QWidget):
             lambda: self.open_application("notifications")
         )
 
-        # Clock
         self.clock_label = QLabel()
         self.clock_label.setObjectName("clockLabel")
 
@@ -601,7 +630,6 @@ class NovuxDesktop(QWidget):
 
     def open_application(self, app_id):
 
-        # Reuse an existing application window
         for window in self.workspace.subWindowList():
 
             if window.property("app_id") == app_id:
@@ -649,7 +677,6 @@ class NovuxDesktop(QWidget):
         window.setProperty("app_id", app_id)
         window.setWindowTitle(title)
 
-        # Load selected application
         if app_id == "launcher":
 
             content = ApplicationLauncher()
@@ -744,7 +771,6 @@ class NovuxDesktop(QWidget):
 
         window.setWidget(content)
 
-        # Application window dimensions
         if app_id in (
             "files",
             "terminal",
@@ -778,7 +804,6 @@ class NovuxDesktop(QWidget):
 
         self.workspace.addSubWindow(window)
 
-        # Offset newly opened windows
         open_count = len(
             self.workspace.subWindowList()
         )
@@ -945,13 +970,11 @@ class NovuxDesktop(QWidget):
 
     def apply_settings(self, *args):
 
-        # Apply appearance preferences
         self.appearance_manager.apply(
             self,
             self.workspace
         )
 
-        # Desktop shortcut visibility
         show_icons = self.settings_manager.get_setting(
             "desktop",
             "show_desktop_icons",
@@ -962,7 +985,6 @@ class NovuxDesktop(QWidget):
             show_icons
         )
 
-        # Clock visibility
         show_clock = self.settings_manager.get_setting(
             "desktop",
             "show_clock",
@@ -973,7 +995,6 @@ class NovuxDesktop(QWidget):
             show_clock
         )
 
-        # System status visibility
         show_status = self.settings_manager.get_setting(
             "desktop",
             "show_system_status",
@@ -992,7 +1013,6 @@ class NovuxDesktop(QWidget):
             show_status
         )
 
-        # Notification button visibility
         notifications_enabled = self.settings_manager.get_setting(
             "system",
             "notifications_enabled",
