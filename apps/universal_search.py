@@ -1,249 +1,202 @@
-import os
+import json
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QThread, QTimer, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QLineEdit, QListWidget, QListWidgetItem,
-    QPushButton, QSizePolicy, QComboBox,
+    QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
+    QLabel, QPushButton, QLineEdit, QComboBox,
+    QFrame, QScrollArea, QSizePolicy, QToolButton,
 )
 
 
-class FileSearchWorker(QThread):
-
-    results_ready = Signal(int, list)
-
-    def __init__(self, query, search_id):
-        super().__init__()
-
-        self.query = query.lower().strip()
-        self.search_id = search_id
-
-    def run(self):
-
-        results = []
-        home = Path.home()
-
-        locations = [
-            home / "Desktop",
-            home / "Documents",
-            home / "Downloads",
-            home / "Pictures",
-            home / "Videos",
-            home / "Music",
-        ]
-
-        scanned = 0
-        max_scanned = 12000
-        max_results = 30
-
-        for location in locations:
-
-            if not location.exists():
-                continue
-
-            try:
-                for root, directories, files in os.walk(location):
-
-                    if scanned >= max_scanned:
-                        break
-
-                    directories[:] = [
-                        directory
-                        for directory in directories
-                        if not directory.startswith(".")
-                    ]
-
-                    for name in directories + files:
-
-                        scanned += 1
-
-                        if self.query in name.lower():
-
-                            path = Path(root) / name
-
-                            results.append({
-                                "name": name,
-                                "path": str(path),
-                                "type": "Folder" if path.is_dir() else "File",
-                            })
-
-                        if (
-                            scanned >= max_scanned
-                            or len(results) >= max_results
-                        ):
-                            break
-
-                    if (
-                        scanned >= max_scanned
-                        or len(results) >= max_results
-                    ):
-                        break
-
-            except (PermissionError, OSError):
-                continue
-
-            if len(results) >= max_results:
-                break
-
-        self.results_ready.emit(self.search_id, results)
-
-
-class UniversalSearch(QWidget):
+class ApplicationLauncher(QWidget):
 
     app_selected = Signal(str)
-    file_selected = Signal(str)
-
-    APPLICATIONS = [
-        {
-            "name": "Dashboard",
-            "description": "Novux desktop overview",
-            "app_id": "home",
-            "icon": "⌂",
-        },
-        {
-            "name": "Application Launcher",
-            "description": "Browse installed Novux applications",
-            "app_id": "launcher",
-            "icon": "▦",
-        },
-        {
-            "name": "Quick Settings",
-            "description": "Access desktop quick settings",
-            "app_id": "quick_settings",
-            "icon": "☷",
-        },
-        {
-            "name": "File Manager",
-            "description": "Browse files and folders",
-            "app_id": "files",
-            "icon": "▤",
-        },
-        {
-            "name": "Terminal",
-            "description": "Run system commands",
-            "app_id": "terminal",
-            "icon": ">_",
-        },
-        {
-            "name": "Process Manager",
-            "description": "Manage running processes",
-            "app_id": "processes",
-            "icon": "⚙",
-        },
-        {
-            "name": "System Monitor",
-            "description": "Monitor CPU, RAM, disk and network",
-            "app_id": "monitor",
-            "icon": "◉",
-        },
-        {
-            "name": "System Information",
-            "description": "View hardware and OS details",
-            "app_id": "system_info",
-            "icon": "ⓘ",
-        },
-        {
-            "name": "Storage Analyzer",
-            "description": "Analyze drives, folders and large files",
-            "app_id": "storage",
-            "icon": "▧",
-        },
-        {
-            "name": "Startup Manager",
-            "description": "Inspect Windows startup applications",
-            "app_id": "startup",
-            "icon": "◷",
-        },
-        {
-            "name": "Notes",
-            "description": "Create and manage personal notes",
-            "app_id": "notes",
-            "icon": "▤",
-        },
-        {
-            "name": "Clipboard Manager",
-            "description": "View and manage copied text",
-            "app_id": "clipboard",
-            "icon": "▣",
-        },
-        {
-            "name": "Task Manager",
-            "description": "Organize tasks and due dates",
-            "app_id": "tasks",
-            "icon": "✓",
-        },
-        {
-            "name": "Settings",
-            "description": "Configure your Novux environment",
-            "app_id": "settings",
-            "icon": "⚙",
-        },
-        {
-            "name": "Notification Center",
-            "description": "View system notifications",
-            "app_id": "notifications",
-            "icon": "♢",
-        },
-        {
-            "name": "Universal Search",
-            "description": "Search applications and files",
-            "app_id": "universal_search",
-            "icon": "⌕",
-        },
-    ]
-
-    SETTINGS = [
-        {
-            "name": "Appearance",
-            "description": "Theme, colors and visual appearance",
-            "keywords": "appearance theme dark light accent color wallpaper",
-        },
-        {
-            "name": "Desktop",
-            "description": "Desktop icons, clock and system status",
-            "keywords": "desktop icons clock status widgets",
-        },
-        {
-            "name": "Notifications",
-            "description": "Notification preferences and alerts",
-            "keywords": "notifications alerts sounds notification center",
-        },
-        {
-            "name": "Startup",
-            "description": "Startup application preferences",
-            "keywords": "startup launch boot applications",
-        },
-        {
-            "name": "System",
-            "description": "General system preferences",
-            "keywords": "system general performance preferences",
-        },
-    ]
 
     def __init__(self):
         super().__init__()
 
-        self.setObjectName("universalSearch")
-        self.setWindowTitle("Novux Search")
-        self.setMinimumSize(600, 450)
-        self.resize(720, 580)
+        self.setObjectName("applicationLauncher")
 
-        self.search_id = 0
-        self.pending_query = ""
-        self.pending_search_id = 0
-        self.workers = []
+        self.data_directory = Path(__file__).resolve().parent.parent / "data"
+        self.data_directory.mkdir(parents=True, exist_ok=True)
+        self.preferences_file = self.data_directory / "launcher_preferences.json"
 
-        self.search_timer = QTimer(self)
-        self.search_timer.setSingleShot(True)
-        self.search_timer.timeout.connect(
-            self.run_scheduled_search
-        )
+        self.favorites = []
+        self.recent = []
+        self.selected_category = "All Categories"
 
+        self.applications = [
+            {
+                "name": "Dashboard",
+                "description": "Your Novux workspace",
+                "icon": "⌂",
+                "category": "System",
+                "app_id": "home",
+            },
+            {
+                "name": "Application Launcher",
+                "description": "Discover and open Novux applications",
+                "icon": "▦",
+                "category": "System",
+                "app_id": "launcher",
+            },
+            {
+                "name": "Universal Search",
+                "description": "Search applications, files and settings",
+                "icon": "⌕",
+                "category": "Utilities",
+                "app_id": "universal_search",
+            },
+            {
+                "name": "Quick Settings",
+                "description": "Access desktop settings and controls",
+                "icon": "☷",
+                "category": "Personalization",
+                "app_id": "quick_settings",
+            },
+            {
+                "name": "File Manager",
+                "description": "Browse and manage files and folders",
+                "icon": "▣",
+                "category": "Utilities",
+                "app_id": "files",
+            },
+            {
+                "name": "Terminal",
+                "description": "Execute system commands",
+                "icon": "⌘",
+                "category": "Utilities",
+                "app_id": "terminal",
+            },
+            {
+                "name": "Process Manager",
+                "description": "View and manage running processes",
+                "icon": "▤",
+                "category": "System",
+                "app_id": "processes",
+            },
+            {
+                "name": "System Monitor",
+                "description": "Monitor CPU, memory, disk and network",
+                "icon": "◉",
+                "category": "System",
+                "app_id": "monitor",
+            },
+            {
+                "name": "System Information",
+                "description": "View hardware and operating system information",
+                "icon": "ⓘ",
+                "category": "System",
+                "app_id": "system_info",
+            },
+            {
+                "name": "Storage Analyzer",
+                "description": "Analyze drives, folders and large files",
+                "icon": "▧",
+                "category": "Utilities",
+                "app_id": "storage",
+            },
+            {
+                "name": "Startup Manager",
+                "description": "Inspect applications that start with Windows",
+                "icon": "◷",
+                "category": "System",
+                "app_id": "startup",
+            },
+            {
+                "name": "Notifications",
+                "description": "View desktop notifications",
+                "icon": "♧",
+                "category": "System",
+                "app_id": "notifications",
+            },
+            {
+                "name": "Settings",
+                "description": "Configure your Novux desktop environment",
+                "icon": "⚙",
+                "category": "Personalization",
+                "app_id": "settings",
+            },
+            {
+                "name": "Notes",
+                "description": "Create, edit and organize personal notes",
+                "icon": "▤",
+                "category": "Productivity",
+                "app_id": "notes",
+            },
+            {
+                "name": "Clipboard Manager",
+                "description": "View and manage copied text",
+                "icon": "▣",
+                "category": "Productivity",
+                "app_id": "clipboard",
+            },
+            {
+                "name": "Task Manager",
+                "description": "Organize tasks, priorities and due dates",
+                "icon": "✓",
+                "category": "Productivity",
+                "app_id": "tasks",
+            },
+        ]
+
+        self.load_preferences()
         self.setup_ui()
-        self.setup_connections()
-        self.apply_search_style()
-        self.show_suggestions()
+        self.populate_applications()
+
+    # ==========================================
+    # PREFERENCES
+    # ==========================================
+
+    def load_preferences(self):
+
+        if not self.preferences_file.exists():
+            return
+
+        try:
+            with self.preferences_file.open("r", encoding="utf-8") as file:
+                data = json.load(file)
+
+            if isinstance(data, dict):
+
+                valid_ids = {
+                    app["app_id"] for app in self.applications
+                }
+
+                self.favorites = [
+                    item for item in data.get("favorites", [])
+                    if item in valid_ids
+                ]
+
+                self.recent = [
+                    item for item in data.get("recent", [])
+                    if item in valid_ids
+                ][:8]
+
+        except (OSError, json.JSONDecodeError):
+            self.favorites = []
+            self.recent = []
+
+    def save_preferences(self):
+
+        temporary_file = self.preferences_file.with_suffix(".tmp")
+
+        try:
+            with temporary_file.open("w", encoding="utf-8") as file:
+                json.dump(
+                    {
+                        "favorites": self.favorites,
+                        "recent": self.recent,
+                    },
+                    file,
+                    indent=4
+                )
+
+            temporary_file.replace(self.preferences_file)
+
+        except OSError:
+            pass
 
     # ==========================================
     # USER INTERFACE
@@ -252,507 +205,280 @@ class UniversalSearch(QWidget):
     def setup_ui(self):
 
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(22, 22, 22, 22)
-        main_layout.setSpacing(13)
+        main_layout.setContentsMargins(25, 25, 25, 25)
+        main_layout.setSpacing(14)
 
         header = QHBoxLayout()
-        title_layout = QVBoxLayout()
+        header_text = QVBoxLayout()
 
-        self.title_label = QLabel("NOVUX SEARCH")
-        self.title_label.setObjectName("searchTitle")
+        title = QLabel("Application Launcher")
+        title.setObjectName("launcherTitle")
 
-        self.subtitle_label = QLabel(
-            "Search applications, files, folders and settings"
+        subtitle = QLabel(
+            "Discover and launch your Novux applications."
         )
-        self.subtitle_label.setObjectName("searchSubtitle")
+        subtitle.setObjectName("launcherSubtitle")
 
-        title_layout.addWidget(self.title_label)
-        title_layout.addWidget(self.subtitle_label)
+        header_text.addWidget(title)
+        header_text.addWidget(subtitle)
 
-        header.addLayout(title_layout)
+        header.addLayout(header_text)
         header.addStretch()
-
-        self.close_button = QPushButton("✕")
-        self.close_button.setObjectName("searchCloseButton")
-        self.close_button.setFixedSize(36, 36)
-
-        header.addWidget(self.close_button)
         main_layout.addLayout(header)
 
         self.search_input = QLineEdit()
-        self.search_input.setObjectName("searchInput")
-        self.search_input.setPlaceholderText("Search Novux...")
+        self.search_input.setObjectName("launcherSearch")
+        self.search_input.setPlaceholderText("Search applications...")
         self.search_input.setClearButtonEnabled(True)
-        self.search_input.setMinimumHeight(48)
+        self.search_input.textChanged.connect(
+            self.populate_applications
+        )
 
         main_layout.addWidget(self.search_input)
 
         filter_row = QHBoxLayout()
-        filter_row.addWidget(QLabel("Search in:"))
 
-        self.filter_combo = QComboBox()
-        self.filter_combo.addItems([
-            "Everything",
-            "Applications",
-            "Files",
-            "Settings",
+        self.category_combo = QComboBox()
+        self.category_combo.addItems([
+            "All Categories",
+            "System",
+            "Utilities",
+            "Personalization",
+            "Productivity",
         ])
+        self.category_combo.currentTextChanged.connect(
+            self.category_changed
+        )
 
-        filter_row.addWidget(self.filter_combo)
+        self.view_combo = QComboBox()
+        self.view_combo.addItems([
+            "All Applications",
+            "Favorites",
+            "Recently Opened",
+        ])
+        self.view_combo.currentTextChanged.connect(
+            self.populate_applications
+        )
+
+        filter_row.addWidget(QLabel("Category"))
+        filter_row.addWidget(self.category_combo)
+        filter_row.addWidget(QLabel("View"))
+        filter_row.addWidget(self.view_combo)
         filter_row.addStretch()
 
         main_layout.addLayout(filter_row)
 
-        self.results_label = QLabel("SUGGESTED APPLICATIONS")
-        self.results_label.setObjectName("searchSectionTitle")
+        self.application_count = QLabel()
+        self.application_count.setObjectName("launcherCount")
+        main_layout.addWidget(self.application_count)
 
-        main_layout.addWidget(self.results_label)
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll_area.setObjectName("launcherScrollArea")
 
-        self.results_list = QListWidget()
-        self.results_list.setObjectName("searchResults")
-        self.results_list.setSpacing(5)
+        self.application_container = QWidget()
+        self.application_container.setObjectName("launcherContainer")
 
-        self.results_list.setSelectionMode(
-            QListWidget.SelectionMode.SingleSelection
-        )
+        self.grid_layout = QGridLayout(self.application_container)
+        self.grid_layout.setContentsMargins(5, 5, 5, 5)
+        self.grid_layout.setSpacing(14)
 
-        self.results_list.setSizePolicy(
+        self.scroll_area.setWidget(self.application_container)
+        main_layout.addWidget(self.scroll_area, 1)
+
+        footer = QLabel("NOVUX  /  APPLICATION CENTER")
+        footer.setObjectName("launcherFooter")
+        main_layout.addWidget(footer)
+
+    # ==========================================
+    # CATEGORY FILTER
+    # ==========================================
+
+    def category_changed(self, category):
+
+        self.selected_category = category
+        self.populate_applications()
+
+    # ==========================================
+    # APPLICATION CARDS
+    # ==========================================
+
+    def create_application_card(self, application):
+
+        card = QFrame()
+        card.setObjectName("launcherAppCard")
+        card.setMinimumHeight(145)
+
+        card.setSizePolicy(
             QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Expanding
+            QSizePolicy.Policy.Fixed
         )
 
-        main_layout.addWidget(self.results_list, 1)
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(14, 12, 14, 12)
+        layout.setSpacing(6)
 
-        footer = QHBoxLayout()
+        top_row = QHBoxLayout()
 
-        self.status_label = QLabel("Start typing to search")
-        self.status_label.setObjectName("searchStatus")
+        icon = QLabel(application["icon"])
+        icon.setObjectName("launcherAppIcon")
 
-        self.shortcut_label = QLabel(
-            "ENTER  Open     ESC  Close"
+        favorite_button = QToolButton()
+        favorite_button.setText(
+            "★" if application["app_id"] in self.favorites else "☆"
         )
-        self.shortcut_label.setObjectName("searchShortcut")
-
-        footer.addWidget(self.status_label)
-        footer.addStretch()
-        footer.addWidget(self.shortcut_label)
-
-        main_layout.addLayout(footer)
-
-    # ==========================================
-    # SEARCH STYLE
-    # ==========================================
-
-    def apply_search_style(self):
-
-        self.setStyleSheet("""
-            QWidget#universalSearch {
-                background-color: #0B1020;
-                color: #E8EEFF;
-                border: 1px solid #263650;
-                border-radius: 14px;
-                font-family: "Segoe UI";
-            }
-
-            QLabel#searchTitle {
-                color: #48DDF5;
-                font-size: 19px;
-                font-weight: bold;
-                letter-spacing: 2px;
-            }
-
-            QLabel#searchSubtitle {
-                color: #8998B5;
-                font-size: 11px;
-            }
-
-            QPushButton#searchCloseButton {
-                background-color: #18243A;
-                color: #AAB8D0;
-                border: 1px solid #293B59;
-                border-radius: 8px;
-            }
-
-            QPushButton#searchCloseButton:hover {
-                background-color: #263650;
-                color: #FFFFFF;
-            }
-
-            QLineEdit#searchInput, QComboBox {
-                background-color: #111B2E;
-                color: #E8EEFF;
-                border: 1px solid #29405F;
-                border-radius: 9px;
-                padding: 10px;
-            }
-
-            QLineEdit#searchInput:focus {
-                border: 1px solid #48DDF5;
-            }
-
-            QLabel#searchSectionTitle {
-                color: #48DDF5;
-                font-size: 10px;
-                font-weight: bold;
-                letter-spacing: 1.5px;
-            }
-
-            QListWidget#searchResults {
-                background-color: #0E1728;
-                border: 1px solid #1D2C43;
-                border-radius: 10px;
-                padding: 7px;
-                outline: none;
-            }
-
-            QListWidget#searchResults::item {
-                color: #E8EEFF;
-                background-color: #131F33;
-                border: 1px solid transparent;
-                border-radius: 7px;
-                padding: 12px;
-                min-height: 42px;
-                font-size: 12px;
-            }
-
-            QListWidget#searchResults::item:hover {
-                background-color: #192B43;
-                border: 1px solid #294A65;
-            }
-
-            QListWidget#searchResults::item:selected {
-                background-color: #17384A;
-                border: 1px solid #48DDF5;
-                color: #FFFFFF;
-            }
-
-            QLabel#searchStatus,
-            QLabel#searchShortcut {
-                color: #7F91AD;
-                font-size: 10px;
-            }
-        """)
-
-    # ==========================================
-    # SIGNAL CONNECTIONS
-    # ==========================================
-
-    def setup_connections(self):
-
-        self.search_input.textChanged.connect(
-            self.schedule_search
+        favorite_button.setToolTip("Add or remove favorite")
+        favorite_button.clicked.connect(
+            lambda checked=False, key=application["app_id"]:
+            self.toggle_favorite(key)
         )
 
-        self.search_input.returnPressed.connect(
-            self.open_first_result
+        top_row.addWidget(icon)
+        top_row.addStretch()
+        top_row.addWidget(favorite_button)
+        layout.addLayout(top_row)
+
+        name = QLabel(application["name"])
+        name.setObjectName("launcherAppName")
+
+        description = QLabel(application["description"])
+        description.setObjectName("launcherAppDescription")
+        description.setWordWrap(True)
+
+        category = QLabel(application["category"].upper())
+        category.setObjectName("launcherAppCategory")
+
+        launch_button = QPushButton("Open Application")
+        launch_button.clicked.connect(
+            lambda checked=False, key=application["app_id"]:
+            self.launch_application(key)
         )
 
-        self.filter_combo.currentTextChanged.connect(
-            self.filter_changed
-        )
+        layout.addWidget(name)
+        layout.addWidget(description)
+        layout.addStretch()
+        layout.addWidget(category)
+        layout.addWidget(launch_button)
 
-        self.results_list.itemActivated.connect(
-            self.open_selected_result
-        )
-
-        self.close_button.clicked.connect(self.hide)
+        return card
 
     # ==========================================
-    # WINDOW EVENTS
+    # POPULATE APPLICATIONS
     # ==========================================
 
-    def showEvent(self, event):
+    def populate_applications(self, *_):
 
-        super().showEvent(event)
+        while self.grid_layout.count():
 
-        self.search_input.setFocus()
-        self.search_input.selectAll()
+            item = self.grid_layout.takeAt(0)
+            widget = item.widget()
 
-        if not self.search_input.text():
-            self.show_suggestions()
+            if widget is not None:
+                widget.deleteLater()
 
-    def keyPressEvent(self, event):
+        search_text = self.search_input.text().strip().lower()
+        selected_category = self.category_combo.currentText()
+        selected_view = self.view_combo.currentText()
 
-        if event.key() == Qt.Key.Key_Escape:
-            self.hide()
-            event.accept()
-            return
-
-        super().keyPressEvent(event)
-
-    # ==========================================
-    # SEARCH SCHEDULING
-    # ==========================================
-
-    def filter_changed(self, *_):
-
-        self.schedule_search(
-            self.search_input.text()
-        )
-
-    def schedule_search(self, text):
-
-        self.search_id += 1
-        self.pending_search_id = self.search_id
-        self.pending_query = text.strip()
-
-        self.search_timer.stop()
-
-        if not self.pending_query:
-            self.show_suggestions()
-            return
-
-        self.results_list.clear()
-        self.results_label.setText("SEARCH RESULTS")
-        self.status_label.setText("Preparing search...")
-
-        self.search_timer.start(350)
-
-    def run_scheduled_search(self):
-
-        if not self.pending_query:
-            return
-
-        self.perform_search(
-            self.pending_query,
-            self.pending_search_id
-        )
-
-    # ==========================================
-    # PERFORM SEARCH
-    # ==========================================
-
-    def perform_search(self, query, search_id):
-
-        self.results_list.clear()
-
-        query_lower = query.lower()
-        selected_filter = self.filter_combo.currentText()
-
-        # Search installed applications.
-
-        if selected_filter in ("Everything", "Applications"):
-
-            for app in self.APPLICATIONS:
-
-                searchable = (
-                    app["name"] + " " +
-                    app["description"] + " " +
-                    app["app_id"]
-                ).lower()
-
-                if query_lower in searchable:
-
-                    self.add_result(
-                        app["icon"],
-                        app["name"],
-                        app["description"],
-                        "Application",
-                        app["app_id"]
-                    )
-
-        # Search settings categories.
-
-        if selected_filter in ("Everything", "Settings"):
-
-            for setting in self.SETTINGS:
-
-                searchable = (
-                    setting["name"] + " " +
-                    setting["description"] + " " +
-                    setting["keywords"]
-                ).lower()
-
-                if query_lower in searchable:
-
-                    self.add_result(
-                        "⚙",
-                        setting["name"],
-                        setting["description"] + " — Open Settings",
-                        "Setting",
-                        "settings"
-                    )
-
-        # Search files in a background worker.
-
-        if selected_filter in ("Everything", "Files"):
-
-            worker = FileSearchWorker(query, search_id)
-
-            worker.results_ready.connect(
-                self.display_file_results
-            )
-
-            worker.finished.connect(
-                lambda worker=worker:
-                self.cleanup_worker(worker)
-            )
-
-            self.workers.append(worker)
-            worker.start()
-
-            self.status_label.setText("Searching files...")
-
+        if selected_view == "Favorites":
+            source_ids = self.favorites
+        elif selected_view == "Recently Opened":
+            source_ids = self.recent
         else:
-            self.finish_search(search_id)
+            source_ids = None
 
-    # ==========================================
-    # DISPLAY FILE RESULTS
-    # ==========================================
+        filtered = []
 
-    def display_file_results(self, search_id, results):
+        for application in self.applications:
 
-        if search_id != self.search_id:
-            return
+            app_id = application["app_id"]
 
-        for result in results:
+            searchable = (
+                application["name"] + " " +
+                application["description"] + " " +
+                application["category"] + " " +
+                application["app_id"]
+            ).lower()
 
-            self.add_result(
-                "▣" if result["type"] == "Folder" else "▤",
-                result["name"],
-                result["path"],
-                result["type"],
-                result["path"]
+            if search_text and search_text not in searchable:
+                continue
+
+            if selected_category != "All Categories":
+                if application["category"] != selected_category:
+                    continue
+
+            if source_ids is not None and app_id not in source_ids:
+                continue
+
+            filtered.append(application)
+
+        if selected_view == "Recently Opened":
+            filtered.sort(
+                key=lambda app: self.recent.index(app["app_id"])
+                if app["app_id"] in self.recent else 999
             )
 
-        self.finish_search(search_id)
-
-    # ==========================================
-    # SEARCH COMPLETION
-    # ==========================================
-
-    def finish_search(self, search_id):
-
-        if search_id != self.search_id:
-            return
-
-        count = self.results_list.count()
-
-        if count:
-            self.results_list.setCurrentRow(0)
-            self.status_label.setText(
-                f"{count} result(s) found"
+        elif selected_view == "Favorites":
+            filtered.sort(
+                key=lambda app: app["name"].lower()
             )
 
+        columns = 3
+
+        for index, application in enumerate(filtered):
+
+            card = self.create_application_card(application)
+
+            self.grid_layout.addWidget(
+                card,
+                index // columns,
+                index % columns
+            )
+
+        self.application_count.setText(
+            f"{len(filtered)} APPLICATIONS AVAILABLE"
+        )
+
+        if not filtered:
+
+            empty_label = QLabel("No applications found.")
+            empty_label.setObjectName("launcherEmptyMessage")
+            empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+            self.grid_layout.addWidget(
+                empty_label,
+                0,
+                0,
+                1,
+                columns
+            )
+
+    # ==========================================
+    # FAVORITES
+    # ==========================================
+
+    def toggle_favorite(self, app_id):
+
+        if app_id in self.favorites:
+            self.favorites.remove(app_id)
         else:
-            self.status_label.setText(
-                "No matching results found."
-            )
+            self.favorites.append(app_id)
 
-        self.results_label.setText("SEARCH RESULTS")
-
-    # ==========================================
-    # ADD RESULT
-    # ==========================================
-
-    def add_result(
-        self,
-        icon,
-        name,
-        description,
-        result_type,
-        result_value
-    ):
-
-        item = QListWidgetItem(
-            f"{icon}   {name}\n       {description}"
-        )
-
-        item.setData(
-            Qt.ItemDataRole.UserRole,
-            result_type
-        )
-
-        item.setData(
-            Qt.ItemDataRole.UserRole + 1,
-            result_value
-        )
-
-        self.results_list.addItem(item)
+        self.save_preferences()
+        self.populate_applications()
 
     # ==========================================
-    # SEARCH SUGGESTIONS
+    # LAUNCH APPLICATION
     # ==========================================
 
-    def show_suggestions(self):
+    def launch_application(self, app_id):
 
-        self.search_timer.stop()
-        self.results_list.clear()
+        if app_id in self.recent:
+            self.recent.remove(app_id)
 
-        self.results_label.setText(
-            "SUGGESTED APPLICATIONS"
-        )
+        self.recent.insert(0, app_id)
+        self.recent = self.recent[:8]
 
-        for app in self.APPLICATIONS[:8]:
-
-            self.add_result(
-                app["icon"],
-                app["name"],
-                app["description"],
-                "Application",
-                app["app_id"]
-            )
-
-        self.status_label.setText(
-            "Start typing to search"
-        )
-
-    # ==========================================
-    # OPEN SEARCH RESULTS
-    # ==========================================
-
-    def open_first_result(self):
-
-        if self.results_list.count() == 0:
-            return
-
-        item = self.results_list.currentItem()
-
-        if item is None:
-            self.results_list.setCurrentRow(0)
-            item = self.results_list.currentItem()
-
-        self.open_selected_result(item)
-
-    def open_selected_result(self, item):
-
-        if item is None:
-            return
-
-        result_type = item.data(
-            Qt.ItemDataRole.UserRole
-        )
-
-        result_value = item.data(
-            Qt.ItemDataRole.UserRole + 1
-        )
-
-        if result_type in ("Application", "Setting"):
-            self.app_selected.emit(result_value)
-
-        elif result_type in ("File", "Folder"):
-            self.file_selected.emit(result_value)
-
-    # ==========================================
-    # WORKER CLEANUP
-    # ==========================================
-
-    def cleanup_worker(self, worker):
-
-        if worker in self.workers:
-            self.workers.remove(worker)
-
-    # ==========================================
-    # CLOSE EVENT
-    # ==========================================
-
-    def closeEvent(self, event):
-
-        self.search_timer.stop()
-
-        for worker in self.workers:
-
-            if worker.isRunning():
-                worker.wait(1000)
-
-        super().closeEvent(event)
+        self.save_preferences()
+        self.app_selected.emit(app_id)
