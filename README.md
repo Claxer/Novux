@@ -1,8 +1,8 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, and a customizable desktop appearance.
 
-The project is currently under active development. Its existing modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, and Startup Manager. The Desktop Widget Center module has also been added in code and is awaiting desktop integration and runtime testing.
+The project is currently under active development. Its existing modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, and the newly added Security Center. The Desktop Widget Center module has also been added in code and is awaiting desktop integration and runtime testing.
 
 ## Implemented Features
 
@@ -19,7 +19,8 @@ The project is currently under active development. Its existing modules include 
 - **Keyboard Shortcut** — Provides quick access to Universal Search using `Ctrl + Space`.
 - **Storage Analyzer Integration** — Adds Storage Analyzer to the desktop shortcuts, dock, and application window management system.
 - **Startup Manager Integration** — Adds Startup Manager to the desktop shortcuts, dock, and application window management system.
-- **Expanded Application Access** — Provides direct desktop access to additional system utilities.
+- **Security Center Integration** — Adds Security Center to the desktop shortcuts, dock, and application window management system.
+- **Expanded Application Access** — Provides direct desktop access to Storage Analyzer, Startup Manager, and Security Center.
 
 ### Window Management
 - **Multiple Application Windows** — Open and manage multiple application windows.
@@ -28,7 +29,7 @@ The project is currently under active development. Its existing modules include 
 - **Minimize and Maximize** — Control application window states.
 - **Window Closing** — Close individual application windows.
 - **Window Reuse** — Selecting an already-open application activates its existing window.
-- **Desktop Integration** — Connects built-in applications to the shared desktop window management system.
+- **Updated Desktop Integration** — Connects built-in applications, including Universal Search, Storage Analyzer, Startup Manager, and Security Center, to the desktop window management system.
 
 ### Application Launcher
 - **Application Launcher Module** — Provides a dedicated application launcher interface.
@@ -36,24 +37,16 @@ The project is currently under active development. Its existing modules include 
 - **Application Listing** — Organizes available applications into individual application entries.
 - **Application Cards** — Displays application icons, names, descriptions, and categories.
 - **Application Search** — Filters applications using their names, descriptions, or categories.
-- **Category Filtering** — Organizes applications into System, Utilities, and Personalization categories.
-- **Application Views** — Provides All Applications, Favorites, and Recently Opened views.
-- **Favorites System** — Allows users to add or remove applications from their favorites.
-- **Favorite Indicators** — Displays a star indicator for applications marked as favorites.
-- **Recent Application Tracking** — Records applications that users have opened through the launcher.
-- **Recent Application History** — Keeps up to eight recently opened application entries.
-- **Persistent Launcher Preferences** — Saves favorite applications and recent application history in a local JSON file.
-- **Combined Filtering** — Allows application search, category selection, and view filtering to work together.
-- **Application Count** — Displays the number of applications matching the current filters.
-- **Empty Search Message** — Displays a message when no applications match the selected filters.
 - **Application Selection** — Emits an application identifier when an application is selected.
 - **Application Launching** — Opens selected applications through the existing desktop window manager.
 - **Window Integration** — Closes the launcher after an application is selected.
-- **Application Card Layout** — Organizes application cards in a three-column grid.
-- **Launcher Styling** — Uses dedicated QSS object names to style the launcher interface, cards, search field, category labels, and other elements.
-- **Built-in Application Entries** — Includes Dashboard, File Manager, Terminal, Process Manager, System Monitor, System Information, Notifications, Desktop Widgets, and Settings.
-
-*Note: The Application Launcher improvements have been added in code. The launcher preferences file is generated automatically when the application saves favorites or recent application history. Runtime testing is still required. Additional modules such as Storage Analyzer and Startup Manager have not yet been added to the launcher's internal application list.*
+- **Application Categories** — Organizes applications into System, Utilities, Personalization, and Productivity categories.
+- **Category Filtering** — Filters the application list according to the selected category.
+- **Favorites** — Allows users to mark applications as favorites and view them separately.
+- **Recently Opened Applications** — Keeps a list of up to eight recently opened applications.
+- **Application Views** — Supports All Applications, Favorites, and Recently Opened views.
+- **Persistent Launcher Preferences** — Saves favorites and recently opened applications in `data/launcher_preferences.json`.
+- **Security Center Entry** — Adds Security Center to the launcher as a System application.
 
 ### Universal Search
 - **Universal Search Module** — Provides a centralized search interface for accessing applications and files.
@@ -64,13 +57,16 @@ The project is currently under active development. Its existing modules include 
 - **Application Launching** — Allows users to select search results and open the corresponding Novux application.
 - **File Opening** — Opens selected files using their default Windows applications.
 - **Folder Access** — Opens selected folders through Windows.
-- **Search Suggestions** — Displays matching results while the user types.
+- **Search Suggestions** — Displays suggested applications when the search field is empty.
 - **Keyboard Navigation** — Supports selecting and opening search results using the keyboard.
 - **Background File Search** — Performs file-search operations using a background worker to help keep the interface responsive.
-- **Search Result Filtering** — Filters results according to the entered search query.
+- **Search Result Filtering** — Filters results according to the entered search query and selected search category.
+- **Search Categories** — Supports Everything, Applications, Files, and Settings filters.
+- **Settings Search** — Allows users to find supported settings categories through search.
 - **Desktop Window Integration** — Uses the existing desktop application management system when launching applications from search.
+- **Security Center Search Entry** — Adds Security Center to the Universal Search application list.
 
-*Note: Universal Search and its desktop integration have been provided in code. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. File searching is limited to the directories configured in the module. Storage Analyzer and Startup Manager have not yet been added to Universal Search's internal application list.*
+*Note: Universal Search and its desktop integration have been provided in code. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. File searching is limited to the directories configured in the module. The current application list does not yet include every application available through the desktop and Application Launcher.*
 
 ### Quick Settings
 - **Quick Settings Interface** — Provides a dedicated interface for frequently used desktop preferences.
@@ -106,9 +102,9 @@ The project is currently under active development. Its existing modules include 
 - **CPU Usage** — Displays real-time processor usage.
 - **RAM Usage** — Displays memory utilization.
 - **Disk Usage** — Displays system drive utilization.
-- **Network Monitoring** — Tracks system-wide network upload and download rates.
 - **Hardware Information** — Shows processor details, core counts, total RAM, and system drive capacity.
-- **Automatic Updates** — Refreshes system statistics periodically.
+- **Network Monitoring** — Includes network upload and download monitoring.
+- **Automatic Updates** — Refreshes system statistics every second.
 
 ### Process Manager
 - **Running Process List** — Displays currently running system processes.
@@ -137,8 +133,8 @@ The project is currently under active development. Its existing modules include 
 - **File Properties** — View information about files and folders, including file size and modification details.
 - **Context Menu** — Access file management actions through a right-click menu.
 - **File Search** — Search for files and folders by name within a selected directory tree.
-- **Folder Bookmarks** — Save frequently used folder locations for easier access.
-- **Persistent Bookmarks** — Store folder bookmarks locally so they remain available between sessions.
+- **Folder Bookmarks** — Save frequently accessed folders for quicker navigation.
+- **Persistent Bookmarks** — Stores folder bookmarks locally in `data/file_manager_bookmarks.json`.
 - **Modular File Management** — Separates file operations, file properties, context menus, and search functionality into dedicated Python modules.
 
 ### Terminal
@@ -155,7 +151,6 @@ The project is currently under active development. Its existing modules include 
 - **Settings Interface** — Provides a dedicated settings application within the Novux desktop environment.
 - **Settings Navigation** — Organizes configuration options into General, Appearance, Desktop, Notifications, and System sections.
 - **General Settings** — Provides startup application preferences.
-- **Startup Application Selection** — Allows users to select an application to open when Novux starts.
 - **Appearance Settings** — Includes options for dark and light themes, accent colors, and wallpaper preferences.
 - **Desktop Settings** — Allows users to configure the visibility of desktop shortcuts, the clock, and system status indicators.
 - **Notification Settings** — Provides an option to enable or disable notifications.
@@ -175,6 +170,7 @@ The project is currently under active development. Its existing modules include 
 - **Workspace Customization** — Applies the selected background color to the desktop workspace.
 - **Main Stylesheet** — Uses `styles.qss` for the main desktop and application styling.
 - **Settings Stylesheet** — Uses a separate QSS file for styling the System Settings interface.
+- **Security Center Styling** — Adds dedicated QSS styling for security cards, status labels, recommendations, and action buttons.
 - **Persistent Preferences** — Reads saved appearance settings from the centralized JSON configuration.
 
 *Note: Wallpaper choices currently use background colors rather than image files. Appearance customization has been implemented in code and still requires further runtime testing and visual refinement.*
@@ -186,6 +182,9 @@ The project is currently under active development. Its existing modules include 
 - **Unread Notification Count** — Displays an unread notification counter on the desktop.
 - **Notification Updates** — Uses signals to notify the desktop when notification data changes.
 - **Notification Settings Integration** — Connects notification visibility and availability to the notification preference in System Settings.
+- **Notification Categories** — Organizes notifications into supported categories, including System, Applications, Security, and Updates.
+- **Security Notifications** — Allows Security Center to send notifications through the existing Notification Manager.
+- **Quick Scan Notification** — Creates a Security-category notification when the Microsoft Defender Quick Scan command completes successfully.
 
 *Note: Notification display, unread counter updates, and notification generation from other applications still require runtime testing and further integration.*
 
@@ -250,15 +249,41 @@ The project is currently under active development. Its existing modules include 
 
 *Note: Startup Manager has been added in code and connected to the desktop. Runtime testing is still required. Registry entries are inspected in read-only mode, and their displayed commands are not executed by the application.*
 
+### Security Center
+- **Security Center Interface** — Provides a dedicated dashboard for reviewing selected Windows security information.
+- **Microsoft Defender Status** — Uses PowerShell to retrieve the reported Microsoft Defender antivirus status.
+- **Real-Time Protection Status** — Retrieves the reported status of Microsoft Defender real-time protection.
+- **Windows Firewall Monitoring** — Checks the enabled status of available Windows Firewall profiles.
+- **Protection Overview** — Displays Defender, real-time protection, firewall, and Windows Update access information through separate status cards.
+- **Security Recommendations** — Displays recommendations when protection is disabled or its status cannot be confirmed.
+- **Windows Security Shortcut** — Provides direct access to the Windows Security application.
+- **Firewall Settings Shortcut** — Provides access to Windows security settings.
+- **Windows Update Shortcut** — Opens the Windows Update settings page.
+- **Microsoft Defender Quick Scan** — Provides an option to request a Microsoft Defender Quick Scan through PowerShell.
+- **Quick Scan Confirmation** — Requests user confirmation before starting a Quick Scan command.
+- **Notification Integration** — Uses the existing Notification Manager to create a Security-category notification when the Quick Scan command completes successfully.
+- **PowerShell Integration** — Uses PowerShell commands to retrieve selected Windows security information and request a Defender scan.
+- **Error Handling** — Handles unavailable PowerShell commands, query failures, and command timeouts.
+- **Desktop Integration** — Adds Security Center to the desktop application window management system.
+- **Desktop Shortcut** — Provides direct access to Security Center from the desktop.
+- **Application Dock Integration** — Adds Security Center to the Novux application dock.
+- **Application Launcher Integration** — Adds Security Center to the Application Launcher under the System category.
+- **Universal Search Integration** — Makes Security Center searchable through Universal Search.
+- **Security Interface Styling** — Adds dedicated QSS styling for security cards, status labels, recommendations, and action buttons.
+
+*Note: Security Center is an informational interface that works with selected Windows security features. It does not replace Microsoft Defender or Windows Security. Windows Update currently opens the Windows Update settings page rather than retrieving live update status. Firewall Settings currently opens Windows security settings rather than a separate firewall-specific page. Quick Scan execution and security checks still require runtime testing. The current Quick Scan command runs synchronously and may temporarily affect interface responsiveness.*
+
 ## Technologies Used
 
 - **Python 3.14** — Main programming language.
 - **PySide6** — Desktop application framework.
 - **Qt Style Sheets (QSS)** — Interface styling and customization.
 - **psutil** — System monitoring, process management, and disk information.
-- **QThread** — Background storage scanning.
+- **QThread** — Background file searching and storage scanning.
+- **PowerShell** — Retrieves selected Microsoft Defender and Windows Firewall information and requests Defender Quick Scans.
+- **Windows Security URI Protocols** — Opens supported Windows security settings.
 - **Windows Registry (`winreg`)** — Read-only inspection of startup entries.
-- **JSON** — Local settings and application preference storage.
+- **JSON** — Local settings storage and configuration.
 - **Visual Studio Code** — Development environment.
 
 ## Project Structure
@@ -276,6 +301,7 @@ Novux/
 │   ├── storage_analyzer.py
 │   ├── storage_scan_worker.py
 │   ├── startup_manager.py
+│   ├── security_center.py
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
@@ -286,12 +312,12 @@ Novux/
 │   ├── notification_manager.py
 │   ├── notification_center.py
 │   ├── system_information.py
-│   └── file_manager_tools/
-│       ├── __init__.py
-│       ├── file_operations.py
-│       ├── file_properties.py
-│       ├── file_context_menu.py
-│       └── file_search.py
+│   ├── file_manager_tools/
+│   │   ├── __init__.py
+│   │   ├── file_operations.py
+│   │   ├── file_properties.py
+│   │   ├── file_context_menu.py
+│   │   └── file_search.py
 ├── desktop/
 │   ├── __init__.py
 │   └── desktop.py
@@ -301,13 +327,13 @@ Novux/
 ├── data/
 │   ├── settings.json
 │   ├── notifications.json
-│   ├── file_manager_bookmarks.json
-│   └── launcher_preferences.json
+│   ├── launcher_preferences.json
+│   └── file_manager_bookmarks.json
 ├── requirements.txt
 └── README.md
 ```
 
-*The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. Some files are created only when the corresponding feature is used.*
+*The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. The project structure may change as additional modules are introduced.*
 
 ## Installation and Setup
 
@@ -366,20 +392,19 @@ python main.py
 | Application Launcher Module | Implemented |
 | Application Launcher Search | Implemented in Code |
 | Application Launcher Cards | Implemented in Code |
-| Application Launcher Category Filtering | Implemented in Code |
-| Application Launcher View Filtering | Implemented in Code |
 | Application Launcher Favorites | Implemented in Code |
-| Application Launcher Recent History | Implemented in Code |
-| Application Launcher Preference Storage | Implemented in Code |
-| Application Launcher QSS Styling | Added in Code |
-| Application Launcher Desktop Integration | Integrated |
+| Application Launcher Recent Applications | Implemented in Code |
+| Application Launcher Category Filtering | Implemented in Code |
+| Application Launcher Desktop Integration | Integrated in Code |
 | Application Launcher Runtime Testing | Pending |
 | Universal Search Module | Implemented in Code |
 | Universal Search Application Search | Implemented in Code |
 | Universal Search File and Folder Search | Implemented in Code |
+| Universal Search Settings Search | Implemented in Code |
 | Universal Search Keyboard Shortcut | Implemented in Code |
 | Universal Search Desktop Integration | Implemented in Code |
 | Universal Search File Opening | Implemented in Code |
+| Universal Search Security Center Entry | Implemented in Code |
 | Universal Search Runtime Testing | Pending |
 | Quick Settings Module | Implemented |
 | Quick Settings Desktop Integration | Integrated |
@@ -394,7 +419,7 @@ python main.py
 | Restart Novux Action | Implemented in Code |
 | Shut Down Novux Action | Implemented in Code |
 | Power Menu Runtime Testing | Pending |
-| System Monitor | Implemented |
+| System Monitor | Implemented and Tested |
 | Network Upload and Download Monitoring | Implemented in Code |
 | Process Manager | Implemented |
 | File Manager | Expanded Implementation |
@@ -420,6 +445,8 @@ python main.py
 | Notification Center | Initial Implementation |
 | Notification Counter Integration | Implemented in Code |
 | Notification Settings Integration | Implemented in Code |
+| Security Notification Category | Supported |
+| Security Center Notification Integration | Implemented in Code |
 | System Information | Initial Implementation |
 | System Information Desktop Integration | Implemented in Code |
 | Desktop Widget Center Module | Added in Code |
@@ -436,7 +463,7 @@ python main.py
 | Storage Analyzer Largest Files | Implemented in Code |
 | Storage Analyzer Folder Breakdown | Implemented in Code |
 | Storage Analyzer Desktop Integration | Implemented in Code |
-| Storage Analyzer Launcher Integration | Pending |
+| Storage Analyzer Launcher Integration | Implemented in Code |
 | Storage Analyzer Universal Search Integration | Pending |
 | Storage Analyzer Runtime Testing | Pending |
 | Startup Manager Module | Added in Code |
@@ -445,9 +472,28 @@ python main.py
 | Startup Manager Search and Filtering | Implemented in Code |
 | Startup Manager Read-Only Operation | Implemented in Code |
 | Startup Manager Desktop Integration | Implemented in Code |
-| Startup Manager Launcher Integration | Pending |
+| Startup Manager Launcher Integration | Implemented in Code |
 | Startup Manager Universal Search Integration | Pending |
 | Startup Manager Runtime Testing | Pending |
+| Security Center Module | Added in Code |
+| Microsoft Defender Status Check | Implemented in Code |
+| Real-Time Protection Status Check | Implemented in Code |
+| Windows Firewall Profile Check | Implemented in Code |
+| Security Recommendations | Implemented in Code |
+| Windows Security Shortcut | Implemented in Code |
+| Firewall Settings Shortcut | Implemented in Code |
+| Windows Update Shortcut | Implemented in Code |
+| Microsoft Defender Quick Scan Command | Implemented in Code |
+| Security Notification Integration | Implemented in Code |
+| Security Center Desktop Integration | Implemented in Code |
+| Security Center Desktop Shortcut | Implemented in Code |
+| Security Center Dock Integration | Implemented in Code |
+| Security Center Launcher Integration | Implemented in Code |
+| Security Center Universal Search Integration | Implemented in Code |
+| Security Center QSS Styling | Implemented in Code |
+| Security Center Runtime Testing | Pending |
+| Defender Quick Scan Runtime Testing | Pending |
+| Firewall Status Runtime Testing | Pending |
 | Expanded Desktop QSS Styling | Implemented |
 | Appearance Runtime Testing | Pending |
 | Notification Runtime Testing | Pending |
@@ -459,9 +505,9 @@ Novux is currently in active development. The project has progressed from a basi
 
 The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu.
 
-The Application Launcher provides a dedicated application browsing and launching experience. It includes application cards, search, category filtering, and separate views for all applications, favorites, and recently opened applications. Users can mark applications as favorites and revisit up to eight recently opened applications. These preferences are saved locally in `data/launcher_preferences.json`. Additional QSS styling has been added to give the launcher a consistent appearance with the Novux desktop. Runtime testing is still required.
+The Application Launcher provides a dedicated application browsing and launching experience. It includes application cards, search, category filtering, and separate views for all applications, favorites, and recently opened applications. Users can mark applications as favorites and revisit up to eight recently opened applications. These preferences are saved locally in `data/launcher_preferences.json`. The launcher has been updated to include Security Center alongside the other available applications.
 
-Universal Search introduces a centralized search interface for accessing applications and files from the Novux desktop. It can be opened using `Ctrl + Space`, allowing users to search for built-in applications and files or folders in configured Windows user directories. Search results can be selected using the keyboard or mouse. Applications are opened through the desktop window manager, while files and folders are opened through their associated Windows applications. File searching is designed to run in the background to help keep the desktop responsive. Runtime testing is still required.
+Universal Search introduces a centralized search interface for accessing applications and files from the Novux desktop. It can be opened using `Ctrl + Space`, allowing users to search for built-in applications and files or folders in configured Windows user directories. Search results can be selected using the keyboard or mouse. Applications are opened through the desktop window manager, while files and folders are opened through their associated Windows applications. File searching is designed to run in the background to help keep the desktop responsive. Security Center has also been added to its application list. Runtime testing is still required.
 
 Quick Settings provides quick access to system usage information, desktop visibility controls, notification preferences, theme selection, and accent color customization. It uses the shared Settings Manager to store preference changes.
 
@@ -469,11 +515,11 @@ The expanded File Manager introduces additional file management functionality, i
 
 The built-in Terminal adds command-line functionality to the desktop environment by allowing users to execute supported commands and navigate directories without leaving Novux.
 
-The System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. It also supports startup application selection. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions.
+The System Settings application introduces centralized configuration management. It provides a dedicated interface for managing general, appearance, desktop, notification, and system preferences. Configuration values are stored locally in JSON format, allowing settings to persist between application sessions.
 
 The Appearance Manager connects appearance preferences to the desktop interface. Users can select themes, accent colors, and wallpaper preferences. These choices are applied through dynamically updated Qt Style Sheets (QSS), with further runtime testing and visual refinement still required.
 
-The Notification System introduces a centralized notification manager and a dedicated Notification Center. The desktop interface includes notification access and an unread notification counter. Further work is required to test notification behavior and connect notification generation to other applications.
+The Notification System introduces a centralized notification manager and a dedicated Notification Center. The desktop interface includes notification access and an unread notification counter. The existing Notification Manager supports System, Applications, Security, and Updates categories. Security Center uses this system to create a notification when the Microsoft Defender Quick Scan command completes successfully. Further work is required to test notification behavior and connect notification generation to other applications.
 
 The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
 
@@ -481,10 +527,18 @@ The System Power Menu adds a dedicated power interface accessible from the deskt
 
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
 
-The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
+The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. The application is connected to the desktop and Application Launcher through its own shortcut, dock entry, and application integration. Runtime testing is still required.
 
-The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. The application is connected to the desktop through its own shortcut, dock entry, and application window integration. Runtime testing is still required.
+The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. The application is connected to the desktop and Application Launcher. Runtime testing is still required.
 
-The desktop has been updated to accommodate newer application integrations, including Universal Search, Storage Analyzer, and Startup Manager. The goal is to make the desktop environment more cohesive by connecting built-in utilities through a shared application window management system. Storage Analyzer and Startup Manager still need to be added to the Application Launcher's and Universal Search's internal application lists.
+The Security Center is a new Novux module designed to provide an overview of selected Windows security information. It retrieves Microsoft Defender antivirus and real-time protection status and checks the enabled state of available Windows Firewall profiles using PowerShell. The information is displayed through separate status cards, allowing users to review reported protection settings from within the Novux desktop.
+
+Security Center also provides recommendations when selected protection features are disabled or their status cannot be confirmed. It includes shortcuts to Windows Security, firewall-related security settings, and Windows Update settings. A Microsoft Defender Quick Scan option allows users to request a Quick Scan through PowerShell after confirming the action. When the command completes successfully, Security Center sends a notification through the existing Notification Manager using the Security category.
+
+Security Center has been connected to the main desktop application window management system, desktop shortcuts, application dock, Application Launcher, and Universal Search. It also has its own QSS styling for its cards, labels, recommendations, and action buttons.
+
+Security Center is an informational interface and does not replace Microsoft Defender or Windows Security. Its Windows Update card currently provides access to Windows Update settings rather than reporting live update status. The firewall shortcut opens Windows security settings rather than a dedicated firewall configuration page. Runtime testing is still required to confirm the accuracy of the retrieved information, the availability of PowerShell commands, and Quick Scan behavior. The current Quick Scan command runs synchronously and may temporarily affect interface responsiveness.
+
+The desktop has also been updated to accommodate newer application integrations, including Universal Search, Storage Analyzer, Startup Manager, and Security Center. The goal is to make the desktop environment more cohesive by connecting built-in utilities through a shared application window management system.
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, and expanding the functionality of the desktop environment.
