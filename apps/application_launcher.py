@@ -155,6 +155,34 @@ class ApplicationLauncher(QWidget):
                 "category": "Productivity",
                 "app_id": "tasks",
             },
+            {
+                "name": "Network Manager",
+                "description": "View network interfaces and traffic information",
+                "icon": "⌁",
+                "category": "System",
+                "app_id": "network",
+            },
+            {
+                "name": "Calendar and Scheduler",
+                "description": "Create and manage scheduled events",
+                "icon": "▦",
+                "category": "Productivity",
+                "app_id": "calendar",
+            },
+            {
+                "name": "System Cleanup",
+                "description": "Scan temporary files and review cleanup candidates",
+                "icon": "✧",
+                "category": "Utilities",
+                "app_id": "cleanup",
+            },
+            {
+                "name": "Backup Manager",
+                "description": "Create ZIP backups of selected folders",
+                "icon": "▣",
+                "category": "Utilities",
+                "app_id": "backup",
+            },
         ]
 
         self.load_preferences()
