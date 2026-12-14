@@ -1197,3 +1197,108 @@ QLabel#securityStatus {
     font-size: 10px;
     font-weight: bold;
 }
+/* ==========================================
+   NOVUX - NEW APPLICATION MODULES
+   ========================================== */
+
+QWidget#networkManager,
+QWidget#calendarScheduler,
+QWidget#systemCleanup,
+QWidget#backupManager {
+    background-color: #080B14;
+    color: #E8EEFF;
+}
+
+QLabel#networkTitle,
+QLabel#calendarTitle,
+QLabel#cleanupTitle,
+QLabel#backupTitle {
+    color: #E8EEFF;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#networkSubtitle,
+QLabel#calendarSubtitle,
+QLabel#cleanupSubtitle,
+QLabel#backupSubtitle {
+    color: #8995B0;
+    font-size: 12px;
+}
+
+QFrame#networkCard,
+QFrame#calendarCard,
+QFrame#cleanupCard,
+QFrame#backupCard {
+    background-color: #131B2F;
+    border: 1px solid #253450;
+    border-radius: 11px;
+}
+
+QLabel#networkSectionTitle,
+QLabel#calendarSectionTitle,
+QLabel#cleanupSectionTitle,
+QLabel#backupSectionTitle {
+    color: #48DDF5;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QLabel#networkValue,
+QLabel#calendarValue,
+QLabel#cleanupValue,
+QLabel#backupValue {
+    color: #48DDF5;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QLabel#networkStatus,
+QLabel#calendarStatus,
+QLabel#cleanupStatus,
+QLabel#backupStatus {
+    color: #8995B0;
+    font-size: 10px;
+}
+
+QPushButton#networkActionButton,
+QPushButton#calendarActionButton,
+QPushButton#cleanupActionButton,
+QPushButton#backupActionButton {
+    background-color: #1B2942;
+    color: #48DDF5;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    padding: 9px 13px;
+    font-weight: bold;
+}
+
+QPushButton#networkActionButton:hover,
+QPushButton#calendarActionButton:hover,
+QPushButton#cleanupActionButton:hover,
+QPushButton#backupActionButton:hover {
+    background-color: #263B5A;
+    border-color: #48DDF5;
+}
+
+QPushButton#networkActionButton:disabled,
+QPushButton#calendarActionButton:disabled,
+QPushButton#cleanupActionButton:disabled,
+QPushButton#backupActionButton:disabled {
+    background-color: #151E30;
+    color: #596780;
+    border-color: #202C42;
+}
+
+QTableWidget#networkTable,
+QTableWidget#calendarTable,
+QTableWidget#backupTable,
+QListWidget#cleanupList {
+    background-color: #0F1728;
+    color: #DCE8FF;
+    border: 1px solid #253450;
+    border-radius: 7px;
+    selection-background-color: #17465C;
+    selection-color: #FFFFFF;
+}
