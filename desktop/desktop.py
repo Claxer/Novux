@@ -46,6 +46,10 @@ from apps.notes import NovuxNotes
 from apps.clipboard_manager import ClipboardManager
 from apps.task_manager import NovuxTaskManager
 from apps.security_center import SecurityCenter
+from apps.network_manager import NetworkManager
+from apps.calendar_scheduler import CalendarScheduler
+from apps.system_cleanup import SystemCleanup
+from apps.backup_manager import BackupManager
 
 
 class NovuxDesktop(QWidget):
@@ -175,6 +179,10 @@ class NovuxDesktop(QWidget):
             "clipboard": "clipboard",
             "tasks": "tasks",
             "security": "security",
+            "network": "network",
+            "calendar": "calendar",
+            "cleanup": "cleanup",
+            "backup": "backup",
         }
 
         app_id = startup_applications.get(
@@ -353,6 +361,10 @@ class NovuxDesktop(QWidget):
             ("▤", "Notes", "notes"),
             ("▣", "Clipboard", "clipboard"),
             ("✓", "Tasks", "tasks"),
+            ("⌁", "Network", "network"),
+            ("▦", "Calendar", "calendar"),
+            ("✧", "Cleanup", "cleanup"),
+            ("▣", "Backup", "backup"),
         ]
 
         for icon, name, app_id in applications:
@@ -428,8 +440,7 @@ class NovuxDesktop(QWidget):
             layout.addWidget(button)
 
         return dock
-
-    # ==========================================
+        # ==========================================
     # DASHBOARD CONTENT
     # ==========================================
 
@@ -457,6 +468,10 @@ class NovuxDesktop(QWidget):
                     "Novux Notes",
                     "Clipboard Manager",
                     "Novux Task Manager",
+                    "Network Manager",
+                    "Calendar and Scheduler",
+                    "System Cleanup",
+                    "Backup Manager",
                 ],
             },
         }
@@ -616,6 +631,10 @@ class NovuxDesktop(QWidget):
             "notes": "Novux Notes",
             "clipboard": "Clipboard Manager",
             "tasks": "Novux Task Manager",
+            "network": "Network Manager",
+            "calendar": "Calendar and Scheduler",
+            "cleanup": "System Cleanup",
+            "backup": "Backup Manager",
         }
 
         title = applications.get(app_id)
@@ -702,6 +721,18 @@ class NovuxDesktop(QWidget):
         elif app_id == "tasks":
             content = NovuxTaskManager()
 
+        elif app_id == "network":
+            content = NetworkManager()
+
+        elif app_id == "calendar":
+            content = CalendarScheduler()
+
+        elif app_id == "cleanup":
+            content = SystemCleanup()
+
+        elif app_id == "backup":
+            content = BackupManager()
+
         else:
             content = self.create_application_content(app_id)
 
@@ -724,6 +755,10 @@ class NovuxDesktop(QWidget):
             "notes",
             "clipboard",
             "tasks",
+            "network",
+            "calendar",
+            "cleanup",
+            "backup",
         ):
 
             window.setMinimumSize(600, 420)
@@ -758,7 +793,7 @@ class NovuxDesktop(QWidget):
 
         self.workspace.setActiveSubWindow(window)
 
-    # ==========================================
+            # ==========================================
     # POWER MENU INTEGRATION
     # ==========================================
 
