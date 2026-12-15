@@ -1302,3 +1302,89 @@ QListWidget#cleanupList {
     selection-background-color: #17465C;
     selection-color: #FFFFFF;
 }
+
+/* ==========================================
+   NOVUX NETWORK MONITOR
+   ========================================== */
+
+QWidget#networkMonitor,
+QWidget#backupHistory {
+    background-color: #080B14;
+    color: #E8EEFF;
+}
+
+QLabel#networkMonitorTitle,
+QLabel#backupHistoryTitle {
+    color: #E8EEFF;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#networkMonitorSubtitle,
+QLabel#backupHistorySubtitle {
+    color: #8995B0;
+    font-size: 12px;
+}
+
+QLabel#networkMonitorSection {
+    color: #48DDF5;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QFrame#networkMonitorCard {
+    background-color: #131B2F;
+    border: 1px solid #253450;
+    border-radius: 11px;
+}
+
+QLabel#networkMonitorCardTitle {
+    color: #8995B0;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QLabel#networkMonitorValue {
+    color: #48DDF5;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QLabel#networkMonitorStatus,
+QLabel#backupHistoryStatus {
+    color: #8995B0;
+    font-size: 10px;
+}
+
+QTableWidget#networkMonitorTable,
+QTableWidget#backupHistoryTable {
+    background-color: #0F1728;
+    color: #DCE8FF;
+    border: 1px solid #253450;
+    border-radius: 7px;
+    gridline-color: #253450;
+    selection-background-color: #17465C;
+    selection-color: #FFFFFF;
+    alternate-background-color: #131D31;
+}
+
+QLabel#backupHistorySummary {
+    color: #48DDF5;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+QPushButton#backupHistoryDeleteButton {
+    background-color: #45212B;
+    color: #FF9AA8;
+    border: 1px solid #793B4B;
+    border-radius: 7px;
+    padding: 8px 13px;
+}
+
+QPushButton#backupHistoryDeleteButton:hover {
+    background-color: #612B3A;
+    border-color: #FF9AA8;
+}
