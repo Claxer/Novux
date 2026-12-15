@@ -1,12 +1,13 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network monitoring, calendar scheduling, system cleanup, backup management, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network management, network monitoring, calendar scheduling, system cleanup, backup management, backup history, and a customizable desktop appearance.
 
-The project is currently under active development. Its existing modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Calendar and Scheduler, System Cleanup, and Backup Manager. The Desktop Widget Center module has also been added in code and is awaiting desktop integration and runtime testing.
+The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Calendar and Scheduler, System Cleanup, Backup Manager, Network Monitor, and Backup History. The Desktop Widget Center module has also been added in code and is awaiting desktop integration and runtime testing.
 
 ## Implemented Features
 
 ### Desktop Environment
+
 - **Desktop Interface** — A full-screen desktop environment with a futuristic design.
 - **Top Panel** — Displays system information, status indicators, application shortcuts, and a live clock.
 - **Desktop Shortcuts** — Provides quick access to available applications and system utilities.
@@ -24,10 +25,13 @@ The project is currently under active development. Its existing modules include 
 - **Calendar and Scheduler Integration** — Connects Calendar and Scheduler to the desktop application management system and provides a desktop shortcut.
 - **System Cleanup Integration** — Connects System Cleanup to the desktop application management system and provides a desktop shortcut.
 - **Backup Manager Integration** — Connects Backup Manager to the desktop application management system and provides a desktop shortcut.
+- **Network Monitor Integration** — Adds Network Monitor to the desktop application registry and application-opening logic.
+- **Backup History Integration** — Adds Backup History to the desktop application registry and application-opening logic.
 - **Expanded Application Access** — Adds access to additional utilities through the desktop shortcuts and Application Launcher.
-- **Startup Application Mapping** — Includes the newer application identifiers in the desktop startup application mapping.
+- **Startup Application Mapping** — Includes newer application identifiers in the desktop startup application mapping.
 
 ### Window Management
+
 - **Multiple Application Windows** — Open and manage multiple application windows.
 - **Window Movement** — Drag windows around the desktop.
 - **Window Resizing** — Adjust application window dimensions.
@@ -36,9 +40,10 @@ The project is currently under active development. Its existing modules include 
 - **Window Reuse** — Selecting an already-open application activates its existing window.
 - **Application Window Identification** — Uses application identifiers to recognize and reuse existing application windows.
 - **Window Positioning** — Positions newly opened application windows with an offset to help separate overlapping windows.
-- **Updated Desktop Integration** — Connects built-in applications, including Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Calendar and Scheduler, System Cleanup, and Backup Manager, to the desktop window management system.
+- **Updated Desktop Integration** — Connects built-in applications to the desktop window management system, including Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Calendar and Scheduler, System Cleanup, Backup Manager, Network Monitor, and Backup History.
 
 ### Application Launcher
+
 - **Application Launcher Module** — Provides a dedicated application launcher interface.
 - **Desktop Integration** — Opens the launcher from the top panel and application dock.
 - **Application Listing** — Organizes available applications into individual application entries.
@@ -53,12 +58,15 @@ The project is currently under active development. Its existing modules include 
 - **Recently Opened Applications** — Keeps a list of up to eight recently opened applications.
 - **Application Views** — Supports All Applications, Favorites, and Recently Opened views.
 - **Persistent Launcher Preferences** — Saves favorites and recently opened applications in `data/launcher_preferences.json`.
-- **Expanded Application Listing** — Includes Network Manager, Calendar and Scheduler, System Cleanup, and Backup Manager.
+- **Expanded Application Listing** — Includes Network Manager, Calendar and Scheduler, System Cleanup, Backup Manager, Network Monitor, and Backup History.
 - **Security Center Entry** — Adds Security Center to the launcher as a System application.
+- **Network Monitor Entry** — Adds Network Monitor under the System category.
+- **Backup History Entry** — Adds Backup History under the Utilities category.
 - **Productivity Applications** — Includes Notes, Clipboard Manager, and Task Manager under the Productivity category.
-- **Utilities Category** — Includes tools such as File Manager, Terminal, Storage Analyzer, System Cleanup, and Backup Manager.
+- **Utilities Category** — Includes tools such as File Manager, Terminal, Storage Analyzer, System Cleanup, Backup Manager, and Backup History.
 
 ### Universal Search
+
 - **Universal Search Module** — Provides a centralized search interface for accessing applications, files, folders, and settings.
 - **Desktop Integration** — Connects Universal Search to the main desktop environment.
 - **Keyboard Shortcut** — Opens Universal Search using `Ctrl + Space`.
@@ -78,13 +86,16 @@ The project is currently under active development. Its existing modules include 
 - **Application Result Details** — Displays application names, descriptions, and identifiers in the search results.
 - **Desktop Window Integration** — Uses the existing desktop application management system when launching applications from search.
 - **File Opening Integration** — Uses Windows default applications to open selected search results.
-- **Expanded Application Search** — Includes Network Manager, Calendar and Scheduler, System Cleanup, and Backup Manager.
+- **Expanded Application Search** — Includes Network Manager, Calendar and Scheduler, System Cleanup, Backup Manager, Network Monitor, and Backup History.
 - **Security Center Search Entry** — Adds Security Center to the Universal Search application list.
+- **Network Monitor Search Entry** — Makes Network Monitor searchable through Universal Search.
+- **Backup History Search Entry** — Makes Backup History searchable through Universal Search.
 - **Search Window Controls** — Provides a close button and keyboard controls for the search interface.
 
-*Note: Universal Search searches applications and supported settings categories directly. File searching is limited to the configured common Windows user directories, including Desktop, Documents, Downloads, Pictures, Videos, and Music. The search worker has a scan limit and a maximum result count. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. The current search list should be kept synchronized with the applications available in the desktop and Application Launcher.*
+*Note: Universal Search searches applications and supported settings categories directly. File searching is limited to the configured common Windows user directories, including Desktop, Documents, Downloads, Pictures, Videos, and Music. The search worker has a scan limit and a maximum result count. Runtime testing is still required to confirm keyboard shortcuts, application launching, file searching, and file opening. The search list should remain synchronized with the applications available in the desktop and Application Launcher.*
 
 ### Quick Settings
+
 - **Quick Settings Interface** — Provides a dedicated interface for frequently used desktop preferences.
 - **Desktop Integration** — Opens Quick Settings from the top panel and application dock.
 - **System Overview** — Displays CPU and RAM usage through live progress indicators.
@@ -102,6 +113,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Quick Settings has been integrated into the desktop interface. Individual controls and their runtime behavior still require testing.*
 
 ### System Power Menu
+
 - **Power Menu Module** — Provides a dedicated interface for managing the Novux desktop session.
 - **Desktop Integration** — Opens the Power Menu through a dedicated button on the top panel.
 - **Lock Screen Option** — Provides a simulated lock screen action.
@@ -115,6 +127,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Lock Screen and Sleep Mode currently display simulated responses. They do not yet lock the Windows session or suspend the computer. Restart and Shut Down are designed to restart or close Novux only. Runtime testing is still required.*
 
 ### System Monitor
+
 - **CPU Usage** — Displays real-time processor usage.
 - **RAM Usage** — Displays memory utilization.
 - **Disk Usage** — Displays system drive utilization.
@@ -123,15 +136,17 @@ The project is currently under active development. Its existing modules include 
 - **Automatic Updates** — Refreshes system statistics every second.
 
 ### Process Manager
+
 - **Running Process List** — Displays currently running system processes.
 - **Process Information** — Shows process IDs (PID), names, CPU usage, and memory consumption.
-- **Process Search** — Search for processes using their names or PIDs.
-- **Manual Refresh** — Refresh the process list when needed.
+- **Process Search** — Searches for processes using their names or PIDs.
+- **Manual Refresh** — Refreshes the process list when needed.
 - **Automatic Refresh** — Updates the process list periodically.
 - **End Process** — Allows users to terminate selected processes with a confirmation prompt.
 - **Process Protection** — Includes basic safeguards for selected protected processes.
 
 ### File Manager
+
 - **File and Folder Browser** — Displays files and folders from the local file system.
 - **Directory Navigation** — Browse through folders and directories.
 - **Back and Forward Navigation** — Move between previously visited locations.
@@ -154,6 +169,7 @@ The project is currently under active development. Its existing modules include 
 - **Modular File Management** — Separates file operations, file properties, context menus, and search functionality into dedicated Python modules.
 
 ### Terminal
+
 - **Terminal Interface** — Provides a built-in command-line interface within the Novux desktop environment.
 - **Command Execution** — Executes supported commands through the Windows Command Prompt.
 - **Built-in Commands** — Includes `help`, `clear`, `cls`, `pwd`, `dir`, `ls`, and `cd`.
@@ -164,6 +180,7 @@ The project is currently under active development. Its existing modules include 
 - **Execution Timeout** — Applies a time limit to external command execution.
 
 ### System Settings
+
 - **Settings Interface** — Provides a dedicated settings application within the Novux desktop environment.
 - **Settings Navigation** — Organizes configuration options into General, Appearance, Desktop, Notifications, and System sections.
 - **General Settings** — Provides startup application preferences.
@@ -178,6 +195,7 @@ The project is currently under active development. Its existing modules include 
 - **Desktop Integration** — Connects desktop visibility preferences to the main desktop interface.
 
 ### Appearance Customization
+
 - **Appearance Manager** — Provides a dedicated module for applying saved appearance preferences.
 - **Theme Selection** — Provides Dark and Light interface options.
 - **Accent Colors** — Offers Cyan, Blue, Purple, and Green accent color choices.
@@ -195,6 +213,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Wallpaper choices currently use background colors rather than image files. New module QSS selectors may need to be adjusted to match the object names used in each application. Appearance customization has been implemented in code and still requires runtime testing and visual refinement.*
 
 ### Notification System
+
 - **Notification Manager** — Provides a centralized module for managing desktop notifications.
 - **Notification Center** — Provides a dedicated application window for viewing notifications.
 - **Notification Access** — Adds a notification entry point to the desktop interface.
@@ -208,6 +227,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Notification display, unread counter updates, and notification generation from other applications still require runtime testing and further integration.*
 
 ### System Information
+
 - **System Information Interface** — Provides a dedicated application for viewing computer information.
 - **Operating System Details** — Displays operating system and version information.
 - **Processor Information** — Shows processor details and available CPU cores.
@@ -220,6 +240,7 @@ The project is currently under active development. Its existing modules include 
 - **Copy System Report** — Provides an option to copy the system information report.
 
 ### Desktop Widget Center
+
 - **Desktop Widget Module** — Introduces a dedicated widget interface for displaying useful system information.
 - **Digital Clock** — Displays the current time with a live clock.
 - **Date Display** — Shows the current date.
@@ -235,6 +256,7 @@ The project is currently under active development. Its existing modules include 
 *Note: The Desktop Widget Center module has been added in code. Desktop integration and runtime testing are still pending.*
 
 ### Storage Analyzer
+
 - **Storage Analyzer Interface** — Provides a dedicated application for inspecting available disk space.
 - **Drive Detection** — Detects accessible disk partitions using `psutil`.
 - **Drive Overview** — Displays total capacity, used space, available free space, and percentage utilization.
@@ -254,6 +276,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Storage Analyzer scans only the folder selected by the user and does not delete or modify files. Runtime testing is still required.*
 
 ### Startup Manager
+
 - **Startup Manager Interface** — Provides a dedicated application for inspecting Windows startup entries.
 - **Registry Inspection** — Reads startup application entries from selected Windows Run registry locations.
 - **Startup Folder Inspection** — Checks the current user's and all users' Windows Startup folders.
@@ -269,6 +292,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Startup Manager inspects selected startup locations in read-only mode. It does not modify registry values or disable startup applications. Runtime testing is still required.*
 
 ### Security Center
+
 - **Security Center Interface** — Provides a dedicated dashboard for reviewing selected Windows security information.
 - **Microsoft Defender Status** — Uses PowerShell to retrieve the reported Microsoft Defender antivirus status.
 - **Real-Time Protection Status** — Retrieves the reported status of Microsoft Defender real-time protection.
@@ -292,6 +316,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Security Center is an informational interface that works with selected Windows security features. It does not replace Microsoft Defender or Windows Security. Windows Update currently opens the Windows Update settings page rather than retrieving live update status. Firewall Settings currently opens Windows security settings rather than a separate firewall-specific page. Quick Scan execution and security checks still require runtime testing. The current Quick Scan command may temporarily affect interface responsiveness.*
 
 ### Network Manager
+
 - **Network Manager Interface** — Provides a dedicated application for viewing network interface information.
 - **Network Information** — Displays available network interface information.
 - **Network Traffic Monitoring** — Uses `psutil` network counters to retrieve transmitted and received data.
@@ -304,6 +329,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Network traffic counters are system-wide cumulative counters rather than per-application or per-session usage. Runtime testing is required to confirm the displayed interface information and traffic calculations.*
 
 ### Calendar and Scheduler
+
 - **Calendar and Scheduler Interface** — Provides a dedicated application for organizing scheduled events.
 - **Event Management** — Supports creating and managing calendar events.
 - **Local Event Storage** — Stores event information using a local JSON data file.
@@ -317,6 +343,7 @@ The project is currently under active development. Its existing modules include 
 *Note: Calendar and Scheduler currently uses local event storage. Automatic reminders, recurring events, and advanced calendar synchronization are not yet established features. Runtime testing is required.*
 
 ### System Cleanup
+
 - **System Cleanup Interface** — Provides a dedicated utility for reviewing temporary files.
 - **Temporary File Scanning** — Scans the configured temporary directory for cleanup candidates.
 - **Background Scanning** — Uses a worker thread to perform file scanning outside the main interface.
@@ -331,6 +358,7 @@ The project is currently under active development. Its existing modules include 
 *Note: System Cleanup is designed around temporary-file inspection. Scanning and deletion behavior require careful runtime testing. Users should review cleanup candidates before removing files. It should not be treated as a complete Windows disk-cleanup replacement.*
 
 ### Backup Manager
+
 - **Backup Manager Interface** — Provides a dedicated application for creating local backups.
 - **Folder Selection** — Allows users to select a folder as the backup source.
 - **ZIP Backup Creation** — Creates compressed ZIP archive backups of selected folders.
@@ -344,6 +372,28 @@ The project is currently under active development. Its existing modules include 
 - **Desktop Shortcut** — Provides direct access to Backup Manager from the desktop.
 
 *Note: Backup Manager currently creates ZIP archives from selected folders. It should not be treated as a complete automated backup or recovery system. Runtime testing is required, and users should verify that created archives contain the files they expect.*
+
+### Network Monitor
+
+- **Network Monitor Application Entry** — Adds a separate Network Monitor application to the Novux application list.
+- **Desktop Application Registration** — Adds the `network_monitor` application identifier to the desktop application registry.
+- **Application Window Integration** — Adds a dedicated Network Monitor application-opening branch to the desktop.
+- **Application Launcher Integration** — Adds Network Monitor under the System category.
+- **Universal Search Integration** — Adds Network Monitor to the searchable application list.
+- **Startup Mapping** — Adds the Network Monitor identifier to the desktop startup application mapping.
+
+*Note: Network Monitor is intended to provide a dedicated interface for network activity monitoring, separate from Network Manager and the network information already included in System Monitor. The desktop, launcher, and search entries have been added in code. The separate application module and its monitoring behavior must be implemented and runtime-tested before these functions can be considered complete.*
+
+### Backup History
+
+- **Backup History Application Entry** — Adds a separate Backup History application to the Novux application list.
+- **Desktop Application Registration** — Adds the `backup_history` application identifier to the desktop application registry.
+- **Application Window Integration** — Adds a dedicated Backup History application-opening branch to the desktop.
+- **Application Launcher Integration** — Adds Backup History under the Utilities category.
+- **Universal Search Integration** — Adds Backup History to the searchable application list.
+- **Startup Mapping** — Adds the Backup History identifier to the desktop startup application mapping.
+
+*Note: Backup History is intended to complement Backup Manager by providing a dedicated place to review previously created backup archives. Its planned functionality includes archive listing, backup information, folder access, and controlled deletion. The desktop, launcher, and search entries have been added in code. The separate application module and its archive-management behavior must be implemented and runtime-tested before these functions can be considered complete.*
 
 ## Technologies Used
 
@@ -377,9 +427,11 @@ Novux/
 │   ├── startup_manager.py
 │   ├── security_center.py
 │   ├── network_manager.py
+│   ├── network_monitor.py
 │   ├── calendar_scheduler.py
 │   ├── system_cleanup.py
 │   ├── backup_manager.py
+│   ├── backup_history.py
 │   ├── system_monitor.py
 │   ├── process_manager.py
 │   ├── file_manager.py
@@ -413,7 +465,7 @@ Novux/
 └── README.md
 ```
 
-*The project structure above represents the main modules and directories. Some filenames and folders may differ depending on the current project version. The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. The `backups/` directory is used by Backup Manager for local ZIP archives.*
+*The project structure above represents the planned and existing main modules and directories. Some filenames and folders may differ depending on the current project version. The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. The `backups/` directory is used by Backup Manager for local ZIP archives. The Network Monitor and Backup History filenames represent the new modules intended for the latest application entries.*
 
 ## Installation and Setup
 
@@ -612,6 +664,16 @@ python main.py
 | Backup Launcher Integration | Implemented in Code |
 | Backup Universal Search Integration | Implemented in Code |
 | Backup Runtime Testing | Pending |
+| Network Monitor Application Entry | Added in Code |
+| Network Monitor Desktop Integration | Added in Code |
+| Network Monitor Launcher Integration | Added in Code |
+| Network Monitor Universal Search Integration | Added in Code |
+| Network Monitor Module Runtime Testing | Pending |
+| Backup History Application Entry | Added in Code |
+| Backup History Desktop Integration | Added in Code |
+| Backup History Launcher Integration | Added in Code |
+| Backup History Universal Search Integration | Added in Code |
+| Backup History Module Runtime Testing | Pending |
 | Expanded Desktop QSS Styling | Implemented in Code |
 | Appearance Runtime Testing | Pending |
 | Notification Runtime Testing | Pending |
@@ -623,9 +685,9 @@ Novux is currently in active development. The project has progressed from a basi
 
 The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu.
 
-The Application Launcher provides a dedicated application browsing and launching experience. It includes application cards, search, category filtering, and separate views for all applications, favorites, and recently opened applications. Users can mark applications as favorites and revisit up to eight recently opened applications. These preferences are saved locally in `data/launcher_preferences.json`. The launcher has been expanded to include Network Manager, Calendar and Scheduler, System Cleanup, and Backup Manager alongside the other available applications.
+The Application Launcher provides a dedicated application browsing and launching experience. It includes application cards, search, category filtering, and separate views for all applications, favorites, and recently opened applications. Users can mark applications as favorites and revisit up to eight recently opened applications. These preferences are saved locally in `data/launcher_preferences.json`. The launcher has been expanded to include Network Manager, Calendar and Scheduler, System Cleanup, Backup Manager, Network Monitor, and Backup History alongside the other available applications.
 
-Universal Search introduces a centralized search interface for accessing applications, files, folders, and supported settings categories from the Novux desktop. It can be opened using `Ctrl + Space`, allowing users to search for built-in applications and files or folders in configured Windows user directories. Search results can be selected using the keyboard or mouse. Applications are opened through the desktop window manager, while files and folders are opened through their associated Windows applications. File searching is designed to run in the background to help keep the desktop responsive. The search interface also includes category filters, search suggestions, result counts, and a short delay before starting searches. Runtime testing is still required.
+Universal Search introduces a centralized search interface for accessing applications, files, folders, and supported settings categories from the Novux desktop. It can be opened using `Ctrl + Space`, allowing users to search for built-in applications and files or folders in configured Windows user directories. Search results can be selected using the keyboard or mouse. Applications are opened through the desktop window manager, while files and folders are opened through their associated Windows applications. File searching is designed to run in the background to help keep the desktop responsive. The search interface also includes category filters, search suggestions, result counts, and a short delay before starting searches. Network Monitor and Backup History have also been added to its application list. Runtime testing is still required.
 
 Quick Settings provides quick access to system usage information, desktop visibility controls, notification preferences, theme selection, and accent color customization. It uses the shared Settings Manager to store preference changes.
 
@@ -657,7 +719,7 @@ Security Center is connected to the main desktop application window management s
 
 Security Center is an informational interface and does not replace Microsoft Defender or Windows Security. Its Windows Update card currently provides access to Windows Update settings rather than reporting live update status. The firewall shortcut opens Windows security settings rather than a dedicated firewall configuration page. Runtime testing is still required to confirm the accuracy of the retrieved information, the availability of PowerShell commands, and Quick Scan behavior.
 
-The Network Manager introduces a new utility for viewing network interface information and system-wide network traffic counters. It uses `psutil` to retrieve network statistics and provides information about transmitted and received data. It is connected to the desktop application management system, Application Launcher, and Universal Search. Its counters should be understood as system-wide information rather than per-application network usage. Runtime testing is still required.
+The Network Manager introduces a utility for viewing network interface information and system-wide network traffic counters. It uses `psutil` to retrieve network statistics and provides information about transmitted and received data. It is connected to the desktop application management system, Application Launcher, and Universal Search. Its counters should be understood as system-wide information rather than per-application network usage. Runtime testing is still required.
 
 The Calendar and Scheduler introduces a local event management application. It provides functionality for creating, displaying, and removing saved events. Event information is stored locally in JSON format. It is connected to the desktop, Application Launcher, and Universal Search. More advanced features such as reminders, recurring events, and calendar synchronization remain possible future improvements.
 
@@ -665,10 +727,14 @@ The System Cleanup module introduces a utility for scanning temporary files and 
 
 The Backup Manager introduces a local backup utility that creates compressed ZIP archives from selected folders. It uses background processing for backup creation and stores generated archives in the project's `backups` directory. It is connected to the desktop, Application Launcher, and Universal Search. The current implementation is intended for basic folder backups and does not yet provide a complete automated backup and recovery system.
 
-The desktop has also been updated to accommodate the expanded application list. The updated Application Launcher and Universal Search include the four newer utilities, while the desktop integration includes their application identifiers and startup application mappings. The desktop also provides dedicated shortcuts for these utilities.
+The Network Monitor is a newly registered Novux application intended to provide a dedicated interface for monitoring network activity. It is separate from Network Manager and is included in the desktop application registry, Application Launcher, and Universal Search. Its application identifier is `network_monitor`. The separate application module and its live monitoring behavior still require implementation and runtime testing.
+
+The Backup History is a newly registered Novux application intended to complement Backup Manager by providing a dedicated interface for reviewing existing backup archives. It is included in the desktop application registry, Application Launcher, and Universal Search. Its application identifier is `backup_history`. The separate application module and its archive-management behavior still require implementation and runtime testing.
+
+The desktop has been updated to accommodate the expanded application list. Network Monitor and Backup History have been added to the desktop application registry, application title mapping, launch logic, and startup application mapping. The Application Launcher and Universal Search have also been updated to include both applications.
 
 The stylesheet has been expanded with additional styling rules for the Application Launcher, Universal Search, and the newer application modules. These additions follow the existing Novux dark interface, using navy backgrounds, cyan accents, and consistent application controls. Some selectors may require adjustment to match the actual object names used by individual modules.
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, refining the visual design, and expanding the functionality of the desktop environment.
 
-**Runtime testing is still required for the latest Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
+**Runtime testing is still required for the latest Application Launcher, Universal Search, Desktop, new module integrations, and stylesheet changes.**
