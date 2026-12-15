@@ -50,6 +50,8 @@ from apps.network_manager import NetworkManager
 from apps.calendar_scheduler import CalendarScheduler
 from apps.system_cleanup import SystemCleanup
 from apps.backup_manager import BackupManager
+from apps.network_monitor import NetworkMonitor
+from apps.backup_history import BackupHistory
 
 
 class NovuxDesktop(QWidget):
@@ -183,6 +185,8 @@ class NovuxDesktop(QWidget):
             "calendar": "calendar",
             "cleanup": "cleanup",
             "backup": "backup",
+            "network_monitor": "network_monitor",
+            "backup_history": "backup_history",
         }
 
         app_id = startup_applications.get(
@@ -440,7 +444,8 @@ class NovuxDesktop(QWidget):
             layout.addWidget(button)
 
         return dock
-        # ==========================================
+
+    # ==========================================
     # DASHBOARD CONTENT
     # ==========================================
 
@@ -472,6 +477,8 @@ class NovuxDesktop(QWidget):
                     "Calendar and Scheduler",
                     "System Cleanup",
                     "Backup Manager",
+                    "Network Monitor",
+                    "Backup History",
                 ],
             },
         }
@@ -635,6 +642,8 @@ class NovuxDesktop(QWidget):
             "calendar": "Calendar and Scheduler",
             "cleanup": "System Cleanup",
             "backup": "Backup Manager",
+            "network_monitor": "Network Monitor",
+            "backup_history": "Backup History",
         }
 
         title = applications.get(app_id)
@@ -733,6 +742,12 @@ class NovuxDesktop(QWidget):
         elif app_id == "backup":
             content = BackupManager()
 
+        elif app_id == "network_monitor":
+            content = NetworkMonitor()
+
+        elif app_id == "backup_history":
+            content = BackupHistory()
+
         else:
             content = self.create_application_content(app_id)
 
@@ -759,6 +774,8 @@ class NovuxDesktop(QWidget):
             "calendar",
             "cleanup",
             "backup",
+            "network_monitor",
+            "backup_history",
         ):
 
             window.setMinimumSize(600, 420)
@@ -793,7 +810,7 @@ class NovuxDesktop(QWidget):
 
         self.workspace.setActiveSubWindow(window)
 
-            # ==========================================
+    # ==========================================
     # POWER MENU INTEGRATION
     # ==========================================
 
