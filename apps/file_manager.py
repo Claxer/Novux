@@ -27,11 +27,38 @@ from apps.file_manager_tools.file_search import find_files
 
 class FileManager(QWidget):
 
+    FILE_FILTERS = {
+        "All Items": [],
+        "Images": [
+            "*.png", "*.jpg", "*.jpeg", "*.gif",
+            "*.bmp", "*.webp", "*.svg",
+        ],
+        "Documents": [
+            "*.txt", "*.pdf", "*.doc", "*.docx",
+            "*.xls", "*.xlsx", "*.ppt", "*.pptx",
+            "*.rtf", "*.odt",
+        ],
+        "Videos": [
+            "*.mp4", "*.mkv", "*.avi", "*.mov",
+            "*.wmv", "*.webm",
+        ],
+        "Audio": [
+            "*.mp3", "*.wav", "*.flac", "*.aac",
+            "*.ogg", "*.m4a",
+        ],
+        "Archives": [
+            "*.zip", "*.rar", "*.7z", "*.tar",
+            "*.gz",
+        ],
+    }
+
     def __init__(self):
 
         super().__init__()
 
         self.setObjectName("fileManager")
+        self.setWindowTitle("Novux File Manager")
+        self.setMinimumSize(750, 500)
 
         self.current_directory = os.path.expanduser("~")
 
@@ -41,7 +68,6 @@ class FileManager(QWidget):
         self.clipboard_path = None
         self.clipboard_operation = None
 
-        # Bookmark storage
         self.data_directory = (
             Path(__file__).resolve().parent.parent / "data"
         )
@@ -68,11 +94,7 @@ class FileManager(QWidget):
     def setup_ui(self):
 
         main_layout = QVBoxLayout(self)
-
-        main_layout.setContentsMargins(
-            20, 18, 20, 18
-        )
-
+        main_layout.setContentsMargins(20, 18, 20, 18)
         main_layout.setSpacing(12)
 
         self.title = QLabel("NOVUX FILE MANAGER")
@@ -81,18 +103,12 @@ class FileManager(QWidget):
         self.subtitle = QLabel(
             "Browse and manage files and folders on your computer."
         )
-
-        self.subtitle.setObjectName(
-            "fileManagerSubtitle"
-        )
+        self.subtitle.setObjectName("fileManagerSubtitle")
 
         main_layout.addWidget(self.title)
         main_layout.addWidget(self.subtitle)
 
-        # ======================================
-        # NAVIGATION AND FILE ACTIONS
-        # ======================================
-
+        # Navigation
         navigation_layout = QHBoxLayout()
         navigation_layout.setSpacing(8)
 
@@ -128,59 +144,47 @@ class FileManager(QWidget):
             self.search_items
         )
 
-        navigation_layout.addWidget(self.back_button)
-        navigation_layout.addWidget(self.forward_button)
-        navigation_layout.addWidget(self.up_button)
-        navigation_layout.addWidget(self.refresh_button)
-        navigation_layout.addWidget(self.new_folder_button)
-        navigation_layout.addWidget(self.new_file_button)
-        navigation_layout.addWidget(self.search_button)
+        for button in (
+            self.back_button,
+            self.forward_button,
+            self.up_button,
+            self.refresh_button,
+            self.new_folder_button,
+            self.new_file_button,
+            self.search_button,
+        ):
+            navigation_layout.addWidget(button)
 
         main_layout.addLayout(navigation_layout)
 
-        # ======================================
-        # BOOKMARK TOOLBAR
-        # ======================================
-
+        # Bookmarks
         bookmark_layout = QHBoxLayout()
         bookmark_layout.setSpacing(8)
 
         bookmark_label = QLabel("BOOKMARKS")
-        bookmark_label.setObjectName(
-            "fileManagerLocation"
-        )
+        bookmark_label.setObjectName("fileManagerLocation")
 
         self.bookmark_combo = QComboBox()
         self.bookmark_combo.setObjectName(
             "fileManagerBookmarks"
         )
-
         self.bookmark_combo.setMinimumWidth(180)
-
         self.bookmark_combo.currentIndexChanged.connect(
             self.open_bookmark
         )
 
-        self.add_bookmark_button = QPushButton(
-            "+ Bookmark"
-        )
-
+        self.add_bookmark_button = QPushButton("+ Bookmark")
         self.add_bookmark_button.setToolTip(
             "Bookmark the current folder"
         )
-
         self.add_bookmark_button.clicked.connect(
             self.add_bookmark
         )
 
-        self.remove_bookmark_button = QPushButton(
-            "Remove"
-        )
-
+        self.remove_bookmark_button = QPushButton("Remove")
         self.remove_bookmark_button.setToolTip(
             "Remove the selected bookmark"
         )
-
         self.remove_bookmark_button.clicked.connect(
             self.remove_bookmark
         )
@@ -192,20 +196,12 @@ class FileManager(QWidget):
 
         main_layout.addLayout(bookmark_layout)
 
-        # ======================================
-        # PATH INPUT
-        # ======================================
-
+        # Path
         self.path_input = QLineEdit()
-
-        self.path_input.setObjectName(
-            "fileManagerPath"
-        )
-
+        self.path_input.setObjectName("fileManagerPath")
         self.path_input.setPlaceholderText(
             "Enter a directory path..."
         )
-
         self.path_input.returnPressed.connect(
             self.navigate_from_input
         )
@@ -213,17 +209,52 @@ class FileManager(QWidget):
         main_layout.addWidget(self.path_input)
 
         self.location_label = QLabel()
-
         self.location_label.setObjectName(
             "fileManagerLocation"
         )
-
         main_layout.addWidget(self.location_label)
 
-        # ======================================
-        # FILE SYSTEM MODEL
-        # ======================================
+        # Filters and sorting
+        options_layout = QHBoxLayout()
 
+        self.type_filter = QComboBox()
+        self.type_filter.addItems([
+            "All Items",
+            "Folders Only",
+            "Files Only",
+            "Images",
+            "Documents",
+            "Videos",
+            "Audio",
+            "Archives",
+        ])
+        self.type_filter.currentTextChanged.connect(
+            self.apply_file_filter
+        )
+
+        self.sort_filter = QComboBox()
+        self.sort_filter.addItems([
+            "Name A-Z",
+            "Name Z-A",
+            "Largest First",
+            "Smallest First",
+            "Type",
+            "Date Modified",
+        ])
+        self.sort_filter.currentTextChanged.connect(
+            self.apply_sort
+        )
+
+        options_layout.addWidget(QLabel("Show:"))
+        options_layout.addWidget(self.type_filter)
+        options_layout.addSpacing(12)
+        options_layout.addWidget(QLabel("Sort by:"))
+        options_layout.addWidget(self.sort_filter)
+        options_layout.addStretch()
+
+        main_layout.addLayout(options_layout)
+
+        # File system model
         self.file_model = QFileSystemModel(self)
 
         self.file_model.setFilter(
@@ -231,28 +262,16 @@ class FileManager(QWidget):
             QDir.Filter.NoDotAndDotDot
         )
 
-        self.file_model.setRootPath(
-            QDir.rootPath()
-        )
+        self.file_model.setRootPath(QDir.rootPath())
+        self.file_model.setNameFilterDisables(False)
 
-        # ======================================
-        # FILE TREE
-        # ======================================
-
+        # File tree
         self.file_view = QTreeView()
-
-        self.file_view.setObjectName(
-            "fileManagerTree"
-        )
-
-        self.file_view.setModel(
-            self.file_model
-        )
+        self.file_view.setObjectName("fileManagerTree")
+        self.file_view.setModel(self.file_model)
 
         self.file_view.setRootIndex(
-            self.file_model.index(
-                self.current_directory
-            )
+            self.file_model.index(self.current_directory)
         )
 
         self.file_view.setAlternatingRowColors(True)
@@ -282,18 +301,13 @@ class FileManager(QWidget):
             self.open_context_menu
         )
 
-        main_layout.addWidget(
-            self.file_view,
-            1
-        )
+        main_layout.addWidget(self.file_view, 1)
 
         self.status_label = QLabel()
-
-        self.status_label.setObjectName(
-            "fileManagerStatus"
-        )
-
+        self.status_label.setObjectName("fileManagerStatus")
         main_layout.addWidget(self.status_label)
+
+        self.apply_sort()
 
     # ==========================================
     # BOOKMARK STORAGE
@@ -311,8 +325,7 @@ class FileManager(QWidget):
 
         try:
 
-            with open(
-                self.bookmarks_file,
+            with self.bookmarks_file.open(
                 "r",
                 encoding="utf-8"
             ) as file:
@@ -331,7 +344,6 @@ class FileManager(QWidget):
                     and path
                     and path not in valid_bookmarks
                 ):
-
                     valid_bookmarks.append(path)
 
             return valid_bookmarks
@@ -347,14 +359,11 @@ class FileManager(QWidget):
             exist_ok=True
         )
 
-        temporary_file = self.bookmarks_file.with_suffix(
-            ".tmp"
-        )
+        temporary_file = self.bookmarks_file.with_suffix(".tmp")
 
         try:
 
-            with open(
-                temporary_file,
+            with temporary_file.open(
                 "w",
                 encoding="utf-8"
             ) as file:
@@ -389,13 +398,12 @@ class FileManager(QWidget):
             return False
 
     # ==========================================
-    # REFRESH BOOKMARK LIST
+    # BOOKMARK LIST
     # ==========================================
 
     def refresh_bookmark_combo(self):
 
         self.bookmark_combo.blockSignals(True)
-
         self.bookmark_combo.clear()
 
         self.bookmark_combo.addItem(
@@ -426,22 +434,15 @@ class FileManager(QWidget):
             )
 
         self.bookmark_combo.setCurrentIndex(0)
-
         self.bookmark_combo.blockSignals(False)
 
         self.remove_bookmark_button.setEnabled(
             bool(self.bookmarks)
         )
 
-    # ==========================================
-    # ADD BOOKMARK
-    # ==========================================
-
     def add_bookmark(self):
 
-        path = os.path.abspath(
-            self.current_directory
-        )
+        path = os.path.abspath(self.current_directory)
 
         if path in self.bookmarks:
 
@@ -463,10 +464,6 @@ class FileManager(QWidget):
                 f"Bookmarked folder: {path}"
             )
 
-    # ==========================================
-    # OPEN BOOKMARK
-    # ==========================================
-
     def open_bookmark(self, index):
 
         if index <= 0:
@@ -486,20 +483,16 @@ class FileManager(QWidget):
             )
 
             self.bookmark_combo.setCurrentIndex(0)
-
             return
 
         self.navigate_to(path)
-
-    # ==========================================
-    # REMOVE BOOKMARK
-    # ==========================================
 
     def remove_bookmark(self):
 
         index = self.bookmark_combo.currentIndex()
 
         if index <= 0:
+
             QMessageBox.information(
                 self,
                 "Remove Bookmark",
@@ -571,10 +564,6 @@ class FileManager(QWidget):
             f"LOCATION: {path}"
         )
 
-        self.status_label.setText(
-            "Directory loaded successfully."
-        )
-
         if add_history:
 
             self.history = self.history[
@@ -585,6 +574,7 @@ class FileManager(QWidget):
             self.history_index += 1
 
         self.update_navigation_buttons()
+        self.update_directory_summary()
 
     def navigate_from_input(self):
 
@@ -631,14 +621,10 @@ class FileManager(QWidget):
     def refresh_directory(self):
 
         self.file_view.setRootIndex(
-            self.file_model.index(
-                self.current_directory
-            )
+            self.file_model.index(self.current_directory)
         )
 
-        self.status_label.setText(
-            "Directory refreshed."
-        )
+        self.update_directory_summary()
 
     def update_navigation_buttons(self):
 
@@ -654,6 +640,141 @@ class FileManager(QWidget):
             os.path.dirname(self.current_directory)
             != self.current_directory
         )
+
+    # ==========================================
+    # FILE TYPE FILTERING
+    # ==========================================
+
+    def apply_file_filter(self, filter_name):
+
+        if filter_name == "Folders Only":
+
+            self.file_model.setNameFilters([])
+            self.file_model.setFilter(
+                QDir.Filter.Dirs |
+                QDir.Filter.NoDotAndDotDot
+            )
+
+        elif filter_name == "Files Only":
+
+            self.file_model.setNameFilters([])
+            self.file_model.setFilter(
+                QDir.Filter.Files |
+                QDir.Filter.NoDotAndDotDot
+            )
+
+        elif filter_name == "All Items":
+
+            self.file_model.setNameFilters([])
+            self.file_model.setFilter(
+                QDir.Filter.AllEntries |
+                QDir.Filter.NoDotAndDotDot
+            )
+
+        else:
+
+            self.file_model.setFilter(
+                QDir.Filter.AllEntries |
+                QDir.Filter.NoDotAndDotDot
+            )
+
+            self.file_model.setNameFilters(
+                self.FILE_FILTERS.get(filter_name, [])
+            )
+
+        self.file_view.setRootIndex(
+            self.file_model.index(self.current_directory)
+        )
+
+        self.update_directory_summary()
+
+    # ==========================================
+    # SORTING
+    # ==========================================
+
+    def apply_sort(self, *args):
+
+        sort_option = self.sort_filter.currentText()
+
+        if sort_option == "Name A-Z":
+
+            self.file_view.sortByColumn(
+                0,
+                Qt.SortOrder.AscendingOrder
+            )
+
+        elif sort_option == "Name Z-A":
+
+            self.file_view.sortByColumn(
+                0,
+                Qt.SortOrder.DescendingOrder
+            )
+
+        elif sort_option == "Largest First":
+
+            self.file_view.sortByColumn(
+                1,
+                Qt.SortOrder.DescendingOrder
+            )
+
+        elif sort_option == "Smallest First":
+
+            self.file_view.sortByColumn(
+                1,
+                Qt.SortOrder.AscendingOrder
+            )
+
+        elif sort_option == "Type":
+
+            self.file_view.sortByColumn(
+                2,
+                Qt.SortOrder.AscendingOrder
+            )
+
+        elif sort_option == "Date Modified":
+
+            self.file_view.sortByColumn(
+                3,
+                Qt.SortOrder.DescendingOrder
+            )
+
+    # ==========================================
+    # DIRECTORY SUMMARY
+    # ==========================================
+
+    def update_directory_summary(self):
+
+        folder_count = 0
+        file_count = 0
+
+        try:
+
+            with os.scandir(self.current_directory) as entries:
+
+                for entry in entries:
+
+                    try:
+
+                        if entry.is_dir(follow_symlinks=False):
+                            folder_count += 1
+
+                        elif entry.is_file(follow_symlinks=False):
+                            file_count += 1
+
+                    except OSError:
+                        continue
+
+            self.status_label.setText(
+                f"{folder_count} folders  |  "
+                f"{file_count} files  |  "
+                f"{self.current_directory}"
+            )
+
+        except OSError as error:
+
+            self.status_label.setText(
+                f"Unable to read directory: {error}"
+            )
 
     # ==========================================
     # SELECTED ITEM
@@ -801,11 +922,7 @@ class FileManager(QWidget):
 
         try:
 
-            FileOperations.rename(
-                path,
-                new_name
-            )
-
+            FileOperations.rename(path, new_name)
             self.refresh_directory()
 
             self.status_label.setText(
@@ -873,7 +990,6 @@ class FileManager(QWidget):
 
             self.clipboard_path = None
             self.clipboard_operation = None
-
             return
 
         try:
@@ -937,7 +1053,6 @@ class FileManager(QWidget):
         try:
 
             FileOperations.delete(path)
-
             self.refresh_directory()
 
             self.status_label.setText(
@@ -978,10 +1093,22 @@ class FileManager(QWidget):
         if not accepted or not search_term.strip():
             return
 
-        results = find_files(
-            self.current_directory,
-            search_term.strip()
-        )
+        try:
+
+            results = find_files(
+                self.current_directory,
+                search_term.strip()
+            )
+
+        except (OSError, ValueError) as error:
+
+            QMessageBox.warning(
+                self,
+                "Search Failed",
+                str(error)
+            )
+
+            return
 
         if not results:
 
@@ -1010,9 +1137,17 @@ class FileManager(QWidget):
 
             else:
 
-                QDesktopServices.openUrl(
+                success = QDesktopServices.openUrl(
                     QUrl.fromLocalFile(selected)
                 )
+
+                if not success:
+
+                    QMessageBox.warning(
+                        self,
+                        "Open File",
+                        "Unable to open the selected file."
+                    )
 
     # ==========================================
     # RIGHT-CLICK CONTEXT MENU
@@ -1037,6 +1172,7 @@ class FileManager(QWidget):
             "rename": self.rename_item,
             "copy": self.copy_item,
             "cut": self.cut_item,
+            "paste": self.paste_item,
             "properties": self.show_properties,
             "delete": self.delete_item,
         }
@@ -1053,6 +1189,9 @@ class FileManager(QWidget):
     # ==========================================
 
     def open_selected_item(self, index):
+
+        if not index.isValid():
+            return
 
         path = self.file_model.filePath(index)
 
