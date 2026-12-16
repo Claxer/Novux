@@ -17,21 +17,30 @@ from PySide6.QtWidgets import (
     QPushButton,
     QMessageBox,
     QSplitter,
+    QComboBox,
 )
 
 
 class NovuxNotes(QWidget):
+
+    CATEGORIES = [
+        "General",
+        "School",
+        "Work",
+        "Personal",
+        "Ideas",
+    ]
 
     def __init__(self):
         super().__init__()
 
         self.setObjectName("novuxNotes")
         self.setWindowTitle("Novux Notes")
+        self.setMinimumSize(700, 500)
 
         self.data_directory = (
             Path(__file__).resolve().parent.parent / "data"
         )
-
         self.data_directory.mkdir(
             parents=True,
             exist_ok=True
@@ -60,62 +69,111 @@ class NovuxNotes(QWidget):
         title.setObjectName("notesTitle")
 
         subtitle = QLabel(
-            "Create and organize your personal notes."
+            "Create, organize, and manage your personal notes."
         )
         subtitle.setObjectName("notesSubtitle")
 
         main_layout.addWidget(title)
         main_layout.addWidget(subtitle)
 
-        content_layout = QHBoxLayout()
-        content_layout.setSpacing(12)
+        splitter = QSplitter(Qt.Orientation.Horizontal)
 
-        # Left panel: note list
-        left_panel = QVBoxLayout()
+        # Left panel
+        left_widget = QWidget()
+        left_panel = QVBoxLayout(left_widget)
+        left_panel.setContentsMargins(0, 0, 0, 0)
+        left_panel.setSpacing(10)
 
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText(
             "Search your notes..."
         )
         self.search_input.setClearButtonEnabled(True)
-
         self.search_input.textChanged.connect(
             self.populate_notes
         )
 
-        left_panel.addWidget(self.search_input)
+        self.category_filter = QComboBox()
+        self.category_filter.addItems([
+            "All Categories",
+            *self.CATEGORIES,
+        ])
+        self.category_filter.currentTextChanged.connect(
+            self.populate_notes
+        )
+
+        self.sort_filter = QComboBox()
+        self.sort_filter.addItems([
+            "Newest First",
+            "Oldest First",
+            "Title A-Z",
+            "Title Z-A",
+        ])
+        self.sort_filter.currentTextChanged.connect(
+            self.populate_notes
+        )
 
         self.notes_list = QListWidget()
         self.notes_list.setObjectName("notesList")
-
         self.notes_list.currentItemChanged.connect(
             self.select_note
         )
-
-        left_panel.addWidget(self.notes_list, 1)
 
         self.new_button = QPushButton("+ New Note")
         self.new_button.clicked.connect(
             self.create_new_note
         )
 
+        left_panel.addWidget(self.search_input)
+        left_panel.addWidget(self.category_filter)
+        left_panel.addWidget(self.sort_filter)
+        left_panel.addWidget(self.notes_list, 1)
         left_panel.addWidget(self.new_button)
 
-        # Right panel: note editor
-        right_panel = QVBoxLayout()
+        # Right panel
+        right_widget = QWidget()
+        right_panel = QVBoxLayout(right_widget)
+        right_panel.setContentsMargins(0, 0, 0, 0)
+        right_panel.setSpacing(10)
 
         self.note_title = QLineEdit()
-        self.note_title.setPlaceholderText(
-            "Note title"
-        )
+        self.note_title.setPlaceholderText("Note title")
+
+        self.note_category = QComboBox()
+        self.note_category.addItems(self.CATEGORIES)
 
         self.note_content = QTextEdit()
         self.note_content.setPlaceholderText(
             "Start writing your note..."
         )
 
+        self.note_content.textChanged.connect(
+            self.update_editor_statistics
+        )
+
+        self.note_title.textChanged.connect(
+            self.update_editor_statistics
+        )
+
+        right_panel.addWidget(QLabel("Title"))
         right_panel.addWidget(self.note_title)
+
+        right_panel.addWidget(QLabel("Category"))
+        right_panel.addWidget(self.note_category)
+
+        right_panel.addWidget(QLabel("Content"))
         right_panel.addWidget(self.note_content, 1)
+
+        statistics_layout = QHBoxLayout()
+
+        self.word_count_label = QLabel("Words: 0")
+        self.character_count_label = QLabel("Characters: 0")
+
+        statistics_layout.addWidget(self.word_count_label)
+        statistics_layout.addWidget(self.character_count_label)
+        statistics_layout.addStretch()
+
+        right_panel.addLayout(statistics_layout)
 
         button_layout = QHBoxLayout()
 
@@ -134,21 +192,11 @@ class NovuxNotes(QWidget):
 
         right_panel.addLayout(button_layout)
 
-        splitter = QSplitter(Qt.Orientation.Horizontal)
-
-        left_widget = QWidget()
-        left_widget.setLayout(left_panel)
-
-        right_widget = QWidget()
-        right_widget.setLayout(right_panel)
-
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
-        splitter.setSizes([240, 600])
+        splitter.setSizes([260, 600])
 
-        content_layout.addWidget(splitter)
-
-        main_layout.addLayout(content_layout, 1)
+        main_layout.addWidget(splitter, 1)
 
         self.status_label = QLabel(
             "Notes are stored locally on this computer."
@@ -156,6 +204,8 @@ class NovuxNotes(QWidget):
         self.status_label.setObjectName("notesStatus")
 
         main_layout.addWidget(self.status_label)
+
+        self.delete_button.setEnabled(False)
 
     # ==========================================
     # LOAD AND SAVE DATA
@@ -168,26 +218,41 @@ class NovuxNotes(QWidget):
             return
 
         try:
+
             with self.notes_file.open(
                 "r",
                 encoding="utf-8"
             ) as file:
                 data = json.load(file)
 
-            self.notes = data if isinstance(data, list) else []
+            self.notes = (
+                data if isinstance(data, list) else []
+            )
+
+            # Support notes created before categories existed.
+            for note in self.notes:
+
+                if not isinstance(note, dict):
+                    continue
+
+                if note.get("category") not in self.CATEGORIES:
+                    note["category"] = "General"
 
         except (OSError, json.JSONDecodeError):
+
             self.notes = []
 
     def write_notes(self):
 
+        temporary_file = self.notes_file.with_suffix(".tmp")
+
         try:
-            temporary_file = self.notes_file.with_suffix(".tmp")
 
             with temporary_file.open(
                 "w",
                 encoding="utf-8"
             ) as file:
+
                 json.dump(
                     self.notes,
                     file,
@@ -199,40 +264,89 @@ class NovuxNotes(QWidget):
             return True
 
         except OSError as error:
+
             QMessageBox.warning(
                 self,
                 "Save Failed",
                 f"Could not save your notes:\n{error}"
             )
+
             return False
 
     # ==========================================
     # POPULATE NOTE LIST
     # ==========================================
 
-    def populate_notes(self, search_text=""):
+    def populate_notes(self, *args):
 
         selected_id = self.current_note_id
-        search_text = search_text.strip().lower()
+        search_text = self.search_input.text().strip().lower()
+        selected_category = self.category_filter.currentText()
+        sort_option = self.sort_filter.currentText()
 
-        self.notes_list.blockSignals(True)
-        self.notes_list.clear()
+        filtered_notes = []
 
-        for note in sorted(
-            self.notes,
-            key=lambda item: item.get("updated", ""),
-            reverse=True
-        ):
+        for note in self.notes:
 
-            title = note.get("title", "Untitled")
-            content = note.get("content", "")
+            if not isinstance(note, dict):
+                continue
 
-            searchable = f"{title} {content}".lower()
+            title = str(note.get("title", "Untitled"))
+            content = str(note.get("content", ""))
+            category = note.get("category", "General")
+
+            searchable = f"{title} {content} {category}".lower()
 
             if search_text and search_text not in searchable:
                 continue
 
-            item = QListWidgetItem(title or "Untitled")
+            if (
+                selected_category != "All Categories"
+                and category != selected_category
+            ):
+                continue
+
+            filtered_notes.append(note)
+
+        if sort_option == "Newest First":
+
+            filtered_notes.sort(
+                key=lambda item: item.get("updated", ""),
+                reverse=True
+            )
+
+        elif sort_option == "Oldest First":
+
+            filtered_notes.sort(
+                key=lambda item: item.get("updated", "")
+            )
+
+        elif sort_option == "Title A-Z":
+
+            filtered_notes.sort(
+                key=lambda item: item.get("title", "").lower()
+            )
+
+        elif sort_option == "Title Z-A":
+
+            filtered_notes.sort(
+                key=lambda item: item.get("title", "").lower(),
+                reverse=True
+            )
+
+        self.notes_list.blockSignals(True)
+        self.notes_list.clear()
+
+        selected_item = None
+
+        for note in filtered_notes:
+
+            title = note.get("title", "Untitled")
+            category = note.get("category", "General")
+
+            item = QListWidgetItem(
+                f"{title or 'Untitled'}\n{category}"
+            )
 
             item.setData(
                 Qt.ItemDataRole.UserRole,
@@ -242,9 +356,18 @@ class NovuxNotes(QWidget):
             self.notes_list.addItem(item)
 
             if note.get("id") == selected_id:
-                self.notes_list.setCurrentItem(item)
+                selected_item = item
+
+        if selected_item:
+            self.notes_list.setCurrentItem(selected_item)
 
         self.notes_list.blockSignals(False)
+
+        if not filtered_notes:
+
+            self.status_label.setText(
+                "No notes match the current search or category."
+            )
 
     # ==========================================
     # SELECT NOTE
@@ -280,9 +403,20 @@ class NovuxNotes(QWidget):
             note.get("content", "")
         )
 
+        category = note.get("category", "General")
+
+        if category not in self.CATEGORIES:
+            category = "General"
+
+        self.note_category.setCurrentText(category)
+
+        self.delete_button.setEnabled(True)
+
         self.status_label.setText(
             f"Last updated: {note.get('updated', 'Unknown')}"
         )
+
+        self.update_editor_statistics()
 
     # ==========================================
     # CREATE NEW NOTE
@@ -291,6 +425,7 @@ class NovuxNotes(QWidget):
     def create_new_note(self):
 
         if self.current_note_id:
+
             if not self.save_current_note():
                 return
 
@@ -303,11 +438,15 @@ class NovuxNotes(QWidget):
 
         self.note_title.clear()
         self.note_content.clear()
-        self.note_title.setFocus()
+        self.note_category.setCurrentText("General")
+
+        self.delete_button.setEnabled(False)
 
         self.status_label.setText(
             "New note – remember to save your changes."
         )
+
+        self.note_title.setFocus()
 
     # ==========================================
     # SAVE NOTE
@@ -317,11 +456,14 @@ class NovuxNotes(QWidget):
 
         title = self.note_title.text().strip()
         content = self.note_content.toPlainText().strip()
+        category = self.note_category.currentText()
 
         if not title and not content:
+
             self.status_label.setText(
                 "Nothing to save."
             )
+
             return True
 
         if not title:
@@ -346,6 +488,7 @@ class NovuxNotes(QWidget):
                 "created": now,
                 "title": title,
                 "content": content,
+                "category": category,
                 "updated": now,
             }
 
@@ -356,11 +499,13 @@ class NovuxNotes(QWidget):
 
             note["title"] = title
             note["content"] = content
+            note["category"] = category
             note["updated"] = now
 
         if not self.write_notes():
             return False
 
+        self.delete_button.setEnabled(True)
         self.populate_notes()
 
         self.status_label.setText(
@@ -370,17 +515,41 @@ class NovuxNotes(QWidget):
         return True
 
     # ==========================================
+    # EDITOR STATISTICS
+    # ==========================================
+
+    def update_editor_statistics(self):
+
+        content = self.note_content.toPlainText()
+        title = self.note_title.text()
+
+        combined_text = f"{title} {content}".strip()
+
+        words = len(combined_text.split())
+        characters = len(combined_text)
+
+        self.word_count_label.setText(
+            f"Words: {words}"
+        )
+
+        self.character_count_label.setText(
+            f"Characters: {characters}"
+        )
+
+    # ==========================================
     # DELETE NOTE
     # ==========================================
 
     def delete_current_note(self):
 
         if not self.current_note_id:
+
             QMessageBox.information(
                 self,
                 "Novux Notes",
                 "Select a saved note first."
             )
+
             return
 
         confirmation = QMessageBox.question(
@@ -395,18 +564,25 @@ class NovuxNotes(QWidget):
         if confirmation != QMessageBox.StandardButton.Yes:
             return
 
+        original_notes = self.notes
+
         self.notes = [
             note for note in self.notes
             if note.get("id") != self.current_note_id
         ]
 
         if not self.write_notes():
-            self.load_notes()
+
+            self.notes = original_notes
             return
 
         self.current_note_id = None
+
         self.note_title.clear()
         self.note_content.clear()
+        self.note_category.setCurrentText("General")
+
+        self.delete_button.setEnabled(False)
 
         self.populate_notes()
 
