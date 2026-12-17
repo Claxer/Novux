@@ -41,6 +41,7 @@ from apps.power_menu import PowerMenu
 
 from apps.storage_analyzer import StorageAnalyzer
 from apps.startup_manager import StartupManager
+from apps.performance_history import PerformanceHistory
 
 from apps.notes import NovuxNotes
 from apps.clipboard_manager import ClipboardManager
@@ -177,6 +178,7 @@ class NovuxDesktop(QWidget):
             "universal_search": "universal_search",
             "storage": "storage",
             "startup": "startup",
+            "performance_history": "performance_history",
             "notes": "notes",
             "clipboard": "clipboard",
             "tasks": "tasks",
@@ -356,6 +358,7 @@ class NovuxDesktop(QWidget):
             ("⌘", "Terminal", "terminal"),
             ("▤", "Processes", "processes"),
             ("◉", "System Monitor", "monitor"),
+            ("◷", "Performance", "performance_history"),
             ("ⓘ", "System Info", "system_info"),
             ("⛨", "Security", "security"),
             ("⚙", "Settings", "settings"),
@@ -416,6 +419,7 @@ class NovuxDesktop(QWidget):
             ("⌘", "Terminal", "terminal"),
             ("▤", "Processes", "processes"),
             ("◉", "Monitor", "monitor"),
+            ("◷", "Performance History", "performance_history"),
             ("ⓘ", "System Info", "system_info"),
             ("⛨", "Security", "security"),
             ("⚙", "Quick Settings", "quick_settings"),
@@ -470,6 +474,7 @@ class NovuxDesktop(QWidget):
                     "Universal Search",
                     "Storage Analyzer",
                     "Startup Manager",
+                    "Performance History",
                     "Novux Notes",
                     "Clipboard Manager",
                     "Novux Task Manager",
@@ -629,6 +634,7 @@ class NovuxDesktop(QWidget):
             "terminal": "Novux Terminal",
             "processes": "Process Manager",
             "monitor": "System Monitor",
+            "performance_history": "Performance History",
             "system_info": "System Information",
             "security": "Security Center",
             "settings": "System Settings",
@@ -695,6 +701,9 @@ class NovuxDesktop(QWidget):
         elif app_id == "monitor":
             content = SystemMonitor()
 
+        elif app_id == "performance_history":
+            content = PerformanceHistory()
+
         elif app_id == "system_info":
             content = SystemInformation()
 
@@ -758,6 +767,7 @@ class NovuxDesktop(QWidget):
             "terminal",
             "processes",
             "monitor",
+            "performance_history",
             "system_info",
             "security",
             "settings",
