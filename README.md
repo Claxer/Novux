@@ -1,9 +1,8 @@
-
 # Novux — Futuristic Desktop Environment
 
 Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network monitoring, calendar scheduling, system cleanup, backup management, and a customizable desktop appearance.
 
-The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Network Monitor, Calendar and Scheduler, System Cleanup, Backup Manager, Backup History, Notes, Clipboard Manager, and Task Manager.
+The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Network Monitor, Calendar and Scheduler, System Cleanup, Backup Manager, Backup History, Notes, Clipboard Manager, Task Manager, and Performance History.
 
 ## Implemented Features
 
@@ -28,6 +27,7 @@ The project is currently under active development. Its modules include the deskt
 - **System Cleanup Integration** — Connects System Cleanup to the desktop application management system.
 - **Backup Manager Integration** — Connects Backup Manager to the desktop application management system.
 - **Backup History Integration** — Connects Backup History to the desktop application management system.
+- **Performance History Integration** — Connects Performance History to the desktop application management system.
 - **Expanded Application Access** — Adds access to additional utilities through desktop shortcuts and the Application Launcher.
 - **Startup Application Mapping** — Includes supported application identifiers in the desktop startup application mapping.
 
@@ -127,6 +127,24 @@ The project is currently under active development. Its modules include the deskt
 - **Hardware Information** — Shows processor details, core counts, total RAM, and system drive capacity.
 - **Network Monitoring** — Includes network upload and download monitoring.
 - **Automatic Updates** — Refreshes system statistics every second.
+
+### Performance History
+
+- **Performance History Interface** — Provides a dedicated application for viewing recent system performance information.
+- **CPU Usage History** — Displays recorded processor usage over time through a live chart.
+- **Memory Usage History** — Displays recorded memory utilization over time.
+- **Disk Usage History** — Displays recorded disk utilization over time.
+- **Performance Charts** — Uses custom chart widgets to visualize collected system resource readings.
+- **Performance Statistics** — Displays minimum, maximum, and average usage values for monitored resources.
+- **Automatic Data Collection** — Collects CPU, memory, and disk usage readings every second.
+- **Reading History** — Keeps up to 60 recent performance readings in memory.
+- **Pause and Resume** — Allows users to pause and resume performance data collection.
+- **Clear History** — Provides an option to clear the currently collected performance readings.
+- **Desktop Integration** — Connects Performance History to the desktop application management system.
+- **Application Launcher Integration** — Adds Performance History to the Application Launcher.
+- **Performance Monitoring** — Provides a historical view of recent resource usage rather than only displaying current system statistics.
+
+*Note: Performance History currently stores readings in memory and does not preserve historical data after the application closes. Runtime testing is still required.*
 
 ### Process Manager
 
@@ -473,6 +491,7 @@ Novux/
 │   ├── quick_settings.py
 │   ├── power_menu.py
 │   ├── desktop_widgets.py
+│   ├── performance_history.py
 │   ├── storage_analyzer.py
 │   ├── storage_scan_worker.py
 │   ├── startup_manager.py
@@ -605,6 +624,18 @@ python main.py
 | Power Menu Runtime Testing | Pending |
 | System Monitor | Implemented and Tested |
 | Network Upload and Download Monitoring | Implemented in Code |
+| Performance History Module | Added in Code |
+| CPU Usage History | Implemented in Code |
+| Memory Usage History | Implemented in Code |
+| Disk Usage History | Implemented in Code |
+| Performance History Charts | Implemented in Code |
+| Performance Minimum, Maximum, and Average Statistics | Implemented in Code |
+| Automatic Performance Data Collection | Implemented in Code |
+| Performance History Pause and Resume | Implemented in Code |
+| Performance History Clear Function | Implemented in Code |
+| Performance History Desktop Integration | Implemented in Code |
+| Performance History Launcher Integration | Implemented in Code |
+| Performance History Runtime Testing | Pending |
 | Process Manager | Implemented |
 | File Manager | Expanded Implementation |
 | File Operations | Implemented |
@@ -778,6 +809,8 @@ The System Power Menu adds a dedicated power interface accessible from the deskt
 
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
 
+Performance History expands the system monitoring capabilities of Novux by providing a visual record of recent CPU, memory, and disk usage. It collects resource readings every second and displays them through performance charts. The application also calculates minimum, maximum, and average usage statistics for the collected readings. Users can pause or resume monitoring and clear the current history. The module currently keeps up to 60 readings in memory and does not save historical data between application sessions. It is connected to the Novux desktop application management system and Application Launcher. Runtime testing is still required.
+
 The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. Runtime testing is still required.
 
 The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. Runtime testing is still required.
@@ -810,4 +843,4 @@ The stylesheet has been expanded with additional styling rules for the Applicati
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, refining the visual design, and expanding the functionality of the desktop environment.
 
-**Runtime testing is still required for the latest Network Monitor, Backup History, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
+**Runtime testing is still required for the latest Performance History, Network Monitor, Backup History, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
