@@ -93,6 +93,13 @@ class ApplicationLauncher(QWidget):
                 "app_id": "monitor",
             },
             {
+                "name": "Performance History",
+                "description": "Track CPU, memory and disk usage over time",
+                "icon": "◷",
+                "category": "System",
+                "app_id": "performance_history",
+            },
+            {
                 "name": "System Information",
                 "description": "View hardware and operating system information",
                 "icon": "ⓘ",
