@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
     QLabel, QPushButton, QLineEdit, QComboBox,
@@ -21,11 +22,7 @@ class ApplicationLauncher(QWidget):
         self.data_directory = (
             Path(__file__).resolve().parent.parent / "data"
         )
-
-        self.data_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        self.data_directory.mkdir(parents=True, exist_ok=True)
 
         self.preferences_file = (
             self.data_directory / "launcher_preferences.json"
@@ -34,6 +31,7 @@ class ApplicationLauncher(QWidget):
         self.favorites = []
         self.recent = []
         self.selected_category = "All Categories"
+        self.filtered_applications = []
 
         self.applications = [
             {
@@ -192,7 +190,7 @@ class ApplicationLauncher(QWidget):
             },
             {
                 "name": "Network Monitor",
-                "description": "Monitor live upload and download speeds and network interfaces",
+                "description": "Monitor live upload and download speeds",
                 "icon": "⌁",
                 "category": "System",
                 "app_id": "network_monitor",
@@ -208,6 +206,7 @@ class ApplicationLauncher(QWidget):
 
         self.load_preferences()
         self.setup_ui()
+        self.setup_shortcuts()
         self.populate_applications()
 
     # ==========================================
@@ -215,32 +214,36 @@ class ApplicationLauncher(QWidget):
     # ==========================================
 
     def load_preferences(self):
-
         if not self.preferences_file.exists():
             return
 
         try:
             with self.preferences_file.open(
-                "r",
-                encoding="utf-8"
+                "r", encoding="utf-8"
             ) as file:
                 data = json.load(file)
 
             if isinstance(data, dict):
-
                 valid_ids = {
                     app["app_id"] for app in self.applications
                 }
 
+                saved_favorites = data.get("favorites", [])
+                saved_recent = data.get("recent", [])
+
+                if not isinstance(saved_favorites, list):
+                    saved_favorites = []
+
+                if not isinstance(saved_recent, list):
+                    saved_recent = []
+
                 self.favorites = [
-                    item
-                    for item in data.get("favorites", [])
+                    item for item in saved_favorites
                     if item in valid_ids
                 ]
 
                 self.recent = [
-                    item
-                    for item in data.get("recent", [])
+                    item for item in saved_recent
                     if item in valid_ids
                 ][:8]
 
@@ -249,15 +252,12 @@ class ApplicationLauncher(QWidget):
             self.recent = []
 
     def save_preferences(self):
-
         temporary_file = self.preferences_file.with_suffix(".tmp")
 
         try:
             with temporary_file.open(
-                "w",
-                encoding="utf-8"
+                "w", encoding="utf-8"
             ) as file:
-
                 json.dump(
                     {
                         "favorites": self.favorites,
@@ -273,11 +273,58 @@ class ApplicationLauncher(QWidget):
             pass
 
     # ==========================================
+    # KEYBOARD SHORTCUTS
+    # ==========================================
+
+    def setup_shortcuts(self):
+        self.search_shortcut = QShortcut(
+            QKeySequence("Ctrl+F"), self
+        )
+        self.search_shortcut.activated.connect(
+            self.focus_search
+        )
+
+        self.clear_shortcut = QShortcut(
+            QKeySequence("Escape"), self
+        )
+        self.clear_shortcut.activated.connect(
+            self.clear_search
+        )
+
+        self.open_shortcut = QShortcut(
+            QKeySequence("Return"), self
+        )
+        self.open_shortcut.activated.connect(
+            self.open_first_result
+        )
+
+        self.enter_shortcut = QShortcut(
+            QKeySequence("Enter"), self
+        )
+        self.enter_shortcut.activated.connect(
+            self.open_first_result
+        )
+
+    def focus_search(self):
+        self.search_input.setFocus()
+        self.search_input.selectAll()
+
+    def clear_search(self):
+        if self.search_input.text():
+            self.search_input.clear()
+        else:
+            self.search_input.clearFocus()
+
+    def open_first_result(self):
+        if self.filtered_applications:
+            first_app = self.filtered_applications[0]
+            self.launch_application(first_app["app_id"])
+
+    # ==========================================
     # USER INTERFACE
     # ==========================================
 
     def setup_ui(self):
-
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(25, 25, 25, 25)
         main_layout.setSpacing(14)
@@ -304,7 +351,7 @@ class ApplicationLauncher(QWidget):
         self.search_input = QLineEdit()
         self.search_input.setObjectName("launcherSearch")
         self.search_input.setPlaceholderText(
-            "Search applications..."
+            "Search applications...  (Ctrl+F)"
         )
         self.search_input.setClearButtonEnabled(True)
         self.search_input.textChanged.connect(
@@ -323,7 +370,6 @@ class ApplicationLauncher(QWidget):
             "Personalization",
             "Productivity",
         ])
-
         self.category_combo.currentTextChanged.connect(
             self.category_changed
         )
@@ -334,7 +380,6 @@ class ApplicationLauncher(QWidget):
             "Favorites",
             "Recently Opened",
         ])
-
         self.view_combo.currentTextChanged.connect(
             self.populate_applications
         )
@@ -364,21 +409,19 @@ class ApplicationLauncher(QWidget):
         self.grid_layout = QGridLayout(
             self.application_container
         )
-
         self.grid_layout.setContentsMargins(5, 5, 5, 5)
         self.grid_layout.setSpacing(14)
 
         self.scroll_area.setWidget(
             self.application_container
         )
-
         main_layout.addWidget(self.scroll_area, 1)
 
         footer = QLabel(
-            "NOVUX  /  APPLICATION CENTER"
+            "NOVUX  /  APPLICATION CENTER  /  "
+            "CTRL+F TO SEARCH  /  ESC TO CLEAR"
         )
         footer.setObjectName("launcherFooter")
-
         main_layout.addWidget(footer)
 
     # ==========================================
@@ -386,7 +429,6 @@ class ApplicationLauncher(QWidget):
     # ==========================================
 
     def category_changed(self, category):
-
         self.selected_category = category
         self.populate_applications()
 
@@ -395,7 +437,6 @@ class ApplicationLauncher(QWidget):
     # ==========================================
 
     def create_application_card(self, application):
-
         card = QFrame()
         card.setObjectName("launcherAppCard")
         card.setMinimumHeight(145)
@@ -415,17 +456,13 @@ class ApplicationLauncher(QWidget):
         icon.setObjectName("launcherAppIcon")
 
         favorite_button = QToolButton()
-
         favorite_button.setText(
-            "★"
-            if application["app_id"] in self.favorites
+            "★" if application["app_id"] in self.favorites
             else "☆"
         )
-
         favorite_button.setToolTip(
             "Add or remove favorite"
         )
-
         favorite_button.clicked.connect(
             lambda checked=False, key=application["app_id"]:
             self.toggle_favorite(key)
@@ -468,9 +505,7 @@ class ApplicationLauncher(QWidget):
     # ==========================================
 
     def populate_applications(self, *_):
-
         while self.grid_layout.count():
-
             item = self.grid_layout.takeAt(0)
             widget = item.widget()
 
@@ -481,25 +516,19 @@ class ApplicationLauncher(QWidget):
             self.search_input.text().strip().lower()
         )
 
-        selected_category = (
-            self.category_combo.currentText()
-        )
-
+        selected_category = self.category_combo.currentText()
         selected_view = self.view_combo.currentText()
 
         if selected_view == "Favorites":
             source_ids = self.favorites
-
         elif selected_view == "Recently Opened":
             source_ids = self.recent
-
         else:
             source_ids = None
 
         filtered = []
 
         for application in self.applications:
-
             app_id = application["app_id"]
 
             searchable = (
@@ -522,7 +551,6 @@ class ApplicationLauncher(QWidget):
             filtered.append(application)
 
         if selected_view == "Recently Opened":
-
             filtered.sort(
                 key=lambda app: (
                     self.recent.index(app["app_id"])
@@ -532,15 +560,20 @@ class ApplicationLauncher(QWidget):
             )
 
         elif selected_view == "Favorites":
-
             filtered.sort(
                 key=lambda app: app["name"].lower()
             )
 
+        else:
+            filtered.sort(
+                key=lambda app: app["name"].lower()
+            )
+
+        self.filtered_applications = filtered
+
         columns = 3
 
         for index, application in enumerate(filtered):
-
             card = self.create_application_card(application)
 
             self.grid_layout.addWidget(
@@ -549,25 +582,23 @@ class ApplicationLauncher(QWidget):
                 index % columns
             )
 
+        total = len(self.applications)
         self.application_count.setText(
-            f"{len(filtered)} APPLICATIONS AVAILABLE"
+            f"SHOWING {len(filtered)} OF {total} APPLICATIONS"
         )
 
         if not filtered:
-
-            empty_label = QLabel("No applications found.")
+            empty_label = QLabel(
+                "No applications found.\n"
+                "Try another search or category."
+            )
             empty_label.setObjectName("launcherEmptyMessage")
-
             empty_label.setAlignment(
                 Qt.AlignmentFlag.AlignCenter
             )
 
             self.grid_layout.addWidget(
-                empty_label,
-                0,
-                0,
-                1,
-                columns
+                empty_label, 0, 0, 1, columns
             )
 
     # ==========================================
@@ -575,7 +606,6 @@ class ApplicationLauncher(QWidget):
     # ==========================================
 
     def toggle_favorite(self, app_id):
-
         if app_id in self.favorites:
             self.favorites.remove(app_id)
         else:
@@ -589,7 +619,6 @@ class ApplicationLauncher(QWidget):
     # ==========================================
 
     def launch_application(self, app_id):
-
         if app_id in self.recent:
             self.recent.remove(app_id)
 
