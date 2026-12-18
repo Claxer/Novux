@@ -28,8 +28,11 @@ The project is currently under active development. Its modules include the deskt
 - **Backup Manager Integration** — Connects Backup Manager to the desktop application management system.
 - **Backup History Integration** — Connects Backup History to the desktop application management system.
 - **Performance History Integration** — Connects Performance History to the desktop application management system.
-- **Expanded Application Access** — Adds access to additional utilities through desktop shortcuts and the Application Launcher.
+- **Expanded Application Registration** — Maintains application identifiers and their corresponding application windows for the expanded collection of built-in applications.
+- **Application Window Reuse** — Uses application identifiers to locate and activate existing application windows instead of unnecessarily opening duplicate instances.
 - **Startup Application Mapping** — Includes supported application identifiers in the desktop startup application mapping.
+- **Expanded Application Access** — Adds access to additional utilities through desktop shortcuts and the Application Launcher.
+- **Desktop Application Management** — Routes application selections through the central desktop application-opening system.
 
 ### Window Management
 
@@ -63,6 +66,10 @@ The project is currently under active development. Its modules include the deskt
 - **Productivity Applications** — Includes Notes, Clipboard Manager, and Task Manager.
 - **Utilities Category** — Includes tools such as File Manager, Terminal, Storage Analyzer, System Cleanup, Backup Manager, and Backup History.
 - **System Applications** — Includes system utilities such as System Monitor, Process Manager, Network Manager, Network Monitor, and Security Center.
+- **Desktop Application Identifier Integration** — Uses application identifiers that correspond to the desktop's registered application entries.
+- **Centralized Application Launching** — Sends selected application identifiers to the desktop instead of creating application windows independently.
+- **Expanded Application Organization** — Maintains the organization of available applications across their respective categories.
+- **Launcher and Desktop Coordination** — Coordinates application selection, launcher closure, and application opening through the desktop integration.
 
 ### Universal Search
 
@@ -591,6 +598,11 @@ python main.py
 | Application Dock | Updated in Code |
 | Window Management | Completed |
 | Updated Desktop Integration | Implemented in Code |
+| Desktop Application Registration | Updated in Code |
+| Desktop Application Identifier Mapping | Updated in Code |
+| Desktop Startup Application Mapping | Updated in Code |
+| Desktop Application Window Reuse | Implemented in Code |
+| Desktop Application Launcher Integration | Updated in Code |
 | Application Launcher Module | Implemented |
 | Application Launcher Search | Implemented in Code |
 | Application Launcher Cards | Implemented in Code |
@@ -598,7 +610,10 @@ python main.py
 | Application Launcher Recent Applications | Implemented in Code |
 | Application Launcher Category Filtering | Implemented in Code |
 | Application Launcher Desktop Integration | Integrated in Code |
-| Application Launcher Expanded Application List | Implemented in Code |
+| Application Launcher Expanded Application List | Updated in Code |
+| Application Launcher Application Categories | Implemented in Code |
+| Application Launcher and Desktop Identifier Coordination | Updated in Code |
+| Application Launcher Centralized Application Launching | Implemented in Code |
 | Application Launcher Runtime Testing | Pending |
 | Universal Search Module | Implemented in Code |
 | Universal Search Application Search | Implemented in Code |
@@ -837,7 +852,9 @@ Backup History complements Backup Manager by providing a separate interface for 
 
 Novux also includes productivity applications such as Notes, Clipboard Manager, and Task Manager. Notes provides local note creation, editing, searching, and deletion with JSON persistence. Clipboard Manager maintains a limited local history of copied text and provides capture controls and entry management. Task Manager supports task creation, editing, deletion, priority levels, due dates, completion tracking, filtering, and search. These applications use local data files to preserve their information between sessions.
 
-The desktop has been updated to accommodate the expanded application list. The Application Launcher and Universal Search include the newer utilities, while the desktop integration includes their application identifiers and startup application mappings. The desktop also provides dedicated shortcuts for supported applications.
+The desktop has been updated to accommodate the expanded application list. The latest desktop changes update application registration, application identifiers, startup application mapping, and integration with the desktop window management system. Existing application windows can be reused through their identifiers, and selected applications are opened through the centralized desktop application-opening mechanism.
+
+The Application Launcher has also been updated to coordinate with the desktop's expanded application list. Its application entries and categories provide access to the available System, Utilities, Personalization, and Productivity applications. Application selections are passed to the desktop using their corresponding identifiers, allowing the desktop to handle application creation and window management. The launcher retains its search, category filtering, favorites, and recently opened application features.
 
 The stylesheet has been expanded with additional styling rules for the Application Launcher, Universal Search, and newer application modules. These additions follow the existing Novux dark interface, using navy backgrounds, cyan accents, and consistent application controls. Some selectors may require adjustment to match the actual object names used by individual modules.
 
