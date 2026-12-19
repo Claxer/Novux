@@ -1388,3 +1388,113 @@ QPushButton#backupHistoryDeleteButton:hover {
     background-color: #612B3A;
     border-color: #FF9AA8;
 }
+
+/* ==========================================
+   NOVUX - SYSTEM RESOURCE ALERTS
+   ========================================== */
+
+QWidget#resourceAlerts {
+    background-color: #080B14;
+    color: #E8EEFF;
+}
+
+QLabel#resourceAlertsTitle {
+    color: #E8EEFF;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+QLabel#resourceAlertsSubtitle {
+    color: #929DB8;
+    font-size: 11px;
+}
+
+QFrame#resourceAlertsCard {
+    background-color: #0F1728;
+    border: 1px solid #25314A;
+    border-radius: 12px;
+}
+
+QFrame#resourceAlertsSettings {
+    background-color: #0F1728;
+    border: 1px solid #25314A;
+    border-radius: 12px;
+}
+
+QLabel#resourceAlertsCardHeading {
+    color: #929DB8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#resourceAlertsValue {
+    color: #48DDF5;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+QLabel#resourceAlertsMetricStatus {
+    color: #929DB8;
+    font-size: 10px;
+}
+
+QLabel#resourceAlertsMetricStatus[alertLevel="warning"] {
+    color: #FF7777;
+}
+
+QLabel#resourceAlertsMetricStatus[alertLevel="caution"] {
+    color: #FFC66D;
+}
+
+QLabel#resourceAlertsMetricStatus[alertLevel="normal"] {
+    color: #42D6A4;
+}
+
+QProgressBar#resourceAlertsProgress {
+    background-color: #080B14;
+    border: none;
+    border-radius: 5px;
+    height: 9px;
+}
+
+QProgressBar#resourceAlertsProgress::chunk {
+    background-color: #48DDF5;
+    border-radius: 5px;
+}
+
+QLabel#resourceAlertsSettingLabel {
+    color: #D5DDF0;
+    font-size: 11px;
+}
+
+QCheckBox#resourceAlertsCheckbox {
+    color: #E8EEFF;
+    spacing: 9px;
+}
+
+QSpinBox#resourceAlertsThreshold {
+    background-color: #080B14;
+    color: #E8EEFF;
+    border: 1px solid #34425D;
+    border-radius: 6px;
+    padding: 6px;
+    min-width: 75px;
+}
+
+QLabel#resourceAlertsStatus {
+    color: #48DDF5;
+    font-size: 10px;
+}
+
+QPushButton#resourceAlertsButton {
+    background-color: #17243A;
+    color: #48DDF5;
+    border: 1px solid #344B68;
+    border-radius: 7px;
+    padding: 8px 16px;
+}
+
+QPushButton#resourceAlertsButton:hover {
+    background-color: #20334F;
+}
