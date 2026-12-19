@@ -1,8 +1,8 @@
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network monitoring, calendar scheduling, system cleanup, backup management, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network monitoring, calendar scheduling, system cleanup, backup management, system resource alerts, and a customizable desktop appearance.
 
-The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Network Monitor, Calendar and Scheduler, System Cleanup, Backup Manager, Backup History, Notes, Clipboard Manager, Task Manager, and Performance History.
+The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Network Monitor, Calendar and Scheduler, System Cleanup, Backup Manager, Backup History, Resource Alerts, Notes, Clipboard Manager, Task Manager, and Performance History.
 
 ## Implemented Features
 
@@ -28,6 +28,11 @@ The project is currently under active development. Its modules include the deskt
 - **Backup Manager Integration** — Connects Backup Manager to the desktop application management system.
 - **Backup History Integration** — Connects Backup History to the desktop application management system.
 - **Performance History Integration** — Connects Performance History to the desktop application management system.
+- **Resource Alerts Integration** — Connects the System Resource Alerts application to the desktop application management system.
+- **Resource Alerts Desktop Shortcut** — Adds direct access to System Resource Alerts from the desktop.
+- **Resource Alerts Dock Shortcut** — Adds System Resource Alerts to the application dock.
+- **Resource Alerts Dashboard Access** — Provides access to System Resource Alerts through the desktop dashboard.
+- **Resource Alerts Startup Mapping** — Registers the Resource Alerts application identifier in the desktop startup application mapping.
 - **Expanded Application Registration** — Maintains application identifiers and their corresponding application windows for the expanded collection of built-in applications.
 - **Application Window Reuse** — Uses application identifiers to locate and activate existing application windows instead of unnecessarily opening duplicate instances.
 - **Startup Application Mapping** — Includes supported application identifiers in the desktop startup application mapping.
@@ -153,6 +158,32 @@ The project is currently under active development. Its modules include the deskt
 
 *Note: Performance History currently stores readings in memory and does not preserve historical data after the application closes. Runtime testing is still required.*
 
+### System Resource Alerts
+
+- **Resource Alerts Interface** — Provides a dedicated application for monitoring system resource usage and reviewing resource warning thresholds.
+- **CPU Monitoring** — Tracks processor utilization and compares it against a configurable warning threshold.
+- **RAM Monitoring** — Tracks memory utilization and compares it against a configurable warning threshold.
+- **Disk Monitoring** — Tracks disk utilization and compares it against a configurable warning threshold.
+- **Configurable CPU Threshold** — Allows users to set the CPU usage percentage that triggers a warning.
+- **Configurable Memory Threshold** — Allows users to set the RAM usage percentage that triggers a warning.
+- **Configurable Disk Threshold** — Allows users to set the disk usage percentage that triggers a warning.
+- **Default Warning Thresholds** — Uses initial thresholds of 85% for CPU, 85% for memory, and 90% for disk usage.
+- **Automatic Resource Updates** — Refreshes monitored resource information every two seconds.
+- **Resource Status Indicators** — Displays current resource readings and their warning status.
+- **Automatic Notifications** — Can generate notifications when monitored resource usage reaches a configured threshold.
+- **Notification Toggle** — Provides a control for enabling or disabling automatic resource warning notifications.
+- **Notification Cooldown** — Uses a five-minute cooldown for each monitored resource to reduce repeated warning notifications.
+- **Notification Manager Integration** — Sends resource warnings through the existing Notification Manager.
+- **Notification Category** — Uses the existing System notification category for resource alerts.
+- **Settings Integration** — Uses the shared Settings Manager to store resource alert preferences and thresholds.
+- **Desktop Integration** — Registers Resource Alerts with the main desktop application management system.
+- **Desktop Shortcut** — Adds a direct desktop shortcut for opening Resource Alerts.
+- **Application Dock Integration** — Adds Resource Alerts to the desktop application dock.
+- **Dashboard Access** — Provides access to Resource Alerts from the desktop dashboard.
+- **Startup Application Mapping** — Includes the Resource Alerts application identifier in the desktop startup application mapping.
+
+*Note: Resource Alerts is designed to provide threshold-based warnings for CPU, memory, and disk usage. The initial thresholds are configurable defaults, not fixed hardware limits. Automatic notifications depend on the notification system being enabled. Runtime testing is still required to verify resource readings, threshold settings, notification behavior, and Settings Manager compatibility.*
+
 ### Process Manager
 
 - **Running Process List** — Displays currently running system processes.
@@ -242,7 +273,9 @@ The project is currently under active development. Its modules include the deskt
 - **Notification Settings Integration** — Connects notification visibility and availability to the notification preference in System Settings.
 - **Notification Categories** — Organizes notifications into supported categories, including System, Applications, Security, and Updates.
 - **Security Notifications** — Allows Security Center to send notifications through the existing Notification Manager.
+- **Resource Warning Notifications** — Allows System Resource Alerts to send CPU, memory, and disk usage warnings through the existing Notification Manager.
 - **Quick Scan Notification** — Creates a Security-category notification when the Microsoft Defender Quick Scan command completes successfully.
+- **Notification Cooldown** — Resource Alerts uses a per-resource cooldown to reduce repeated warning notifications.
 
 *Note: Notification display, unread counter updates, and notification generation from other applications still require runtime testing and further integration.*
 
@@ -474,9 +507,9 @@ The project is currently under active development. Its modules include the deskt
 - **Python 3.14** — Main programming language.
 - **PySide6** — Desktop application framework.
 - **Qt Style Sheets (QSS)** — Interface styling and customization.
-- **psutil** — System monitoring, process management, network counters, and disk information.
+- **psutil** — System monitoring, process management, network counters, disk information, and resource usage alerts.
 - **QThread** — Background file searching, storage scanning, cleanup scanning, and backup processing.
-- **QTimer** — Periodic updates for system and network information.
+- **QTimer** — Periodic updates for system and network information, performance history, and resource monitoring.
 - **PowerShell** — Retrieves selected Microsoft Defender and Windows Firewall information and requests Defender Quick Scans.
 - **Windows Security URI Protocols** — Opens supported Windows security settings.
 - **Windows Registry (`winreg`)** — Read-only inspection of startup entries.
@@ -499,6 +532,7 @@ Novux/
 │   ├── power_menu.py
 │   ├── desktop_widgets.py
 │   ├── performance_history.py
+│   ├── resource_alerts.py
 │   ├── storage_analyzer.py
 │   ├── storage_scan_worker.py
 │   ├── startup_manager.py
@@ -651,6 +685,23 @@ python main.py
 | Performance History Desktop Integration | Implemented in Code |
 | Performance History Launcher Integration | Implemented in Code |
 | Performance History Runtime Testing | Pending |
+| System Resource Alerts Module | Added in Code |
+| Resource Alerts CPU Monitoring | Implemented in Code |
+| Resource Alerts RAM Monitoring | Implemented in Code |
+| Resource Alerts Disk Monitoring | Implemented in Code |
+| Resource Alerts Configurable Thresholds | Implemented in Code |
+| Resource Alerts Default Thresholds | Implemented in Code |
+| Resource Alerts Automatic Refresh | Implemented in Code |
+| Resource Alerts Notification Toggle | Implemented in Code |
+| Resource Alerts Notification Cooldown | Implemented in Code |
+| Resource Alerts Notification Manager Integration | Implemented in Code |
+| Resource Alerts Settings Integration | Implemented in Code |
+| Resource Alerts Desktop Application Registration | Implemented in Code |
+| Resource Alerts Desktop Shortcut | Implemented in Code |
+| Resource Alerts Dock Integration | Implemented in Code |
+| Resource Alerts Dashboard Access | Implemented in Code |
+| Resource Alerts Startup Application Mapping | Implemented in Code |
+| Resource Alerts Runtime Testing | Pending |
 | Process Manager | Implemented |
 | File Manager | Expanded Implementation |
 | File Operations | Implemented |
@@ -680,6 +731,7 @@ python main.py
 | Notification Settings Integration | Implemented in Code |
 | Security Notification Category | Supported |
 | Security Center Notification Integration | Implemented in Code |
+| Resource Alerts Notification Integration | Implemented in Code |
 | System Information | Initial Implementation |
 | System Information Desktop Integration | Implemented in Code |
 | Desktop Widget Center Module | Added in Code |
@@ -816,7 +868,7 @@ The System Settings application introduces centralized configuration management.
 
 The Appearance Manager connects appearance preferences to the desktop interface. Users can select themes, accent colors, and wallpaper preferences. These choices are applied through dynamically updated Qt Style Sheets (QSS), with further runtime testing and visual refinement still required.
 
-The Notification System introduces a centralized notification manager and a dedicated Notification Center. The desktop interface includes notification access and an unread notification counter. The existing Notification Manager supports System, Applications, Security, and Updates categories. Security Center uses this system to create a notification when the Microsoft Defender Quick Scan command completes successfully. Further work is required to test notification behavior and connect notification generation to other applications.
+The Notification System introduces a centralized notification manager and a dedicated Notification Center. The desktop interface includes notification access and an unread notification counter. The existing Notification Manager supports System, Applications, Security, and Updates categories. Security Center uses this system to create a notification when the Microsoft Defender Quick Scan command completes successfully. System Resource Alerts also uses the existing Notification Manager to report CPU, memory, and disk usage warnings through the System category. Further work is required to test notification behavior and connect notification generation to other applications.
 
 The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
 
@@ -825,6 +877,10 @@ The System Power Menu adds a dedicated power interface accessible from the deskt
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
 
 Performance History expands the system monitoring capabilities of Novux by providing a visual record of recent CPU, memory, and disk usage. It collects resource readings every second and displays them through performance charts. The application also calculates minimum, maximum, and average usage statistics for the collected readings. Users can pause or resume monitoring and clear the current history. The module currently keeps up to 60 readings in memory and does not save historical data between application sessions. It is connected to the Novux desktop application management system and Application Launcher. Runtime testing is still required.
+
+System Resource Alerts adds a dedicated utility for monitoring CPU, RAM, and disk utilization against configurable warning thresholds. The initial thresholds are set to 85% for CPU usage, 85% for memory usage, and 90% for disk usage. The application refreshes resource information every two seconds and can generate automatic notifications when monitored resources reach their configured thresholds. Users can enable or disable automatic notifications, and a per-resource five-minute cooldown helps reduce repeated alerts. Threshold preferences are stored through the shared Settings Manager, while warning notifications are sent through the existing Notification Manager.
+
+Resource Alerts is connected to the main desktop application management system. The updated desktop includes its application registration, desktop shortcut, dock shortcut, dashboard access, and startup application mapping. The module is intended to complement System Monitor and Performance History: System Monitor displays current system information, Performance History records recent resource usage, and Resource Alerts focuses on threshold-based warnings. Runtime testing is still required to verify resource readings, saved settings, notification behavior, and integration with the desktop.
 
 The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. Runtime testing is still required.
 
@@ -854,10 +910,12 @@ Novux also includes productivity applications such as Notes, Clipboard Manager, 
 
 The desktop has been updated to accommodate the expanded application list. The latest desktop changes update application registration, application identifiers, startup application mapping, and integration with the desktop window management system. Existing application windows can be reused through their identifiers, and selected applications are opened through the centralized desktop application-opening mechanism.
 
-The Application Launcher has also been updated to coordinate with the desktop's expanded application list. Its application entries and categories provide access to the available System, Utilities, Personalization, and Productivity applications. Application selections are passed to the desktop using their corresponding identifiers, allowing the desktop to handle application creation and window management. The launcher retains its search, category filtering, favorites, and recently opened application features.
+The latest desktop update also integrates System Resource Alerts. It registers the new application, provides access through the desktop shortcut, dock, and dashboard, and includes the application in the startup application mapping. The Resource Alerts module uses the existing Settings Manager and Notification Manager rather than introducing separate settings and notification systems.
+
+The Application Launcher has also been updated in earlier development stages to coordinate with the desktop's expanded application list. Its application entries and categories provide access to the available System, Utilities, Personalization, and Productivity applications. Application selections are passed to the desktop using their corresponding identifiers, allowing the desktop to handle application creation and window management. The launcher retains its search, category filtering, favorites, and recently opened application features.
 
 The stylesheet has been expanded with additional styling rules for the Application Launcher, Universal Search, and newer application modules. These additions follow the existing Novux dark interface, using navy backgrounds, cyan accents, and consistent application controls. Some selectors may require adjustment to match the actual object names used by individual modules.
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, refining the visual design, and expanding the functionality of the desktop environment.
 
-**Runtime testing is still required for the latest Performance History, Network Monitor, Backup History, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
+**Runtime testing is still required for the latest Performance History, System Resource Alerts, Network Monitor, Backup History, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
