@@ -33,6 +33,7 @@ from apps.power_menu import PowerMenu
 from apps.storage_analyzer import StorageAnalyzer
 from apps.startup_manager import StartupManager
 from apps.performance_history import PerformanceHistory
+from apps.resource_alerts import ResourceAlerts
 
 from apps.notes import NovuxNotes
 from apps.clipboard_manager import ClipboardManager
@@ -130,6 +131,7 @@ class NovuxDesktop(QWidget):
             "storage": "storage",
             "startup": "startup",
             "performance_history": "performance_history",
+            "resource_alerts": "resource_alerts",
             "notes": "notes",
             "clipboard": "clipboard",
             "tasks": "tasks",
@@ -262,6 +264,7 @@ class NovuxDesktop(QWidget):
             ("▤", "Processes", "processes"),
             ("◉", "System Monitor", "monitor"),
             ("◷", "Performance", "performance_history"),
+            ("⚠", "Resource Alerts", "resource_alerts"),
             ("ⓘ", "System Info", "system_info"),
             ("⛨", "Security", "security"),
             ("⚙", "Settings", "settings"),
@@ -311,6 +314,7 @@ class NovuxDesktop(QWidget):
             ("▤", "Processes", "processes"),
             ("◉", "Monitor", "monitor"),
             ("◷", "Performance History", "performance_history"),
+            ("⚠", "Resource Alerts", "resource_alerts"),
             ("ⓘ", "System Info", "system_info"),
             ("⛨", "Security", "security"),
             ("⚙", "Quick Settings", "quick_settings"),
@@ -404,6 +408,7 @@ class NovuxDesktop(QWidget):
         shortcuts = [
             ("System Monitor", "monitor"),
             ("Performance History", "performance_history"),
+            ("Resource Alerts", "resource_alerts"),
             ("Process Manager", "processes"),
             ("Security Center", "security"),
             ("File Manager", "files"),
@@ -570,6 +575,7 @@ class NovuxDesktop(QWidget):
             "processes": "Process Manager",
             "monitor": "System Monitor",
             "performance_history": "Performance History",
+            "resource_alerts": "System Resource Alerts",
             "system_info": "System Information",
             "security": "Security Center",
             "settings": "System Settings",
@@ -624,6 +630,12 @@ class NovuxDesktop(QWidget):
         elif app_id == "performance_history":
             content = PerformanceHistory()
 
+        elif app_id == "resource_alerts":
+            content = ResourceAlerts(
+                self.settings_manager,
+                self.notification_manager
+            )
+
         elif app_id == "system_info":
             content = SystemInformation()
 
@@ -677,7 +689,8 @@ class NovuxDesktop(QWidget):
 
         large_applications = {
             "files", "terminal", "processes", "monitor",
-            "performance_history", "system_info", "security",
+            "performance_history", "resource_alerts",
+            "system_info", "security",
             "settings", "notifications", "launcher",
             "quick_settings", "universal_search", "storage",
             "startup", "notes", "clipboard", "tasks",
