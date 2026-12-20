@@ -1,4 +1,3 @@
-
 /* ==========================================
    NOVUX - MAIN APPLICATION THEME
    ========================================== */
@@ -1000,13 +999,8 @@ QLabel#searchStatus {
     font-size: 10px;
 }
 
-QLabel#searchShortcut {
-    color: #62738E;
-    font-size: 10px;
-}
-
 /* ==========================================
-   NOVUX APPLICATION LAUNCHER
+   APPLICATION LAUNCHER
    ========================================== */
 
 QWidget#applicationLauncher {
@@ -1029,13 +1023,12 @@ QLineEdit#launcherSearch {
     background-color: #0B1220;
     color: #E8EEFF;
     border: 1px solid #304362;
-    border-radius: 9px;
-    padding: 11px;
-    font-size: 12px;
+    border-radius: 8px;
+    padding: 10px;
 }
 
 QLineEdit#launcherSearch:focus {
-    border: 1px solid #48DDF5;
+    border-color: #48DDF5;
 }
 
 QLabel#launcherCount {
@@ -1073,13 +1066,13 @@ QLabel#launcherAppIcon {
 
 QLabel#launcherAppName {
     color: #E8EEFF;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
 }
 
 QLabel#launcherAppDescription {
     color: #8995B0;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 QLabel#launcherAppCategory {
@@ -1113,6 +1106,7 @@ QLabel#launcherFooter {
     font-weight: bold;
     letter-spacing: 1px;
 }
+
 /* ==========================================
    NOVUX SECURITY CENTER
 ========================================== */
@@ -1197,6 +1191,7 @@ QLabel#securityStatus {
     font-size: 10px;
     font-weight: bold;
 }
+
 /* ==========================================
    NOVUX - NEW APPLICATION MODULES
    ========================================== */
@@ -1497,4 +1492,101 @@ QPushButton#resourceAlertsButton {
 
 QPushButton#resourceAlertsButton:hover {
     background-color: #20334F;
+}
+
+/* ==========================================
+   NOVUX QUICK SETTINGS
+   ========================================== */
+
+QWidget#quickSettings {
+    background-color: #080B14;
+    color: #E8EEFF;
+}
+
+QLabel#quickSettingsTitle {
+    color: #E8EEFF;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#quickSettingsSubtitle {
+    color: #8995B0;
+    font-size: 12px;
+}
+
+QLabel#quickSettingsSection {
+    color: #48DDF5;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+QFrame#quickSettingsCard,
+QFrame#quickSettingsUsageCard {
+    background-color: #131B2F;
+    border: 1px solid #253450;
+    border-radius: 11px;
+}
+
+QLabel#quickSettingsCardTitle {
+    color: #8995B0;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QLabel#quickSettingsUsageValue {
+    color: #48DDF5;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+QProgressBar#quickSettingsProgress {
+    background-color: #080B14;
+    border: none;
+    border-radius: 5px;
+    min-height: 9px;
+    max-height: 9px;
+}
+
+QProgressBar#quickSettingsProgress::chunk {
+    background-color: #48DDF5;
+    border-radius: 5px;
+}
+
+QCheckBox#quickSettingsCheckbox {
+    color: #C3CEE2;
+    spacing: 9px;
+    padding: 3px 0;
+}
+
+QComboBox#quickSettingsCombo {
+    background-color: #17243B;
+    color: #E8EEFF;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    padding: 8px 10px;
+    min-height: 18px;
+}
+
+QComboBox#quickSettingsCombo:hover {
+    border-color: #48DDF5;
+}
+
+QLabel#quickSettingsStatus {
+    color: #48DDF5;
+    font-size: 10px;
+}
+
+QPushButton#quickSettingsRefresh {
+    background-color: #1B2942;
+    color: #48DDF5;
+    border: 1px solid #304966;
+    border-radius: 7px;
+    padding: 8px 13px;
+}
+
+QPushButton#quickSettingsRefresh:hover {
+    background-color: #263B5A;
+    border-color: #48DDF5;
 }
