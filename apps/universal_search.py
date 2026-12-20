@@ -126,6 +126,8 @@ class UniversalSearch(QWidget):
          "app_id": "network_monitor", "icon": "⌁"},
         {"name": "Backup History", "description": "Review, open and delete existing ZIP backups",
          "app_id": "backup_history", "icon": "▣"},
+        {"name": "System Resource Alerts", "description": "Monitor CPU, memory and disk thresholds",
+         "app_id": "resource_alerts", "icon": "⚠"},
         {"name": "Universal Search", "description": "Search applications and files",
          "app_id": "universal_search", "icon": "⌕"},
     ]
