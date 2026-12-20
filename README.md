@@ -65,12 +65,12 @@ The project is currently under active development. Its modules include the deskt
 - **Category Filtering** — Filters the application list according to the selected category.
 - **Favorites** — Allows users to mark applications as favorites and view them separately.
 - **Recently Opened Applications** — Keeps a list of up to eight recently opened applications.
-- **Application Views** — Supports All Applications, Favorites, and Recently Opened views.
 - **Persistent Launcher Preferences** — Saves favorites and recently opened applications in `data/launcher_preferences.json`.
 - **Expanded Application Listing** — Includes the newer system, productivity, and utility applications.
 - **Productivity Applications** — Includes Notes, Clipboard Manager, and Task Manager.
 - **Utilities Category** — Includes tools such as File Manager, Terminal, Storage Analyzer, System Cleanup, Backup Manager, and Backup History.
-- **System Applications** — Includes system utilities such as System Monitor, Process Manager, Network Manager, Network Monitor, and Security Center.
+- **System Applications** — Includes system utilities such as System Monitor, Process Manager, Network Manager, Network Monitor, Security Center, and System Resource Alerts.
+- **Resource Alerts Launcher Entry** — Adds System Resource Alerts to the Application Launcher so it can be selected and opened through the desktop.
 - **Desktop Application Identifier Integration** — Uses application identifiers that correspond to the desktop's registered application entries.
 - **Centralized Application Launching** — Sends selected application identifiers to the desktop instead of creating application windows independently.
 - **Expanded Application Organization** — Maintains the organization of available applications across their respective categories.
@@ -96,6 +96,7 @@ The project is currently under active development. Its modules include the deskt
 - **Search Result Status** — Displays search progress, matching result counts, and messages when no results are found.
 - **Desktop Window Integration** — Uses the existing desktop application management system when launching applications from search.
 - **Expanded Application Search** — Includes supported applications and utilities, including the newer Network Monitor and Backup History entries.
+- **Resource Alerts Search Integration** — Includes System Resource Alerts in the searchable application list so users can find and launch the resource monitoring utility through Universal Search.
 
 *Note: Universal Search searches applications and supported settings categories directly. File searching is limited to configured common Windows user directories, including Desktop, Documents, Downloads, Pictures, Videos, and Music. The search worker has a scan limit and a maximum result count. Runtime testing is required to confirm keyboard shortcuts, application launching, file searching, and file opening.*
 
@@ -103,8 +104,12 @@ The project is currently under active development. Its modules include the deskt
 
 - **Quick Settings Interface** — Provides a dedicated interface for frequently used desktop preferences.
 - **Desktop Integration** — Opens Quick Settings from the top panel and application dock.
-- **System Overview** — Displays CPU and RAM usage through live progress indicators.
-- **Automatic System Updates** — Refreshes CPU and memory information every two seconds.
+- **System Overview** — Displays CPU, RAM, and disk usage through live progress indicators.
+- **CPU Usage Monitoring** — Displays current processor utilization as a percentage.
+- **Memory Usage Monitoring** — Displays current RAM utilization as a percentage.
+- **Disk Usage Monitoring** — Displays current disk utilization alongside CPU and RAM usage.
+- **Three-Resource Overview** — Provides CPU, memory, and disk usage cards with percentage values and progress indicators.
+- **Automatic System Updates** — Refreshes CPU, memory, and disk information every two seconds.
 - **Manual Refresh** — Allows users to manually refresh system usage information.
 - **Desktop Shortcut Controls** — Enable or disable desktop shortcuts.
 - **Clock Controls** — Enable or disable the desktop clock.
@@ -257,6 +262,7 @@ The project is currently under active development. Its modules include the deskt
 - **New Module Styling** — Includes styling for the newer application modules.
 - **Launcher Styling** — Includes dedicated styling for application cards, search fields, category controls, and launcher labels.
 - **Universal Search Styling** — Includes styling for search results, search controls, section labels, and search status information.
+- **Quick Settings Styling** — Adds dedicated QSS styling for Quick Settings headers, system usage cards, progress bars, desktop controls, appearance controls, and status information.
 - **Network Monitor Styling** — Adds styling for Network Monitor interface elements.
 - **Backup History Styling** — Adds styling for Backup History interface elements.
 - **Persistent Preferences** — Reads saved appearance settings from the centralized JSON configuration.
@@ -574,7 +580,6 @@ Novux/
 ├── backups/
 ├── requirements.txt
 └── README.md
-```
 
 *The project structure above represents the main modules and directories. Some filenames and folders may differ depending on the current project version. The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. The `backups/` directory is used by Backup Manager to store local ZIP archives and by Backup History to inspect and manage those archives.*
 
