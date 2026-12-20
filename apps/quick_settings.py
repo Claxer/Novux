@@ -75,9 +75,11 @@ class QuickSettings(QWidget):
 
         self.cpu_card = self.create_usage_card("CPU USAGE")
         self.ram_card = self.create_usage_card("MEMORY USAGE")
+        self.disk_card = self.create_usage_card("DISK USAGE")
 
         overview_layout.addWidget(self.cpu_card, 0, 0)
         overview_layout.addWidget(self.ram_card, 0, 1)
+        overview_layout.addWidget(self.disk_card, 1, 0, 1, 2)
 
         main_layout.addLayout(overview_layout)
 
@@ -210,12 +212,26 @@ class QuickSettings(QWidget):
 
         return card
 
+    # ==========================================
+    # UPDATE SYSTEM INFORMATION
+    # ==========================================
+
     def update_system_information(self):
 
         try:
             cpu_usage = psutil.cpu_percent()
             memory_usage = psutil.virtual_memory().percent
 
+            partitions = psutil.disk_partitions()
+
+            if partitions:
+                disk_usage = psutil.disk_usage(
+                    partitions[0].mountpoint
+                ).percent
+            else:
+                disk_usage = 0
+
+            # CPU
             self.cpu_card.value_label.setText(
                 f"{cpu_usage:.1f}%"
             )
@@ -224,12 +240,22 @@ class QuickSettings(QWidget):
                 int(cpu_usage)
             )
 
+            # Memory
             self.ram_card.value_label.setText(
                 f"{memory_usage:.1f}%"
             )
 
             self.ram_card.progress_bar.setValue(
                 int(memory_usage)
+            )
+
+            # Disk
+            self.disk_card.value_label.setText(
+                f"{disk_usage:.1f}%"
+            )
+
+            self.disk_card.progress_bar.setValue(
+                int(disk_usage)
             )
 
             self.status_label.setText(
