@@ -194,10 +194,17 @@ The project is currently under active development. Its modules include the deskt
 - **Running Process List** — Displays currently running system processes.
 - **Process Information** — Shows process IDs (PID), names, CPU usage, and memory consumption.
 - **Process Search** — Searches for processes using their names or PIDs.
+- **Search Optimization** — Prepares lowercase process names during list retrieval to reduce repeated string conversions while filtering.
 - **Manual Refresh** — Refreshes the process list when needed.
-- **Automatic Refresh** — Updates the process list periodically.
+- **Automatic Refresh** — Updates the process list periodically using a three-second refresh interval.
+- **Table Update Optimization** — Temporarily disables table updates while rebuilding process rows to reduce unnecessary interface redraws.
+- **Process Identity Verification** — Stores process creation-time information with each displayed entry and checks the process identity again before termination to reduce the risk of acting on a reused PID.
 - **End Process** — Allows users to terminate selected processes with a confirmation prompt.
 - **Process Protection** — Includes basic safeguards for selected protected processes.
+- **Error Handling** — Handles processes that become inaccessible or terminate while the list is being refreshed.
+- **Timer Cleanup** — Stops the automatic refresh timer when the Process Manager window closes.
+
+*Note: Process Manager still requires runtime testing to verify refresh behavior, search results, process identity checks, and termination safeguards on the target Windows system.*
 
 ### File Manager
 
@@ -325,14 +332,16 @@ The project is currently under active development. Its modules include the deskt
 - **Background Folder Scanning** — Uses a separate `QThread` worker to scan folders without blocking the main interface.
 - **Folder Size Calculation** — Calculates the combined size of files found in the selected folder.
 - **File and Folder Counting** — Displays the number of scanned files and folders.
-- **Largest Files** — Identifies and displays up to 15 of the largest files found during a scan.
+- **Optimized Largest File Tracking** — Uses a min-heap to retain only the 15 largest files during scanning instead of sorting every discovered file after the scan.
 - **Folder Size Breakdown** — Organizes storage usage by the first-level folders inside the selected directory.
-- **Scan Progress Updates** — Displays scanning status and progress information.
-- **Error Handling** — Handles inaccessible files and folders during scanning.
+- **Scan Progress Updates** — Emits progress information periodically, including updates after every 500 files, and reports when scanning is complete.
+- **Scan Interruption Support** — Checks for a thread interruption request during traversal so a scan can be stopped when the application requests cancellation.
+- **Symbolic Link Handling** — Skips symbolic-link files and directories to reduce the risk of repeatedly traversing linked locations.
+- **Scan Error Handling** — Skips inaccessible files and directories rather than allowing an individual access error to stop the entire scan.
 - **Desktop Integration** — Opens Storage Analyzer through a dedicated desktop shortcut and application window.
 - **Window Management Integration** — Uses the existing Novux desktop window management system.
 
-*Note: Storage Analyzer scans only the folder selected by the user and does not delete or modify files. Runtime testing is still required.*
+*Note: Storage Analyzer scans only the folder selected by the user and does not delete or modify files. The worker supports interruption, but the Storage Analyzer interface must request interruption and manage the worker lifecycle for cancellation to be available to the user. Runtime testing is still required.*
 
 ### Startup Manager
 
@@ -515,6 +524,8 @@ The project is currently under active development. Its modules include the deskt
 - **Qt Style Sheets (QSS)** — Interface styling and customization.
 - **psutil** — System monitoring, process management, network counters, disk information, and resource usage alerts.
 - **QThread** — Background file searching, storage scanning, cleanup scanning, and backup processing.
+- **heapq** — Maintains the largest-file list efficiently during Storage Analyzer scans.
+- **time and process metadata** — Supports elapsed-time calculations and process identity checks where required.
 - **QTimer** — Periodic updates for system and network information, performance history, and resource monitoring.
 - **PowerShell** — Retrieves selected Microsoft Defender and Windows Firewall information and requests Defender Quick Scans.
 - **Windows Security URI Protocols** — Opens supported Windows security settings.
@@ -755,6 +766,17 @@ python main.py
 | Storage Analyzer Desktop Integration | Implemented in Code |
 | Storage Analyzer Launcher Integration | Implemented in Code |
 | Storage Analyzer Runtime Testing | Pending |
+| Storage Analyzer Largest File Tracking Optimization | Implemented in Code |
+| Storage Analyzer Periodic Scan Progress | Implemented in Code |
+| Storage Analyzer Scan Interruption Support | Implemented in Code |
+| Storage Analyzer Symbolic Link Handling | Implemented in Code |
+| Storage Analyzer Scan Error Handling | Implemented in Code |
+| Storage Analyzer Optimization Runtime Testing | Pending |
+| Process Manager Search Filtering Optimization | Implemented in Code |
+| Process Manager Table Update Optimization | Implemented in Code |
+| Process Manager Process Identity Verification | Implemented in Code |
+| Process Manager Timer Cleanup | Implemented in Code |
+| Process Manager Optimization Runtime Testing | Pending |
 | Startup Manager Module | Added in Code |
 | Startup Manager Registry Inspection | Implemented in Code |
 | Startup Manager Startup Folder Inspection | Implemented in Code |
@@ -857,7 +879,7 @@ python main.py
 
 Novux is currently in active development. The project has progressed from a basic desktop interface into a desktop environment simulator with multiple built-in applications and system utilities.
 
-The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu.
+The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu. Recent performance-focused changes also optimize Storage Analyzer largest-file tracking and scan traversal, and improve Process Manager filtering, table refresh behavior, process identity checks, and timer cleanup. These changes are implemented in code and still require runtime testing.
 
 The Application Launcher provides a dedicated application browsing and launching experience. It includes application cards, search, category filtering, and separate views for all applications, favorites, and recently opened applications. Users can mark applications as favorites and revisit up to eight recently opened applications. These preferences are saved locally in `data/launcher_preferences.json`.
 
@@ -887,7 +909,7 @@ System Resource Alerts adds a dedicated utility for monitoring CPU, RAM, and dis
 
 Resource Alerts is connected to the main desktop application management system. The updated desktop includes its application registration, desktop shortcut, dock shortcut, dashboard access, and startup application mapping. The module is intended to complement System Monitor and Performance History: System Monitor displays current system information, Performance History records recent resource usage, and Resource Alerts focuses on threshold-based warnings. Runtime testing is still required to verify resource readings, saved settings, notification behavior, and integration with the desktop.
 
-The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. Runtime testing is still required.
+The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. Runtime testing is still required. The storage scan worker has also been optimized to keep only the 15 largest files using a min-heap, report progress periodically, skip symbolic links and inaccessible paths, and check for interruption requests during traversal. The worker-side interruption support still needs to be connected to the Storage Analyzer interface before users can cancel scans directly.
 
 The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. Runtime testing is still required.
 
