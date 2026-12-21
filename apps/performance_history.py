@@ -1,5 +1,7 @@
-
+from collections import deque
 from datetime import datetime
+import os
+import time
 
 import psutil
 
@@ -23,7 +25,7 @@ class UsageChart(QWidget):
 
         self.title = title
         self.color = QColor(color)
-        self.values = []
+        self.values = deque(maxlen=60)
 
         self.setMinimumHeight(165)
         self.setSizePolicy(
@@ -33,10 +35,6 @@ class UsageChart(QWidget):
 
     def add_value(self, value):
         self.values.append(max(0, min(100, value)))
-
-        if len(self.values) > 60:
-            self.values.pop(0)
-
         self.update()
 
     def clear(self):
@@ -44,7 +42,6 @@ class UsageChart(QWidget):
         self.update()
 
     def paintEvent(self, event):
-
         painter = QPainter(self)
 
         painter.setRenderHint(
@@ -60,12 +57,9 @@ class UsageChart(QWidget):
             14, 28, -14, -20
         )
 
-        painter.setPen(
-            QColor("#26354D")
-        )
+        painter.setPen(QColor("#26354D"))
 
         for i in range(5):
-
             y = chart_rect.top() + (
                 chart_rect.height() * i / 4
             )
@@ -77,9 +71,7 @@ class UsageChart(QWidget):
                 int(y)
             )
 
-        painter.setPen(
-            QColor("#A3B2CE")
-        )
+        painter.setPen(QColor("#A3B2CE"))
 
         painter.drawText(
             14,
@@ -100,9 +92,7 @@ class UsageChart(QWidget):
         )
 
         if not self.values:
-            painter.setPen(
-                QColor("#71819D")
-            )
+            painter.setPen(QColor("#71819D"))
 
             painter.drawText(
                 chart_rect,
@@ -110,6 +100,7 @@ class UsageChart(QWidget):
                 "Collecting performance data..."
             )
 
+            painter.end()
             return
 
         if len(self.values) == 1:
@@ -118,23 +109,17 @@ class UsageChart(QWidget):
                 self.values[0] / 100
             ) * chart_rect.height()
 
-            painter.setPen(
-                QPen(self.color, 5)
-            )
-
-            painter.drawPoint(
-                int(x),
-                int(y)
-            )
-
+            painter.setPen(QPen(self.color, 5))
+            painter.drawPoint(int(x), int(y))
+            painter.end()
             return
 
         path = QPainterPath()
+        values = list(self.values)
 
-        for index, value in enumerate(self.values):
-
+        for index, value in enumerate(values):
             x = chart_rect.left() + (
-                index / (len(self.values) - 1)
+                index / (len(values) - 1)
             ) * chart_rect.width()
 
             y = chart_rect.bottom() - (
@@ -157,7 +142,6 @@ class UsageChart(QWidget):
         )
 
         painter.drawPath(path)
-
         painter.end()
 
 
@@ -171,9 +155,18 @@ class PerformanceHistory(QWidget):
         self.history_limit = 60
         self.paused = False
 
-        self.cpu_history = []
-        self.ram_history = []
-        self.disk_history = []
+        self.cpu_history = deque(maxlen=self.history_limit)
+        self.ram_history = deque(maxlen=self.history_limit)
+        self.disk_history = deque(maxlen=self.history_limit)
+
+        self.disk_path = os.environ.get(
+            "SystemDrive",
+            "C:"
+        ) + "\\"
+
+        self.disk_cache = None
+        self.disk_cache_time = 0
+        self.disk_cache_interval = 5
 
         self.setup_ui()
         self.start_monitoring()
@@ -183,7 +176,6 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def setup_ui(self):
-
         main_layout = QVBoxLayout(self)
 
         main_layout.setContentsMargins(
@@ -205,9 +197,7 @@ class PerformanceHistory(QWidget):
         main_layout.addWidget(heading)
         main_layout.addWidget(description)
 
-        # ======================================
         # CURRENT RESOURCE VALUES
-        # ======================================
 
         stats_layout = QHBoxLayout()
         stats_layout.setSpacing(12)
@@ -233,9 +223,7 @@ class PerformanceHistory(QWidget):
 
         main_layout.addLayout(stats_layout)
 
-        # ======================================
         # PERFORMANCE GRAPHS
-        # ======================================
 
         graphs_layout = QHBoxLayout()
         graphs_layout.setSpacing(12)
@@ -269,9 +257,7 @@ class PerformanceHistory(QWidget):
 
         main_layout.addLayout(graphs_layout, 1)
 
-        # ======================================
-        # STATISTICS
-        # ======================================
+        # SESSION STATISTICS
 
         statistics_frame = QFrame()
         statistics_frame.setObjectName("historyStatistics")
@@ -307,9 +293,7 @@ class PerformanceHistory(QWidget):
 
         main_layout.addWidget(statistics_frame)
 
-        # ======================================
         # CONTROLS
-        # ======================================
 
         controls_layout = QHBoxLayout()
 
@@ -356,9 +340,7 @@ class PerformanceHistory(QWidget):
 
         main_layout.addLayout(controls_layout)
 
-        # ======================================
         # STATUS
-        # ======================================
 
         self.status_label = QLabel(
             "NOVUX PERFORMANCE MONITORING"
@@ -375,7 +357,6 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def create_stat_card(self, title, color):
-
         frame = QFrame()
         frame.setObjectName("historyStatCard")
 
@@ -415,7 +396,6 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def create_chart_card(self, chart):
-
         frame = QFrame()
         frame.setObjectName("historyChartCard")
 
@@ -434,7 +414,6 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def start_monitoring(self):
-
         psutil.cpu_percent(interval=None)
 
         self.timer = QTimer(self)
@@ -443,40 +422,58 @@ class PerformanceHistory(QWidget):
         )
 
         self.timer.start(1000)
-
         self.update_readings()
+
+    # ==========================================
+    # DISK CACHE
+    # ==========================================
+
+    def get_disk_usage(self):
+        now = time.monotonic()
+
+        if (
+            self.disk_cache is None
+            or now - self.disk_cache_time >= self.disk_cache_interval
+        ):
+            try:
+                self.disk_cache = psutil.disk_usage(
+                    self.disk_path
+                )
+
+                self.disk_cache_time = now
+
+            except OSError:
+                self.disk_cache = None
+
+        return self.disk_cache
 
     # ==========================================
     # COLLECT PERFORMANCE DATA
     # ==========================================
 
     def update_readings(self):
-
         if self.paused:
             return
 
         try:
-
-            cpu = psutil.cpu_percent(
-                interval=None
-            )
-
+            cpu = psutil.cpu_percent(interval=None)
             memory = psutil.virtual_memory()
+            disk = self.get_disk_usage()
 
-            disk_path = (
-                __import__("pathlib").Path.home().anchor
+            cpu_usage = round(
+                max(0.0, min(100.0, cpu)), 1
             )
 
-            if not disk_path:
-                disk_path = str(
-                    __import__("pathlib").Path.home()
-                )
+            ram_usage = round(
+                max(0.0, min(100.0, memory.percent)), 1
+            )
 
-            disk = psutil.disk_usage(disk_path)
+            if disk is None:
+                raise OSError("Disk information is unavailable.")
 
-            cpu_usage = round(cpu, 1)
-            ram_usage = round(memory.percent, 1)
-            disk_usage = round(disk.percent, 1)
+            disk_usage = round(
+                max(0.0, min(100.0, disk.percent)), 1
+            )
 
             self.add_history(
                 self.cpu_history,
@@ -526,8 +523,7 @@ class PerformanceHistory(QWidget):
                 f"LAST UPDATE: {timestamp}"
             )
 
-        except Exception as error:
-
+        except (OSError, RuntimeError, AttributeError) as error:
             self.status_label.setText(
                 f"MONITORING ERROR: {error}"
             )
@@ -537,11 +533,7 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def add_history(self, history, value):
-
         history.append(value)
-
-        if len(history) > self.history_limit:
-            history.pop(0)
 
     # ==========================================
     # UPDATE STATISTIC CARDS
@@ -553,8 +545,10 @@ class PerformanceHistory(QWidget):
         current_value,
         history
     ):
-
         _, value_label, detail_label = card
+
+        if not history:
+            return
 
         minimum = min(history)
         maximum = max(history)
@@ -575,7 +569,6 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def update_statistics(self):
-
         readings = len(self.cpu_history)
 
         self.statistics_label.setText(
@@ -591,11 +584,9 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def toggle_monitoring(self):
-
         self.paused = not self.paused
 
         if self.paused:
-
             self.pause_button.setText(
                 "Resume Monitoring"
             )
@@ -605,7 +596,6 @@ class PerformanceHistory(QWidget):
             )
 
         else:
-
             self.pause_button.setText(
                 "Pause Monitoring"
             )
@@ -621,7 +611,6 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def clear_history(self):
-
         self.cpu_history.clear()
         self.ram_history.clear()
         self.disk_history.clear()
@@ -657,7 +646,6 @@ class PerformanceHistory(QWidget):
     # ==========================================
 
     def closeEvent(self, event):
-
         if hasattr(self, "timer"):
             self.timer.stop()
 
