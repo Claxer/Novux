@@ -39,6 +39,9 @@ class ProcessManager(QWidget):
         self.setObjectName("processManager")
         self.setMinimumSize(750, 480)
 
+        self.all_processes = []
+        self.process_cache = {}
+
         self.setup_ui()
         self.start_monitoring()
 
@@ -52,7 +55,6 @@ class ProcessManager(QWidget):
         main_layout.setContentsMargins(22, 22, 22, 22)
         main_layout.setSpacing(15)
 
-        # HEADER
         title = QLabel("Process Manager")
         title.setObjectName("processTitle")
 
@@ -130,6 +132,7 @@ class ProcessManager(QWidget):
             QTableWidget.EditTrigger.NoEditTriggers
         )
 
+        self.process_table.setSortingEnabled(False)
         self.process_table.verticalHeader().setVisible(False)
 
         header = self.process_table.horizontalHeader()
@@ -174,12 +177,18 @@ class ProcessManager(QWidget):
 
     def start_monitoring(self):
 
-        # Initialize CPU measurements.
+        # Prime CPU measurements so later readings are meaningful.
         for process in psutil.process_iter():
+
             try:
                 process.cpu_percent(interval=None)
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
-                pass
+
+            except (
+                psutil.NoSuchProcess,
+                psutil.AccessDenied,
+                psutil.ZombieProcess,
+            ):
+                continue
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.refresh_processes)
@@ -189,13 +198,18 @@ class ProcessManager(QWidget):
 
     def refresh_processes(self):
 
-        search_text = self.search_input.text().strip().lower()
+        search_text = self.search_input.text().strip().casefold()
 
         processes = []
 
-        for process in psutil.process_iter(
-            ["pid", "name", "memory_info"]
-        ):
+        attributes = [
+            "pid",
+            "name",
+            "memory_info",
+            "create_time",
+        ]
+
+        for process in psutil.process_iter(attributes):
 
             try:
                 info = process.info
@@ -215,8 +229,10 @@ class ProcessManager(QWidget):
                 processes.append({
                     "pid": pid,
                     "name": name,
+                    "name_lower": name.casefold(),
                     "cpu": cpu,
                     "memory": memory_mb,
+                    "create_time": info["create_time"],
                 })
 
             except (
@@ -251,7 +267,7 @@ class ProcessManager(QWidget):
 
         for process in self.all_processes:
 
-            name = process["name"].lower()
+            name = process["name_lower"]
             pid = str(process["pid"])
 
             if (
@@ -263,33 +279,42 @@ class ProcessManager(QWidget):
 
             filtered.append(process)
 
-        self.process_table.setRowCount(len(filtered))
+        table = self.process_table
 
-        for row, process in enumerate(filtered):
+        # Reduce repeated redraws while rebuilding the table.
+        table.setUpdatesEnabled(False)
 
-            values = [
-                process["name"],
-                str(process["pid"]),
-                f'{process["cpu"]:.1f}%',
-                f'{process["memory"]:.2f} MB',
-            ]
+        try:
+            table.setRowCount(len(filtered))
 
-            for column, value in enumerate(values):
+            for row, process in enumerate(filtered):
 
-                item = QTableWidgetItem(value)
+                values = [
+                    process["name"],
+                    str(process["pid"]),
+                    f'{process["cpu"]:.1f}%',
+                    f'{process["memory"]:.2f} MB',
+                ]
 
-                if column > 0:
-                    item.setTextAlignment(
-                        Qt.AlignmentFlag.AlignCenter
-                    )
+                for column, value in enumerate(values):
 
-                self.process_table.setItem(
-                    row,
-                    column,
-                    item
-                )
+                    item = QTableWidgetItem(value)
 
-        self.process_table.resizeRowsToContents()
+                    if column > 0:
+                        item.setTextAlignment(
+                            Qt.AlignmentFlag.AlignCenter
+                        )
+
+                    if column == 1:
+                        item.setData(
+                            Qt.ItemDataRole.UserRole,
+                            process["create_time"]
+                        )
+
+                    table.setItem(row, column, item)
+
+        finally:
+            table.setUpdatesEnabled(True)
 
     # ==========================================
     # SEARCH
@@ -298,7 +323,7 @@ class ProcessManager(QWidget):
     def filter_processes(self, text):
 
         self.display_processes(
-            text.strip().lower()
+            text.strip().casefold()
         )
 
     # ==========================================
@@ -330,7 +355,7 @@ class ProcessManager(QWidget):
         pid = int(pid_item.text())
         name = name_item.text()
 
-        if name.lower() in self.PROTECTED_PROCESSES:
+        if name.casefold() in self.PROTECTED_PROCESSES:
             QMessageBox.warning(
                 self,
                 "Protected Process",
@@ -355,9 +380,30 @@ class ProcessManager(QWidget):
         try:
             process = psutil.Process(pid)
 
+            # Check process identity to reduce PID-reuse mistakes.
+            selected_create_time = pid_item.data(
+                Qt.ItemDataRole.UserRole
+            )
+
+            current_create_time = process.create_time()
+
+            if (
+                selected_create_time is not None
+                and abs(
+                    current_create_time - selected_create_time
+                ) > 0.01
+            ):
+                QMessageBox.warning(
+                    self,
+                    "Process Changed",
+                    "The selected process has changed. Refresh and try again."
+                )
+                self.refresh_processes()
+                return
+
             process_name = process.name()
 
-            if process_name.lower() != name.lower():
+            if process_name.casefold() != name.casefold():
                 QMessageBox.warning(
                     self,
                     "Process Changed",
@@ -370,6 +416,7 @@ class ProcessManager(QWidget):
 
             try:
                 process.wait(timeout=3)
+
                 QMessageBox.information(
                     self,
                     "Process Terminated",
@@ -405,3 +452,14 @@ class ProcessManager(QWidget):
             )
 
         self.refresh_processes()
+
+    # ==========================================
+    # CLEANUP
+    # ==========================================
+
+    def closeEvent(self, event):
+
+        if hasattr(self, "timer") and self.timer.isActive():
+            self.timer.stop()
+
+        super().closeEvent(event)
