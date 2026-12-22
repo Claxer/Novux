@@ -1,11 +1,21 @@
 import json
+
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
-    QLabel, QPushButton, QLineEdit, QComboBox,
-    QFrame, QScrollArea, QSizePolicy, QToolButton,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QGridLayout,
+    QLabel,
+    QPushButton,
+    QLineEdit,
+    QComboBox,
+    QFrame,
+    QScrollArea,
+    QSizePolicy,
+    QToolButton
 )
 
 
@@ -21,11 +31,7 @@ class ApplicationLauncher(QWidget):
         self.data_directory = (
             Path(__file__).resolve().parent.parent / "data"
         )
-
-        self.data_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        self.data_directory.mkdir(parents=True, exist_ok=True)
 
         self.preferences_file = (
             self.data_directory / "launcher_preferences.json"
@@ -41,177 +47,189 @@ class ApplicationLauncher(QWidget):
                 "description": "Your Novux workspace",
                 "icon": "⌂",
                 "category": "System",
-                "app_id": "home",
+                "app_id": "home"
             },
             {
                 "name": "Application Launcher",
                 "description": "Discover and open Novux applications",
                 "icon": "▦",
                 "category": "System",
-                "app_id": "launcher",
+                "app_id": "launcher"
             },
             {
                 "name": "Universal Search",
                 "description": "Search applications, files and settings",
                 "icon": "⌕",
                 "category": "Utilities",
-                "app_id": "universal_search",
+                "app_id": "universal_search"
             },
             {
                 "name": "Quick Settings",
                 "description": "Access desktop settings and controls",
                 "icon": "☷",
                 "category": "Personalization",
-                "app_id": "quick_settings",
+                "app_id": "quick_settings"
             },
             {
                 "name": "File Manager",
                 "description": "Browse and manage files and folders",
                 "icon": "▣",
                 "category": "Utilities",
-                "app_id": "files",
+                "app_id": "files"
             },
             {
                 "name": "Terminal",
                 "description": "Execute system commands",
                 "icon": "⌘",
                 "category": "Utilities",
-                "app_id": "terminal",
+                "app_id": "terminal"
             },
             {
                 "name": "Process Manager",
                 "description": "View and manage running processes",
                 "icon": "▤",
                 "category": "System",
-                "app_id": "processes",
+                "app_id": "processes"
             },
             {
                 "name": "System Monitor",
                 "description": "Monitor CPU, memory, disk and network",
                 "icon": "◉",
                 "category": "System",
-                "app_id": "monitor",
+                "app_id": "monitor"
             },
             {
                 "name": "System Information",
                 "description": "View hardware and operating system information",
                 "icon": "ⓘ",
                 "category": "System",
-                "app_id": "system_info",
+                "app_id": "system_info"
             },
             {
                 "name": "Security Center",
                 "description": "Review Windows protection and firewall status",
                 "icon": "⛨",
                 "category": "System",
-                "app_id": "security",
+                "app_id": "security"
             },
             {
                 "name": "Storage Analyzer",
                 "description": "Analyze drives, folders and large files",
                 "icon": "▧",
                 "category": "Utilities",
-                "app_id": "storage",
+                "app_id": "storage"
             },
             {
                 "name": "Startup Manager",
                 "description": "Inspect applications that start with Windows",
                 "icon": "◷",
                 "category": "System",
-                "app_id": "startup",
+                "app_id": "startup"
             },
             {
                 "name": "Notifications",
                 "description": "View desktop notifications",
                 "icon": "♧",
                 "category": "System",
-                "app_id": "notifications",
+                "app_id": "notifications"
+            },
+            {
+                "name": "System Activity Center",
+                "description": "Review application activity and system events",
+                "icon": "◷",
+                "category": "System",
+                "app_id": "activity_center"
             },
             {
                 "name": "Settings",
                 "description": "Configure your Novux desktop environment",
                 "icon": "⚙",
                 "category": "Personalization",
-                "app_id": "settings",
+                "app_id": "settings"
             },
             {
                 "name": "Notes",
                 "description": "Create, edit and organize personal notes",
                 "icon": "▤",
                 "category": "Productivity",
-                "app_id": "notes",
+                "app_id": "notes"
             },
             {
                 "name": "Clipboard Manager",
                 "description": "View and manage copied text",
                 "icon": "▣",
                 "category": "Productivity",
-                "app_id": "clipboard",
+                "app_id": "clipboard"
             },
             {
                 "name": "Task Manager",
                 "description": "Organize tasks, priorities and due dates",
                 "icon": "✓",
                 "category": "Productivity",
-                "app_id": "tasks",
+                "app_id": "tasks"
             },
             {
                 "name": "Network Manager",
                 "description": "View network interfaces and traffic information",
                 "icon": "⌁",
                 "category": "System",
-                "app_id": "network",
+                "app_id": "network"
             },
             {
                 "name": "Calendar and Scheduler",
                 "description": "Create and manage scheduled events",
                 "icon": "▦",
                 "category": "Productivity",
-                "app_id": "calendar",
+                "app_id": "calendar"
             },
             {
                 "name": "System Cleanup",
                 "description": "Scan temporary files and review cleanup candidates",
                 "icon": "✧",
                 "category": "Utilities",
-                "app_id": "cleanup",
+                "app_id": "cleanup"
             },
             {
                 "name": "Backup Manager",
                 "description": "Create ZIP backups of selected folders",
                 "icon": "▣",
                 "category": "Utilities",
-                "app_id": "backup",
+                "app_id": "backup"
             },
             {
                 "name": "Network Monitor",
-                "description": "Monitor live upload and download speeds and network interfaces",
+                "description": "Monitor live upload and download speeds",
                 "icon": "⌁",
                 "category": "System",
-                "app_id": "network_monitor",
+                "app_id": "network_monitor"
             },
             {
                 "name": "Backup History",
                 "description": "Review, open and delete existing ZIP backups",
                 "icon": "▣",
                 "category": "Utilities",
-                "app_id": "backup_history",
+                "app_id": "backup_history"
             },
             {
                 "name": "Performance History",
                 "description": "Track CPU, memory and disk usage over time",
                 "icon": "◷",
                 "category": "System",
-                "app_id": "performance_history",
+                "app_id": "performance_history"
             },
             {
                 "name": "System Resource Alerts",
                 "description": "Monitor CPU, memory and disk thresholds",
                 "icon": "⚠",
                 "category": "System",
-                "app_id": "resource_alerts",
-            },
+                "app_id": "resource_alerts"
+            }
         ]
+
+        self.application_lookup = {
+            app["app_id"]: app
+            for app in self.applications
+        }
 
         self.load_preferences()
         self.setup_ui()
@@ -233,25 +251,31 @@ class ApplicationLauncher(QWidget):
             ) as file:
                 data = json.load(file)
 
-            if isinstance(data, dict):
+            if not isinstance(data, dict):
+                return
 
-                valid_ids = {
-                    app["app_id"] for app in self.applications
-                }
+            valid_ids = set(self.application_lookup)
 
-                self.favorites = [
+            favorites = data.get("favorites", [])
+            recent = data.get("recent", [])
+
+            if isinstance(favorites, list):
+                self.favorites = list(dict.fromkeys(
                     item
-                    for item in data.get("favorites", [])
-                    if item in valid_ids
-                ]
+                    for item in favorites
+                    if isinstance(item, str) and item in valid_ids
+                ))
 
-                self.recent = [
+            if isinstance(recent, list):
+                self.recent = list(dict.fromkeys(
                     item
-                    for item in data.get("recent", [])
-                    if item in valid_ids
-                ][:8]
+                    for item in recent
+                    if isinstance(item, str) and item in valid_ids
+                ))[:8]
 
-        except (OSError, json.JSONDecodeError):
+        except (OSError, json.JSONDecodeError) as error:
+            print(f"Launcher preferences loading error: {error}")
+
             self.favorites = []
             self.recent = []
 
@@ -264,20 +288,20 @@ class ApplicationLauncher(QWidget):
                 "w",
                 encoding="utf-8"
             ) as file:
-
                 json.dump(
                     {
                         "favorites": self.favorites,
-                        "recent": self.recent,
+                        "recent": self.recent
                     },
                     file,
-                    indent=4
+                    indent=4,
+                    ensure_ascii=False
                 )
 
             temporary_file.replace(self.preferences_file)
 
-        except OSError:
-            pass
+        except OSError as error:
+            print(f"Launcher preferences storage error: {error}")
 
     # ==========================================
     # USER INTERFACE
@@ -328,7 +352,7 @@ class ApplicationLauncher(QWidget):
             "System",
             "Utilities",
             "Personalization",
-            "Productivity",
+            "Productivity"
         ])
 
         self.category_combo.currentTextChanged.connect(
@@ -339,7 +363,7 @@ class ApplicationLauncher(QWidget):
         self.view_combo.addItems([
             "All Applications",
             "Favorites",
-            "Recently Opened",
+            "Recently Opened"
         ])
 
         self.view_combo.currentTextChanged.connect(
@@ -356,6 +380,7 @@ class ApplicationLauncher(QWidget):
 
         self.application_count = QLabel()
         self.application_count.setObjectName("launcherCount")
+
         main_layout.addWidget(self.application_count)
 
         self.scroll_area = QScrollArea()
@@ -371,7 +396,6 @@ class ApplicationLauncher(QWidget):
         self.grid_layout = QGridLayout(
             self.application_container
         )
-
         self.grid_layout.setContentsMargins(5, 5, 5, 5)
         self.grid_layout.setSpacing(14)
 
@@ -423,14 +447,16 @@ class ApplicationLauncher(QWidget):
 
         favorite_button = QToolButton()
 
+        is_favorite = application["app_id"] in self.favorites
+
         favorite_button.setText(
-            "★"
-            if application["app_id"] in self.favorites
-            else "☆"
+            "★" if is_favorite else "☆"
         )
 
         favorite_button.setToolTip(
-            "Add or remove favorite"
+            "Remove from favorites"
+            if is_favorite
+            else "Add to favorites"
         )
 
         favorite_button.clicked.connect(
@@ -485,20 +511,17 @@ class ApplicationLauncher(QWidget):
                 widget.deleteLater()
 
         search_text = (
-            self.search_input.text().strip().lower()
+            self.search_input.text().strip().casefold()
         )
 
-        selected_category = (
-            self.category_combo.currentText()
-        )
-
+        selected_category = self.category_combo.currentText()
         selected_view = self.view_combo.currentText()
 
         if selected_view == "Favorites":
-            source_ids = self.favorites
+            source_ids = set(self.favorites)
 
         elif selected_view == "Recently Opened":
-            source_ids = self.recent
+            source_ids = set(self.recent)
 
         else:
             source_ids = None
@@ -509,12 +532,12 @@ class ApplicationLauncher(QWidget):
 
             app_id = application["app_id"]
 
-            searchable = (
-                application["name"] + " " +
-                application["description"] + " " +
-                application["category"] + " " +
-                application["app_id"]
-            ).lower()
+            searchable = " ".join([
+                application["name"],
+                application["description"],
+                application["category"],
+                app_id
+            ]).casefold()
 
             if search_text and search_text not in searchable:
                 continue
@@ -529,19 +552,15 @@ class ApplicationLauncher(QWidget):
             filtered.append(application)
 
         if selected_view == "Recently Opened":
-
             filtered.sort(
-                key=lambda app: (
-                    self.recent.index(app["app_id"])
-                    if app["app_id"] in self.recent
-                    else 999
+                key=lambda app: self.recent.index(
+                    app["app_id"]
                 )
             )
 
         elif selected_view == "Favorites":
-
             filtered.sort(
-                key=lambda app: app["name"].lower()
+                key=lambda app: app["name"].casefold()
             )
 
         columns = 3
@@ -583,6 +602,9 @@ class ApplicationLauncher(QWidget):
 
     def toggle_favorite(self, app_id):
 
+        if app_id not in self.application_lookup:
+            return
+
         if app_id in self.favorites:
             self.favorites.remove(app_id)
         else:
@@ -592,10 +614,13 @@ class ApplicationLauncher(QWidget):
         self.populate_applications()
 
     # ==========================================
-    # LAUNCH APPLICATION
+    # RECENT APPLICATIONS
     # ==========================================
 
-    def launch_application(self, app_id):
+    def add_to_recent(self, app_id):
+
+        if app_id not in self.application_lookup:
+            return
 
         if app_id in self.recent:
             self.recent.remove(app_id)
@@ -604,4 +629,15 @@ class ApplicationLauncher(QWidget):
         self.recent = self.recent[:8]
 
         self.save_preferences()
+
+    # ==========================================
+    # LAUNCH APPLICATION
+    # ==========================================
+
+    def launch_application(self, app_id):
+
+        if app_id not in self.application_lookup:
+            return
+
+        self.add_to_recent(app_id)
         self.app_selected.emit(app_id)
