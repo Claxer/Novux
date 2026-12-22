@@ -1,8 +1,10 @@
+
+
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network monitoring, calendar scheduling, system cleanup, backup management, system resource alerts, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network monitoring, calendar scheduling, system cleanup, backup management, system resource alerts, system activity history, and a customizable desktop appearance.
 
-The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Network Monitor, Calendar and Scheduler, System Cleanup, Backup Manager, Backup History, Resource Alerts, Notes, Clipboard Manager, Task Manager, and Performance History.
+The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Network Monitor, Calendar and Scheduler, System Cleanup, Backup Manager, Backup History, Resource Alerts, Notes, Clipboard Manager, Task Manager, Performance History, Activity Manager, and System Activity Center.
 
 ## Implemented Features
 
@@ -28,11 +30,18 @@ The project is currently under active development. Its modules include the deskt
 - **Backup Manager Integration** — Connects Backup Manager to the desktop application management system.
 - **Backup History Integration** — Connects Backup History to the desktop application management system.
 - **Performance History Integration** — Connects Performance History to the desktop application management system.
-- **Resource Alerts Integration** — Connects the System Resource Alerts application to the desktop application management system.
+- **Resource Alerts Integration** — Connects System Resource Alerts to the desktop application management system.
 - **Resource Alerts Desktop Shortcut** — Adds direct access to System Resource Alerts from the desktop.
 - **Resource Alerts Dock Shortcut** — Adds System Resource Alerts to the application dock.
 - **Resource Alerts Dashboard Access** — Provides access to System Resource Alerts through the desktop dashboard.
 - **Resource Alerts Startup Mapping** — Registers the Resource Alerts application identifier in the desktop startup application mapping.
+- **System Activity Center Integration** — Connects System Activity Center to the main desktop application management system.
+- **Activity Center Desktop Shortcut** — Adds direct access to System Activity Center from the desktop.
+- **Activity Center Dock Shortcut** — Adds System Activity Center to the application dock.
+- **Activity Center Dashboard Access** — Provides access to System Activity Center through the desktop dashboard.
+- **Activity Center Startup Mapping** — Registers the Activity Center application identifier in the desktop startup application mapping.
+- **Application Activity Tracking** — Records application opening and closing events through the desktop application management system.
+- **Notification Activity Integration** — Connects the Notification Manager to the Activity Manager so notification events can be recorded in the activity history.
 - **Expanded Application Registration** — Maintains application identifiers and their corresponding application windows for the expanded collection of built-in applications.
 - **Application Window Reuse** — Uses application identifiers to locate and activate existing application windows instead of unnecessarily opening duplicate instances.
 - **Startup Application Mapping** — Includes supported application identifiers in the desktop startup application mapping.
@@ -64,16 +73,16 @@ The project is currently under active development. Its modules include the deskt
 - **Application Categories** — Organizes applications into System, Utilities, Personalization, and Productivity categories.
 - **Category Filtering** — Filters the application list according to the selected category.
 - **Favorites** — Allows users to mark applications as favorites and view them separately.
-- **Recently Opened Applications** — Keeps a list of up to eight recently opened applications.
-- **Persistent Launcher Preferences** — Saves favorites and recently opened applications in `data/launcher_preferences.json`.
+- **Recently Opened Applications** — Keeps a list of recently opened applications.
+- **Persistent Launcher Preferences** — Saves launcher preferences in `data/launcher_preferences.json`.
 - **Expanded Application Listing** — Includes the newer system, productivity, and utility applications.
 - **Productivity Applications** — Includes Notes, Clipboard Manager, and Task Manager.
 - **Utilities Category** — Includes tools such as File Manager, Terminal, Storage Analyzer, System Cleanup, Backup Manager, and Backup History.
-- **System Applications** — Includes system utilities such as System Monitor, Process Manager, Network Manager, Network Monitor, Security Center, and System Resource Alerts.
-- **Resource Alerts Launcher Entry** — Adds System Resource Alerts to the Application Launcher so it can be selected and opened through the desktop.
+- **System Applications** — Includes System Monitor, Process Manager, Network Manager, Network Monitor, Security Center, and System Resource Alerts.
+- **Activity Center Launcher Entry** — Adds System Activity Center to the Application Launcher.
+- **Expanded Application Organization** — Maintains application entries across their respective categories.
 - **Desktop Application Identifier Integration** — Uses application identifiers that correspond to the desktop's registered application entries.
 - **Centralized Application Launching** — Sends selected application identifiers to the desktop instead of creating application windows independently.
-- **Expanded Application Organization** — Maintains the organization of available applications across their respective categories.
 - **Launcher and Desktop Coordination** — Coordinates application selection, launcher closure, and application opening through the desktop integration.
 
 ### Universal Search
@@ -95,8 +104,8 @@ The project is currently under active development. Its modules include the deskt
 - **Search Debouncing** — Uses a short delay before starting a search to avoid launching a new search for every individual keystroke.
 - **Search Result Status** — Displays search progress, matching result counts, and messages when no results are found.
 - **Desktop Window Integration** — Uses the existing desktop application management system when launching applications from search.
-- **Expanded Application Search** — Includes supported applications and utilities, including the newer Network Monitor and Backup History entries.
-- **Resource Alerts Search Integration** — Includes System Resource Alerts in the searchable application list so users can find and launch the resource monitoring utility through Universal Search.
+- **Expanded Application Search** — Includes supported applications and utilities such as Network Monitor, Backup History, and System Activity Center.
+- **Activity Center Search Integration** — Includes System Activity Center in the searchable application list so users can find and launch it through Universal Search.
 
 *Note: Universal Search searches applications and supported settings categories directly. File searching is limited to configured common Windows user directories, including Desktop, Documents, Downloads, Pictures, Videos, and Music. The search worker has a scan limit and a maximum result count. Runtime testing is required to confirm keyboard shortcuts, application launching, file searching, and file opening.*
 
@@ -108,8 +117,7 @@ The project is currently under active development. Its modules include the deskt
 - **CPU Usage Monitoring** — Displays current processor utilization as a percentage.
 - **Memory Usage Monitoring** — Displays current RAM utilization as a percentage.
 - **Disk Usage Monitoring** — Displays current disk utilization alongside CPU and RAM usage.
-- **Three-Resource Overview** — Provides CPU, memory, and disk usage cards with percentage values and progress indicators.
-- **Automatic System Updates** — Refreshes CPU, memory, and disk information every two seconds.
+- **Automatic System Updates** — Refreshes CPU, memory, and disk information periodically.
 - **Manual Refresh** — Allows users to manually refresh system usage information.
 - **Desktop Shortcut Controls** — Enable or disable desktop shortcuts.
 - **Clock Controls** — Enable or disable the desktop clock.
@@ -143,7 +151,9 @@ The project is currently under active development. Its modules include the deskt
 - **Disk Usage** — Displays system drive utilization.
 - **Hardware Information** — Shows processor details, core counts, total RAM, and system drive capacity.
 - **Network Monitoring** — Includes network upload and download monitoring.
-- **Automatic Updates** — Refreshes system statistics every second.
+- **Automatic Updates** — Refreshes system statistics periodically.
+- **Disk Usage Caching** — Reduces repeated disk-usage queries by temporarily caching disk information.
+- **Network Speed Calculation** — Uses elapsed time to calculate network transfer rates.
 
 ### Performance History
 
@@ -153,13 +163,12 @@ The project is currently under active development. Its modules include the deskt
 - **Disk Usage History** — Displays recorded disk utilization over time.
 - **Performance Charts** — Uses custom chart widgets to visualize collected system resource readings.
 - **Performance Statistics** — Displays minimum, maximum, and average usage values for monitored resources.
-- **Automatic Data Collection** — Collects CPU, memory, and disk usage readings every second.
-- **Reading History** — Keeps up to 60 recent performance readings in memory.
+- **Automatic Data Collection** — Collects CPU, memory, and disk usage readings periodically.
+- **Reading History** — Keeps a limited number of recent performance readings in memory.
 - **Pause and Resume** — Allows users to pause and resume performance data collection.
 - **Clear History** — Provides an option to clear the currently collected performance readings.
 - **Desktop Integration** — Connects Performance History to the desktop application management system.
 - **Application Launcher Integration** — Adds Performance History to the Application Launcher.
-- **Performance Monitoring** — Provides a historical view of recent resource usage rather than only displaying current system statistics.
 
 *Note: Performance History currently stores readings in memory and does not preserve historical data after the application closes. Runtime testing is still required.*
 
@@ -169,17 +178,14 @@ The project is currently under active development. Its modules include the deskt
 - **CPU Monitoring** — Tracks processor utilization and compares it against a configurable warning threshold.
 - **RAM Monitoring** — Tracks memory utilization and compares it against a configurable warning threshold.
 - **Disk Monitoring** — Tracks disk utilization and compares it against a configurable warning threshold.
-- **Configurable CPU Threshold** — Allows users to set the CPU usage percentage that triggers a warning.
-- **Configurable Memory Threshold** — Allows users to set the RAM usage percentage that triggers a warning.
-- **Configurable Disk Threshold** — Allows users to set the disk usage percentage that triggers a warning.
+- **Configurable Thresholds** — Allows users to set CPU, memory, and disk usage warning percentages.
 - **Default Warning Thresholds** — Uses initial thresholds of 85% for CPU, 85% for memory, and 90% for disk usage.
-- **Automatic Resource Updates** — Refreshes monitored resource information every two seconds.
+- **Automatic Resource Updates** — Refreshes monitored resource information periodically.
 - **Resource Status Indicators** — Displays current resource readings and their warning status.
 - **Automatic Notifications** — Can generate notifications when monitored resource usage reaches a configured threshold.
 - **Notification Toggle** — Provides a control for enabling or disabling automatic resource warning notifications.
-- **Notification Cooldown** — Uses a five-minute cooldown for each monitored resource to reduce repeated warning notifications.
+- **Notification Cooldown** — Uses a cooldown for each monitored resource to reduce repeated warning notifications.
 - **Notification Manager Integration** — Sends resource warnings through the existing Notification Manager.
-- **Notification Category** — Uses the existing System notification category for resource alerts.
 - **Settings Integration** — Uses the shared Settings Manager to store resource alert preferences and thresholds.
 - **Desktop Integration** — Registers Resource Alerts with the main desktop application management system.
 - **Desktop Shortcut** — Adds a direct desktop shortcut for opening Resource Alerts.
@@ -187,7 +193,7 @@ The project is currently under active development. Its modules include the deskt
 - **Dashboard Access** — Provides access to Resource Alerts from the desktop dashboard.
 - **Startup Application Mapping** — Includes the Resource Alerts application identifier in the desktop startup application mapping.
 
-*Note: Resource Alerts is designed to provide threshold-based warnings for CPU, memory, and disk usage. The initial thresholds are configurable defaults, not fixed hardware limits. Automatic notifications depend on the notification system being enabled. Runtime testing is still required to verify resource readings, threshold settings, notification behavior, and Settings Manager compatibility.*
+*Note: Resource Alerts is designed to provide threshold-based warnings for CPU, memory, and disk usage. Runtime testing is still required to verify resource readings, threshold settings, notification behavior, and Settings Manager compatibility.*
 
 ### Process Manager
 
@@ -196,7 +202,7 @@ The project is currently under active development. Its modules include the deskt
 - **Process Search** — Searches for processes using their names or PIDs.
 - **Search Optimization** — Prepares lowercase process names during list retrieval to reduce repeated string conversions while filtering.
 - **Manual Refresh** — Refreshes the process list when needed.
-- **Automatic Refresh** — Updates the process list periodically using a three-second refresh interval.
+- **Automatic Refresh** — Updates the process list periodically.
 - **Table Update Optimization** — Temporarily disables table updates while rebuilding process rows to reduce unnecessary interface redraws.
 - **Process Identity Verification** — Stores process creation-time information with each displayed entry and checks the process identity again before termination to reduce the risk of acting on a reused PID.
 - **End Process** — Allows users to terminate selected processes with a confirmation prompt.
@@ -267,9 +273,9 @@ The project is currently under active development. Its modules include the deskt
 - **Settings Stylesheet** — Uses a separate QSS file for styling the System Settings interface.
 - **Security Center Styling** — Adds dedicated QSS styling for security cards, status labels, recommendations, and action buttons.
 - **New Module Styling** — Includes styling for the newer application modules.
-- **Launcher Styling** — Includes dedicated styling for application cards, search fields, category controls, and launcher labels.
+- **Launcher Styling** — Includes dedicated QSS styling for application cards, search fields, category controls, and launcher labels.
 - **Universal Search Styling** — Includes styling for search results, search controls, section labels, and search status information.
-- **Quick Settings Styling** — Adds dedicated QSS styling for Quick Settings headers, system usage cards, progress bars, desktop controls, appearance controls, and status information.
+- **Quick Settings Styling** — Adds dedicated QSS styling for Quick Settings interface elements.
 - **Network Monitor Styling** — Adds styling for Network Monitor interface elements.
 - **Backup History Styling** — Adds styling for Backup History interface elements.
 - **Persistent Preferences** — Reads saved appearance settings from the centralized JSON configuration.
@@ -283,14 +289,54 @@ The project is currently under active development. Its modules include the deskt
 - **Notification Access** — Adds a notification entry point to the desktop interface.
 - **Unread Notification Count** — Displays an unread notification counter on the desktop.
 - **Notification Updates** — Uses signals to notify the desktop when notification data changes.
-- **Notification Settings Integration** — Connects notification visibility and availability to the notification preference in System Settings.
+- **Notification Settings Integration** — Connects notification availability to the notification preference in System Settings.
 - **Notification Categories** — Organizes notifications into supported categories, including System, Applications, Security, and Updates.
 - **Security Notifications** — Allows Security Center to send notifications through the existing Notification Manager.
 - **Resource Warning Notifications** — Allows System Resource Alerts to send CPU, memory, and disk usage warnings through the existing Notification Manager.
 - **Quick Scan Notification** — Creates a Security-category notification when the Microsoft Defender Quick Scan command completes successfully.
 - **Notification Cooldown** — Resource Alerts uses a per-resource cooldown to reduce repeated warning notifications.
+- **Activity Manager Connection** — Sends newly created notification information to the Activity Manager for activity history recording.
+- **Notification Persistence** — Stores notification records locally in `data/notifications.json`.
+- **Notification History Limit** — Keeps a limited number of recent notification records.
+- **Notification Management** — Supports retrieving, searching, filtering, marking, and removing notification records.
+- **Notification Read State** — Supports marking individual notifications or all notifications as read.
+- **Notification Category Management** — Supports retrieving notification records by category.
+- **Notification Storage Handling** — Uses JSON data handling to preserve notification information between sessions.
 
 *Note: Notification display, unread counter updates, and notification generation from other applications still require runtime testing and further integration.*
+
+### System Activity Center
+
+- **Activity Center Interface** — Provides a dedicated application for reviewing recent Novux system and application activity.
+- **Activity Manager** — Introduces a centralized manager responsible for recording, retrieving, filtering, and managing activity history.
+- **Application Activity Tracking** — Records when built-in Novux applications are opened and closed through the desktop application management system.
+- **Notification Activity Tracking** — Records notification events received through the existing Notification Manager.
+- **Activity Categories** — Organizes recorded events into categories, including Applications, System, Security, Storage, Network, and Updates.
+- **Activity Descriptions** — Stores activity titles, descriptions, application information, categories, and event types.
+- **Activity Search** — Allows users to search recorded activities using the search field.
+- **Category Filtering** — Filters activity history according to the selected category.
+- **Activity Listing** — Displays recorded events in a dedicated activity list.
+- **Activity Details** — Allows users to view additional information about a selected activity.
+- **Remove Selected Activity** — Provides an option to remove an individual activity entry.
+- **Clear Activity History** — Allows users to clear the stored activity history.
+- **Automatic Activity Updates** — Uses signals to update the Activity Center when new activities are recorded or existing entries change.
+- **Local JSON Storage** — Stores activity history in `data/activity_history.json`.
+- **Activity History Limit** — Keeps a maximum of 300 activity entries to limit the amount of stored history.
+- **Activity Data Protection** — Uses temporary-file writing and file replacement when saving activity history to reduce the risk of incomplete JSON writes.
+- **Activity Record Handling** — Normalizes stored activity records and returns copies when activity information is retrieved.
+- **Activity Retrieval** — Supports retrieving recent activities, individual records, and records grouped by category.
+- **Activity Search and Filtering** — Supports searching and filtering activity records.
+- **Activity Removal** — Supports removing an individual activity record.
+- **Activity History Clearing** — Supports clearing all stored activity records.
+- **Desktop Integration** — Connects System Activity Center to the desktop application management system.
+- **Desktop Shortcut** — Provides direct access to System Activity Center from the desktop.
+- **Application Dock Integration** — Adds System Activity Center to the application dock.
+- **Dashboard Access** — Provides access to System Activity Center through the desktop dashboard.
+- **Startup Application Mapping** — Includes the Activity Center application identifier in the desktop startup application mapping.
+- **Application Launcher Integration** — Adds System Activity Center to the Application Launcher.
+- **Universal Search Integration** — Makes System Activity Center searchable through Universal Search.
+
+*Note: System Activity Center currently records application opening and closing events and notification activity through the implemented desktop and Notification Manager connections. It should not yet be considered a complete log of every Windows or Novux system event. Runtime testing is still required.*
 
 ### System Information
 
@@ -315,7 +361,7 @@ The project is currently under active development. Its modules include the deskt
 - **Storage Usage Widget** — Displays system drive utilization.
 - **System Information Widget** — Presents additional system details.
 - **System Uptime** — Displays how long the computer has been running.
-- **Automatic Updates** — Refreshes clock and system resource information every two seconds.
+- **Automatic Updates** — Refreshes clock and system resource information periodically.
 - **Manual Refresh** — Includes a refresh control for updating displayed information.
 - **Widget Card Layout** — Organizes information into separate cards using the Novux dark visual style.
 
@@ -332,16 +378,16 @@ The project is currently under active development. Its modules include the deskt
 - **Background Folder Scanning** — Uses a separate `QThread` worker to scan folders without blocking the main interface.
 - **Folder Size Calculation** — Calculates the combined size of files found in the selected folder.
 - **File and Folder Counting** — Displays the number of scanned files and folders.
-- **Optimized Largest File Tracking** — Uses a min-heap to retain only the 15 largest files during scanning instead of sorting every discovered file after the scan.
+- **Optimized Largest File Tracking** — Uses a min-heap to retain only the 15 largest files during scanning.
 - **Folder Size Breakdown** — Organizes storage usage by the first-level folders inside the selected directory.
-- **Scan Progress Updates** — Emits progress information periodically, including updates after every 500 files, and reports when scanning is complete.
-- **Scan Interruption Support** — Checks for a thread interruption request during traversal so a scan can be stopped when the application requests cancellation.
-- **Symbolic Link Handling** — Skips symbolic-link files and directories to reduce the risk of repeatedly traversing linked locations.
+- **Scan Progress Updates** — Emits progress information periodically, including updates after every 500 files.
+- **Scan Interruption Support** — Checks for a thread interruption request during traversal.
+- **Symbolic Link Handling** — Skips symbolic-link files and directories.
 - **Scan Error Handling** — Skips inaccessible files and directories rather than allowing an individual access error to stop the entire scan.
 - **Desktop Integration** — Opens Storage Analyzer through a dedicated desktop shortcut and application window.
 - **Window Management Integration** — Uses the existing Novux desktop window management system.
 
-*Note: Storage Analyzer scans only the folder selected by the user and does not delete or modify files. The worker supports interruption, but the Storage Analyzer interface must request interruption and manage the worker lifecycle for cancellation to be available to the user. Runtime testing is still required.*
+*Note: Storage Analyzer scans only the folder selected by the user and does not delete or modify files. Worker-side interruption support still needs to be connected to the interface before users can cancel scans directly. Runtime testing is still required.*
 
 ### Startup Manager
 
@@ -405,7 +451,7 @@ The project is currently under active development. Its modules include the deskt
 - **Total Data Received** — Displays the cumulative amount of data received.
 - **Network Interface Listing** — Displays available network interfaces and their reported activity.
 - **Interface Information** — Shows interface status and sent and received data.
-- **Automatic Refresh** — Uses a `QTimer` to refresh network statistics every second.
+- **Automatic Refresh** — Uses a `QTimer` to refresh network statistics periodically.
 - **Manual Refresh** — Allows users to manually update displayed network information.
 - **Error Handling** — Displays an error status if network information cannot be retrieved.
 - **Desktop Integration** — Connects Network Monitor to the desktop application management system.
@@ -527,12 +573,14 @@ The project is currently under active development. Its modules include the deskt
 - **heapq** — Maintains the largest-file list efficiently during Storage Analyzer scans.
 - **time and process metadata** — Supports elapsed-time calculations and process identity checks where required.
 - **QTimer** — Periodic updates for system and network information, performance history, and resource monitoring.
+- **QObject Signals** — Communicates changes between application managers and interface components.
 - **PowerShell** — Retrieves selected Microsoft Defender and Windows Firewall information and requests Defender Quick Scans.
 - **Windows Security URI Protocols** — Opens supported Windows security settings.
 - **Windows Registry (`winreg`)** — Read-only inspection of startup entries.
-- **JSON** — Local settings, launcher preferences, notes, clipboard history, tasks, calendar events, and other application data storage.
+- **JSON** — Local settings, launcher preferences, notes, clipboard history, tasks, calendar events, activity history, notifications, and other application data storage.
 - **ZIP Archives (`zipfile`)** — Used by Backup Manager to create and Backup History to inspect local compressed backups.
 - **os and pathlib** — File-system and directory operations.
+- **heapq** — Efficiently tracks the largest files during storage scans.
 - **Visual Studio Code** — Development environment.
 
 ## Project Structure
@@ -550,6 +598,8 @@ Novux/
 │   ├── desktop_widgets.py
 │   ├── performance_history.py
 │   ├── resource_alerts.py
+│   ├── activity_manager.py
+│   ├── activity_center.py
 │   ├── storage_analyzer.py
 │   ├── storage_scan_worker.py
 │   ├── startup_manager.py
@@ -587,10 +637,12 @@ Novux/
 │   ├── notifications.json
 │   ├── launcher_preferences.json
 │   ├── file_manager_bookmarks.json
+│   ├── activity_history.json
 │   └── application data files
 ├── backups/
 ├── requirements.txt
 └── README.md
+```
 
 *The project structure above represents the main modules and directories. Some filenames and folders may differ depending on the current project version. The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. The `backups/` directory is used by Backup Manager to store local ZIP archives and by Backup History to inspect and manage those archives.*
 
@@ -647,12 +699,10 @@ python main.py
 | Desktop Shortcuts | Updated in Code |
 | Application Dock | Updated in Code |
 | Window Management | Completed |
-| Updated Desktop Integration | Implemented in Code |
 | Desktop Application Registration | Updated in Code |
 | Desktop Application Identifier Mapping | Updated in Code |
 | Desktop Startup Application Mapping | Updated in Code |
 | Desktop Application Window Reuse | Implemented in Code |
-| Desktop Application Launcher Integration | Updated in Code |
 | Application Launcher Module | Implemented |
 | Application Launcher Search | Implemented in Code |
 | Application Launcher Cards | Implemented in Code |
@@ -661,9 +711,7 @@ python main.py
 | Application Launcher Category Filtering | Implemented in Code |
 | Application Launcher Desktop Integration | Integrated in Code |
 | Application Launcher Expanded Application List | Updated in Code |
-| Application Launcher Application Categories | Implemented in Code |
-| Application Launcher and Desktop Identifier Coordination | Updated in Code |
-| Application Launcher Centralized Application Launching | Implemented in Code |
+| Activity Center Launcher Entry | Updated in Code |
 | Application Launcher Runtime Testing | Pending |
 | Universal Search Module | Implemented in Code |
 | Universal Search Application Search | Implemented in Code |
@@ -672,7 +720,8 @@ python main.py
 | Universal Search Keyboard Shortcut | Implemented in Code |
 | Universal Search Desktop Integration | Implemented in Code |
 | Universal Search File Opening | Implemented in Code |
-| Universal Search Expanded Application List | Implemented in Code |
+| Universal Search Expanded Application List | Updated in Code |
+| Activity Center Universal Search Entry | Updated in Code |
 | Universal Search Runtime Testing | Pending |
 | Quick Settings Module | Implemented |
 | Quick Settings Desktop Integration | Integrated |
@@ -690,12 +739,8 @@ python main.py
 | System Monitor | Implemented and Tested |
 | Network Upload and Download Monitoring | Implemented in Code |
 | Performance History Module | Added in Code |
-| CPU Usage History | Implemented in Code |
-| Memory Usage History | Implemented in Code |
-| Disk Usage History | Implemented in Code |
 | Performance History Charts | Implemented in Code |
-| Performance Minimum, Maximum, and Average Statistics | Implemented in Code |
-| Automatic Performance Data Collection | Implemented in Code |
+| Performance History Statistics | Implemented in Code |
 | Performance History Pause and Resume | Implemented in Code |
 | Performance History Clear Function | Implemented in Code |
 | Performance History Desktop Integration | Implemented in Code |
@@ -706,19 +751,16 @@ python main.py
 | Resource Alerts RAM Monitoring | Implemented in Code |
 | Resource Alerts Disk Monitoring | Implemented in Code |
 | Resource Alerts Configurable Thresholds | Implemented in Code |
-| Resource Alerts Default Thresholds | Implemented in Code |
-| Resource Alerts Automatic Refresh | Implemented in Code |
-| Resource Alerts Notification Toggle | Implemented in Code |
-| Resource Alerts Notification Cooldown | Implemented in Code |
-| Resource Alerts Notification Manager Integration | Implemented in Code |
+| Resource Alerts Notification Integration | Implemented in Code |
 | Resource Alerts Settings Integration | Implemented in Code |
-| Resource Alerts Desktop Application Registration | Implemented in Code |
-| Resource Alerts Desktop Shortcut | Implemented in Code |
-| Resource Alerts Dock Integration | Implemented in Code |
-| Resource Alerts Dashboard Access | Implemented in Code |
-| Resource Alerts Startup Application Mapping | Implemented in Code |
+| Resource Alerts Desktop Integration | Implemented in Code |
 | Resource Alerts Runtime Testing | Pending |
 | Process Manager | Implemented |
+| Process Manager Search Filtering Optimization | Implemented in Code |
+| Process Manager Table Update Optimization | Implemented in Code |
+| Process Manager Process Identity Verification | Implemented in Code |
+| Process Manager Timer Cleanup | Implemented in Code |
+| Process Manager Optimization Runtime Testing | Pending |
 | File Manager | Expanded Implementation |
 | File Operations | Implemented |
 | File Properties | Implemented |
@@ -730,8 +772,6 @@ python main.py
 | Settings Manager | Implemented |
 | Settings Panel | Implemented |
 | JSON Settings Storage | Implemented |
-| Startup Application Preferences | Implemented in Code |
-| Desktop Startup Application Integration | Implemented in Code |
 | Appearance Manager | Initial Implementation |
 | Theme Customization | Implemented in Code |
 | Accent Color Customization | Implemented in Code |
@@ -740,74 +780,53 @@ python main.py
 | Settings Stylesheet | Implemented |
 | Launcher QSS Styling | Added in Code |
 | Universal Search QSS Styling | Added in Code |
-| New Module QSS Styling | Added in Code |
-| Notification Manager | Initial Implementation |
+| Notification Manager | Updated in Code |
 | Notification Center | Initial Implementation |
 | Notification Counter Integration | Implemented in Code |
 | Notification Settings Integration | Implemented in Code |
-| Security Notification Category | Supported |
-| Security Center Notification Integration | Implemented in Code |
-| Resource Alerts Notification Integration | Implemented in Code |
+| Notification Category Management | Implemented in Code |
+| Notification Search and Filtering | Implemented in Code |
+| Notification Read State Management | Implemented in Code |
+| Notification JSON Persistence | Implemented in Code |
+| Notification History Limit | Implemented in Code |
+| Notification Activity Integration | Implemented in Code |
+| Notification Runtime Testing | Pending |
 | System Information | Initial Implementation |
 | System Information Desktop Integration | Implemented in Code |
 | Desktop Widget Center Module | Added in Code |
-| Desktop Widget Clock and Date | Implemented in Code |
-| Desktop Widget CPU, RAM, and Storage | Implemented in Code |
-| Desktop Widget System Information | Implemented in Code |
-| Desktop Widget Automatic Refresh | Implemented in Code |
 | Desktop Widget Desktop Integration | Pending |
 | Desktop Widget Runtime Testing | Pending |
 | Storage Analyzer Module | Added in Code |
 | Storage Analyzer Drive Detection | Implemented in Code |
-| Storage Analyzer Disk Usage Overview | Implemented in Code |
 | Storage Analyzer Background Folder Scanning | Implemented in Code |
 | Storage Analyzer Largest Files | Implemented in Code |
-| Storage Analyzer Folder Breakdown | Implemented in Code |
-| Storage Analyzer Desktop Integration | Implemented in Code |
-| Storage Analyzer Launcher Integration | Implemented in Code |
-| Storage Analyzer Runtime Testing | Pending |
 | Storage Analyzer Largest File Tracking Optimization | Implemented in Code |
 | Storage Analyzer Periodic Scan Progress | Implemented in Code |
 | Storage Analyzer Scan Interruption Support | Implemented in Code |
 | Storage Analyzer Symbolic Link Handling | Implemented in Code |
 | Storage Analyzer Scan Error Handling | Implemented in Code |
-| Storage Analyzer Optimization Runtime Testing | Pending |
-| Process Manager Search Filtering Optimization | Implemented in Code |
-| Process Manager Table Update Optimization | Implemented in Code |
-| Process Manager Process Identity Verification | Implemented in Code |
-| Process Manager Timer Cleanup | Implemented in Code |
-| Process Manager Optimization Runtime Testing | Pending |
+| Storage Analyzer Runtime Testing | Pending |
 | Startup Manager Module | Added in Code |
 | Startup Manager Registry Inspection | Implemented in Code |
 | Startup Manager Startup Folder Inspection | Implemented in Code |
 | Startup Manager Search and Filtering | Implemented in Code |
 | Startup Manager Read-Only Operation | Implemented in Code |
-| Startup Manager Desktop Integration | Implemented in Code |
-| Startup Manager Launcher Integration | Implemented in Code |
 | Startup Manager Runtime Testing | Pending |
 | Security Center Module | Added in Code |
 | Microsoft Defender Status Check | Implemented in Code |
 | Real-Time Protection Status Check | Implemented in Code |
 | Windows Firewall Profile Check | Implemented in Code |
 | Security Recommendations | Implemented in Code |
-| Windows Security Shortcut | Implemented in Code |
-| Firewall Settings Shortcut | Implemented in Code |
-| Windows Update Shortcut | Implemented in Code |
 | Microsoft Defender Quick Scan Command | Implemented in Code |
 | Security Notification Integration | Implemented in Code |
 | Security Center Desktop Integration | Implemented in Code |
-| Security Center Desktop Shortcut | Implemented in Code |
 | Security Center Launcher Integration | Implemented in Code |
 | Security Center Universal Search Integration | Implemented in Code |
-| Security Center QSS Styling | Implemented in Code |
 | Security Center Runtime Testing | Pending |
-| Defender Quick Scan Runtime Testing | Pending |
-| Firewall Status Runtime Testing | Pending |
 | Network Manager Module | Added in Code |
 | Network Manager Network Information | Implemented in Code |
 | Network Manager Traffic Counters | Implemented in Code |
 | Network Manager Desktop Integration | Implemented in Code |
-| Network Manager Desktop Shortcut | Implemented in Code |
 | Network Manager Launcher Integration | Implemented in Code |
 | Network Manager Universal Search Integration | Implemented in Code |
 | Network Manager Runtime Testing | Pending |
@@ -820,14 +839,12 @@ python main.py
 | Network Monitor Desktop Integration | Implemented in Code |
 | Network Monitor Launcher Integration | Implemented in Code |
 | Network Monitor Universal Search Integration | Implemented in Code |
-| Network Monitor QSS Styling | Implemented in Code |
 | Network Monitor Runtime Testing | Pending |
 | Calendar and Scheduler Module | Added in Code |
 | Calendar Event Storage | Implemented in Code |
 | Calendar Event Listing | Implemented in Code |
 | Calendar Event Removal | Implemented in Code |
 | Calendar Desktop Integration | Implemented in Code |
-| Calendar Desktop Shortcut | Implemented in Code |
 | Calendar Launcher Integration | Implemented in Code |
 | Calendar Universal Search Integration | Implemented in Code |
 | Calendar Runtime Testing | Pending |
@@ -837,32 +854,25 @@ python main.py
 | Cleanup Candidate Review | Implemented in Code |
 | Cleanup Path Checks | Implemented in Code |
 | Cleanup Desktop Integration | Implemented in Code |
-| Cleanup Desktop Shortcut | Implemented in Code |
 | Cleanup Launcher Integration | Implemented in Code |
 | Cleanup Universal Search Integration | Implemented in Code |
 | Cleanup Runtime Testing | Pending |
 | Backup Manager Module | Added in Code |
-| Folder Selection | Implemented in Code |
 | ZIP Backup Creation | Implemented in Code |
 | Background Backup Processing | Implemented in Code |
 | Local Backup Storage | Implemented in Code |
 | Backup Desktop Integration | Implemented in Code |
-| Backup Desktop Shortcut | Implemented in Code |
 | Backup Launcher Integration | Implemented in Code |
 | Backup Universal Search Integration | Implemented in Code |
 | Backup Runtime Testing | Pending |
 | Backup History Module | Added in Code |
 | Backup ZIP Archive Detection | Implemented in Code |
-| Backup Archive Information | Implemented in Code |
 | Backup Archive Content Inspection | Implemented in Code |
-| Backup History Manual Refresh | Implemented in Code |
-| Open Backup Directory | Implemented in Code |
 | Confirmed Backup Archive Deletion | Implemented in Code |
 | Backup Directory Deletion Path Validation | Implemented in Code |
 | Backup History Desktop Integration | Implemented in Code |
 | Backup History Launcher Integration | Implemented in Code |
 | Backup History Universal Search Integration | Implemented in Code |
-| Backup History QSS Styling | Implemented in Code |
 | Backup History Runtime Testing | Pending |
 | Notes Module | Implemented in Code |
 | Notes Local JSON Storage | Implemented in Code |
@@ -870,10 +880,29 @@ python main.py
 | Clipboard History Persistence | Implemented in Code |
 | Task Manager | Implemented in Code |
 | Task Local JSON Storage | Implemented in Code |
+| Activity Manager Module | Updated in Code |
+| Activity History Recording | Implemented in Code |
+| Application Open and Close Tracking | Implemented in Code |
+| Notification Activity Integration | Implemented in Code |
+| Activity Category Management | Implemented in Code |
+| Activity Search and Filtering | Implemented in Code |
+| Activity Details Retrieval | Implemented in Code |
+| Activity Removal | Implemented in Code |
+| Activity History Clearing | Implemented in Code |
+| Activity JSON Persistence | Implemented in Code |
+| Activity Atomic JSON Saving | Implemented in Code |
+| Activity History Limit | Implemented in Code |
+| System Activity Center Interface | Implemented in Code |
+| Activity Center Desktop Integration | Implemented in Code |
+| Activity Center Desktop Shortcut | Implemented in Code |
+| Activity Center Dock Integration | Implemented in Code |
+| Activity Center Dashboard Access | Implemented in Code |
+| Activity Center Startup Application Mapping | Implemented in Code |
+| Activity Center Launcher Integration | Implemented in Code |
+| Activity Center Universal Search Integration | Implemented in Code |
+| Activity Center Runtime Testing | Pending |
 | Expanded Desktop QSS Styling | Implemented in Code |
 | Appearance Runtime Testing | Pending |
-| Notification Runtime Testing | Pending |
-| System Information Runtime Testing | Pending |
 
 ## Project Status
 
@@ -881,9 +910,9 @@ Novux is currently in active development. The project has progressed from a basi
 
 The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu. Recent performance-focused changes also optimize Storage Analyzer largest-file tracking and scan traversal, and improve Process Manager filtering, table refresh behavior, process identity checks, and timer cleanup. These changes are implemented in code and still require runtime testing.
 
-The Application Launcher provides a dedicated application browsing and launching experience. It includes application cards, search, category filtering, and separate views for all applications, favorites, and recently opened applications. Users can mark applications as favorites and revisit up to eight recently opened applications. These preferences are saved locally in `data/launcher_preferences.json`.
+The Application Launcher provides a dedicated application browsing and launching experience. It includes application entries, search, category filtering, and application selection through the desktop's centralized window management system. The updated application list includes System Activity Center alongside the other available system, utility, and productivity applications. Launcher preferences are stored locally in `data/launcher_preferences.json`.
 
-Universal Search introduces a centralized search interface for accessing applications, files, folders, and supported settings categories from the Novux desktop. It can be opened using `Ctrl + Space`, allowing users to search for built-in applications and files or folders in configured Windows user directories. Search results can be selected using the keyboard or mouse. Applications are opened through the desktop window manager, while files and folders are opened through their associated Windows applications. File searching is designed to run in the background to help keep the desktop responsive. The search interface also includes category filters, search suggestions, result counts, and a short delay before starting searches. Runtime testing is still required.
+Universal Search introduces a centralized search interface for accessing applications, files, folders, and supported settings categories from the Novux desktop. It can be opened using `Ctrl + Space`, allowing users to search for built-in applications and files or folders in configured Windows user directories. Search results can be selected using the keyboard or mouse. Applications are opened through the desktop window manager, while files and folders are opened through their associated Windows applications. File searching is designed to run in the background to help keep the desktop responsive. The search interface also includes category filters, search suggestions, result counts, and a short delay before starting searches. System Activity Center is included in the expanded application search list. Runtime testing is still required.
 
 Quick Settings provides quick access to system usage information, desktop visibility controls, notification preferences, theme selection, and accent color customization. It uses the shared Settings Manager to store preference changes.
 
@@ -895,7 +924,21 @@ The System Settings application introduces centralized configuration management.
 
 The Appearance Manager connects appearance preferences to the desktop interface. Users can select themes, accent colors, and wallpaper preferences. These choices are applied through dynamically updated Qt Style Sheets (QSS), with further runtime testing and visual refinement still required.
 
-The Notification System introduces a centralized notification manager and a dedicated Notification Center. The desktop interface includes notification access and an unread notification counter. The existing Notification Manager supports System, Applications, Security, and Updates categories. Security Center uses this system to create a notification when the Microsoft Defender Quick Scan command completes successfully. System Resource Alerts also uses the existing Notification Manager to report CPU, memory, and disk usage warnings through the System category. Further work is required to test notification behavior and connect notification generation to other applications.
+The Notification System introduces a centralized Notification Manager and a dedicated Notification Center. The desktop interface includes notification access and an unread notification counter. The Notification Manager supports System, Applications, Security, and Updates categories. It provides notification retrieval, category filtering, searching, read-state management, removal, and clearing functionality. Notification records are stored locally in `data/notifications.json`, with a limit on the number of retained notifications.
+
+Security Center uses the Notification Manager to create a notification when the Microsoft Defender Quick Scan command completes successfully. System Resource Alerts also uses the Notification Manager to report CPU, memory, and disk usage warnings through the System category.
+
+The Notification Manager is connected to the Activity Manager. This allows notification events to be recorded in the activity history separately from the notification records themselves. The two managers maintain their own JSON storage files and responsibilities.
+
+The System Activity Center introduces a centralized activity history system for Novux. It uses a separate Activity Manager to record and manage application and notification events. Application opening and closing events are recorded through the desktop application management system, while notification events are connected through the existing Notification Manager.
+
+The Activity Manager supports activity recording, retrieval, searching, category filtering, individual activity lookup, removal, and clearing. Activity information is stored locally in `data/activity_history.json`. The manager retains a maximum of 300 activity entries and uses temporary-file writing followed by file replacement when saving activity data.
+
+The Activity Center provides a dedicated interface for reviewing recorded events. Users can search activity history, filter entries by category, inspect individual activity details, remove selected entries, and clear the complete history. Activity updates are communicated through signals so the interface can respond when records change.
+
+System Activity Center is integrated into the main desktop environment through its application registration, desktop shortcut, dock shortcut, dashboard access, and startup application mapping. It is also included in the updated Application Launcher and Universal Search application lists.
+
+The current implementation focuses on Novux application and notification activity. Recording every system event, including all Windows events and additional resource monitoring events, remains outside the current implementation. Runtime testing is still required to verify activity recording, JSON persistence, filtering, notification integration, and desktop integration.
 
 The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
 
@@ -903,13 +946,13 @@ The System Power Menu adds a dedicated power interface accessible from the deskt
 
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. The module uses the Novux visual style and is awaiting integration into the main desktop interface and runtime testing.
 
-Performance History expands the system monitoring capabilities of Novux by providing a visual record of recent CPU, memory, and disk usage. It collects resource readings every second and displays them through performance charts. The application also calculates minimum, maximum, and average usage statistics for the collected readings. Users can pause or resume monitoring and clear the current history. The module currently keeps up to 60 readings in memory and does not save historical data between application sessions. It is connected to the Novux desktop application management system and Application Launcher. Runtime testing is still required.
+Performance History expands the system monitoring capabilities of Novux by providing a visual record of recent CPU, memory, and disk usage. It collects resource readings and displays them through performance charts. The application also calculates minimum, maximum, and average usage statistics for the collected readings. Users can pause or resume monitoring and clear the current history. The module currently keeps a limited number of readings in memory and does not save historical data between application sessions. It is connected to the Novux desktop application management system and Application Launcher. Runtime testing is still required.
 
-System Resource Alerts adds a dedicated utility for monitoring CPU, RAM, and disk utilization against configurable warning thresholds. The initial thresholds are set to 85% for CPU usage, 85% for memory usage, and 90% for disk usage. The application refreshes resource information every two seconds and can generate automatic notifications when monitored resources reach their configured thresholds. Users can enable or disable automatic notifications, and a per-resource five-minute cooldown helps reduce repeated alerts. Threshold preferences are stored through the shared Settings Manager, while warning notifications are sent through the existing Notification Manager.
+System Resource Alerts adds a dedicated utility for monitoring CPU, RAM, and disk utilization against configurable warning thresholds. The initial thresholds are set to 85% for CPU usage, 85% for memory usage, and 90% for disk usage. The application can generate automatic notifications when monitored resources reach their configured thresholds. Users can enable or disable automatic notifications, and a per-resource cooldown helps reduce repeated alerts. Threshold preferences are stored through the shared Settings Manager, while warning notifications are sent through the existing Notification Manager.
 
-Resource Alerts is connected to the main desktop application management system. The updated desktop includes its application registration, desktop shortcut, dock shortcut, dashboard access, and startup application mapping. The module is intended to complement System Monitor and Performance History: System Monitor displays current system information, Performance History records recent resource usage, and Resource Alerts focuses on threshold-based warnings. Runtime testing is still required to verify resource readings, saved settings, notification behavior, and integration with the desktop.
+Resource Alerts is connected to the main desktop application management system. The desktop includes its application registration, desktop shortcut, dock shortcut, dashboard access, and startup application mapping. The module is intended to complement System Monitor and Performance History: System Monitor displays current system information, Performance History records recent resource usage, and Resource Alerts focuses on threshold-based warnings. Runtime testing is still required to verify resource readings, saved settings, notification behavior, and integration with the desktop.
 
-The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. Runtime testing is still required. The storage scan worker has also been optimized to keep only the 15 largest files using a min-heap, report progress periodically, skip symbolic links and inaccessible paths, and check for interruption requests during traversal. The worker-side interruption support still needs to be connected to the Storage Analyzer interface before users can cancel scans directly.
+The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. The storage scan worker has been optimized to keep only the 15 largest files using a min-heap, report progress periodically, skip symbolic links and inaccessible paths, and check for interruption requests during traversal. The worker-side interruption support still needs to be connected to the Storage Analyzer interface before users can cancel scans directly.
 
 The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications. Runtime testing is still required.
 
@@ -937,12 +980,17 @@ Novux also includes productivity applications such as Notes, Clipboard Manager, 
 
 The desktop has been updated to accommodate the expanded application list. The latest desktop changes update application registration, application identifiers, startup application mapping, and integration with the desktop window management system. Existing application windows can be reused through their identifiers, and selected applications are opened through the centralized desktop application-opening mechanism.
 
-The latest desktop update also integrates System Resource Alerts. It registers the new application, provides access through the desktop shortcut, dock, and dashboard, and includes the application in the startup application mapping. The Resource Alerts module uses the existing Settings Manager and Notification Manager rather than introducing separate settings and notification systems.
+The latest desktop update also integrates System Resource Alerts. It registers the application and provides access through the desktop shortcut, dock, and dashboard, and includes the application in the startup application mapping. The Resource Alerts module uses the existing Settings Manager and Notification Manager rather than introducing separate settings and notification systems.
 
-The Application Launcher has also been updated in earlier development stages to coordinate with the desktop's expanded application list. Its application entries and categories provide access to the available System, Utilities, Personalization, and Productivity applications. Application selections are passed to the desktop using their corresponding identifiers, allowing the desktop to handle application creation and window management. The launcher retains its search, category filtering, favorites, and recently opened application features.
+The latest desktop update also integrates System Activity Center. It initializes the Activity Manager, connects notification events from the Notification Manager to the activity recording system, and registers the Activity Center as an application that can be opened through the desktop. It also provides desktop shortcut, dock, dashboard, and startup application access. Application opening and closing events are recorded through the desktop application management system. The activity history is stored separately from notification history in `data/activity_history.json`.
+
+The Application Launcher has been updated to include the expanded collection of Novux applications, including System Activity Center. It uses application identifiers that correspond to the desktop's registered application entries. Application selections are passed to the desktop using those identifiers, allowing the desktop to handle application creation and window management.
+
+Universal Search has also been updated to include System Activity Center in its searchable application list. It continues to provide application, file, folder, and supported settings search through the desktop interface. File searching uses a background worker to help keep the interface responsive.
 
 The stylesheet has been expanded with additional styling rules for the Application Launcher, Universal Search, and newer application modules. These additions follow the existing Novux dark interface, using navy backgrounds, cyan accents, and consistent application controls. Some selectors may require adjustment to match the actual object names used by individual modules.
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, refining the visual design, and expanding the functionality of the desktop environment.
 
-**Runtime testing is still required for the latest Performance History, System Resource Alerts, Network Monitor, Backup History, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
+**Runtime testing is still required for the latest Activity Manager, Notification Manager, System Activity Center, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
+
