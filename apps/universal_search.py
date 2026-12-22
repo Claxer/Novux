@@ -1,7 +1,14 @@
 import os
+
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QThread, QTimer, Signal
+from PySide6.QtCore import (
+    Qt,
+    QThread,
+    QTimer,
+    Signal
+)
+
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -10,9 +17,8 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
-    QPushButton,
-    QSizePolicy,
     QComboBox,
+    QPushButton
 )
 
 
@@ -20,41 +26,61 @@ class FileSearchWorker(QThread):
 
     results_ready = Signal(int, list)
 
-    def __init__(self, query, search_id):
+    def __init__(
+        self,
+        search_id,
+        query,
+        max_scanned=12000,
+        max_results=30
+    ):
         super().__init__()
 
-        self.query = query.casefold().strip()
         self.search_id = search_id
+        self.query = query.casefold().strip()
 
-        self.locations = [
+        self.max_scanned = max_scanned
+        self.max_results = max_results
+
+        self.search_directories = [
             Path.home() / "Desktop",
             Path.home() / "Documents",
             Path.home() / "Downloads",
             Path.home() / "Pictures",
             Path.home() / "Videos",
-            Path.home() / "Music",
+            Path.home() / "Music"
         ]
 
-        self.max_scanned = 12000
-        self.max_results = 30
+    # ==========================================
+    # FILE SEARCH
+    # ==========================================
 
     def run(self):
+
         results = []
         scanned = 0
 
-        for location in self.locations:
+        if not self.query:
+            self.results_ready.emit(
+                self.search_id,
+                results
+            )
+            return
+
+        for root_directory in self.search_directories:
+
             if self.isInterruptionRequested():
                 break
 
-            if not location.exists():
+            if not root_directory.exists():
                 continue
 
             try:
-                for root, directories, files in os.walk(location):
-                    if self.isInterruptionRequested():
-                        break
+                for root, directories, files in os.walk(
+                    root_directory,
+                    topdown=True
+                ):
 
-                    if scanned >= self.max_scanned:
+                    if self.isInterruptionRequested():
                         break
 
                     directories[:] = [
@@ -63,73 +89,78 @@ class FileSearchWorker(QThread):
                         if not directory.startswith(".")
                     ]
 
-                    # Search folders and files without repeatedly
-                    # checking their type through filesystem calls.
+                    current_path = Path(root)
 
-                    for name in directories:
+                    for directory in directories:
+
                         if self.isInterruptionRequested():
                             break
 
                         scanned += 1
 
-                        if self.query in name.casefold():
+                        if self.query in directory.casefold():
+
                             results.append({
-                                "name": name,
-                                "path": str(Path(root) / name),
-                                "type": "Folder",
+                                "name": directory,
+                                "path": str(current_path / directory),
+                                "type": "Folder"
                             })
 
-                        if (
-                            scanned >= self.max_scanned
-                            or len(results) >= self.max_results
-                        ):
+                        if len(results) >= self.max_results:
+                            break
+
+                        if scanned >= self.max_scanned:
                             break
 
                     if (
-                        self.isInterruptionRequested()
+                        len(results) >= self.max_results
                         or scanned >= self.max_scanned
-                        or len(results) >= self.max_results
+                        or self.isInterruptionRequested()
                     ):
                         break
 
-                    for name in files:
+                    for filename in files:
+
                         if self.isInterruptionRequested():
                             break
 
                         scanned += 1
 
-                        if self.query in name.casefold():
+                        if self.query in filename.casefold():
+
                             results.append({
-                                "name": name,
-                                "path": str(Path(root) / name),
-                                "type": "File",
+                                "name": filename,
+                                "path": str(current_path / filename),
+                                "type": "File"
                             })
 
-                        if (
-                            scanned >= self.max_scanned
-                            or len(results) >= self.max_results
-                        ):
+                        if len(results) >= self.max_results:
+                            break
+
+                        if scanned >= self.max_scanned:
                             break
 
                     if (
-                        self.isInterruptionRequested()
+                        len(results) >= self.max_results
                         or scanned >= self.max_scanned
-                        or len(results) >= self.max_results
+                        or self.isInterruptionRequested()
                     ):
                         break
 
-            except (PermissionError, OSError):
+            except (OSError, PermissionError):
                 continue
 
             if (
-                self.isInterruptionRequested()
-                or len(results) >= self.max_results
+                len(results) >= self.max_results
                 or scanned >= self.max_scanned
+                or self.isInterruptionRequested()
             ):
                 break
 
-        if not self.isInterruptionRequested():
-            self.results_ready.emit(self.search_id, results)
+        self.results_ready.emit(
+            self.search_id,
+            results
+        )
 
 
 class UniversalSearch(QWidget):
@@ -140,419 +171,258 @@ class UniversalSearch(QWidget):
     APPLICATIONS = [
         {
             "name": "Dashboard",
-            "description": "Novux desktop overview",
+            "description": "Open the Novux dashboard",
             "app_id": "home",
-            "icon": "⌂",
+            "icon": "⌂"
         },
         {
             "name": "Application Launcher",
-            "description": "Browse installed applications",
+            "description": "Browse and open applications",
             "app_id": "launcher",
-            "icon": "▦",
+            "icon": "▦"
         },
         {
             "name": "Quick Settings",
-            "description": "Access desktop quick settings",
+            "description": "Access desktop controls",
             "app_id": "quick_settings",
-            "icon": "☷",
+            "icon": "☷"
         },
         {
             "name": "File Manager",
             "description": "Browse files and folders",
             "app_id": "files",
-            "icon": "▤",
+            "icon": "▣"
         },
         {
             "name": "Terminal",
-            "description": "Run system commands",
+            "description": "Open the Novux terminal",
             "app_id": "terminal",
-            "icon": ">_",
+            "icon": "⌘"
         },
         {
             "name": "Process Manager",
-            "description": "Manage running processes",
+            "description": "View and manage running processes",
             "app_id": "processes",
-            "icon": "⚙",
+            "icon": "▤"
         },
         {
             "name": "System Monitor",
-            "description": "Monitor CPU, RAM and storage",
+            "description": "Monitor system performance",
             "app_id": "monitor",
-            "icon": "◉",
+            "icon": "◉"
         },
         {
             "name": "System Information",
-            "description": "View hardware and OS details",
+            "description": "View hardware and OS information",
             "app_id": "system_info",
-            "icon": "ⓘ",
-        },
-        {
-            "name": "Settings",
-            "description": "Configure your Novux environment",
-            "app_id": "settings",
-            "icon": "⚙",
-        },
-        {
-            "name": "Notification Center",
-            "description": "View system notifications",
-            "app_id": "notifications",
-            "icon": "♢",
+            "icon": "ⓘ"
         },
         {
             "name": "Security Center",
-            "description": "Review Windows protection and firewall status",
+            "description": "Review Windows security information",
             "app_id": "security",
-            "icon": "⛨",
+            "icon": "⛨"
+        },
+        {
+            "name": "Settings",
+            "description": "Configure Novux",
+            "app_id": "settings",
+            "icon": "⚙"
+        },
+        {
+            "name": "Notification Center",
+            "description": "View desktop notifications",
+            "app_id": "notifications",
+            "icon": "♧"
+        },
+        {
+            "name": "System Activity Center",
+            "description": "Review application activity and system events",
+            "app_id": "activity_center",
+            "icon": "◷"
         },
         {
             "name": "Storage Analyzer",
-            "description": "Analyze drives, folders and large files",
+            "description": "Analyze storage usage",
             "app_id": "storage",
-            "icon": "▧",
+            "icon": "▧"
         },
         {
             "name": "Startup Manager",
-            "description": "Inspect applications that start with Windows",
+            "description": "Manage startup applications",
             "app_id": "startup",
-            "icon": "◷",
+            "icon": "◷"
         },
         {
             "name": "Notes",
-            "description": "Create and organize personal notes",
+            "description": "Create and manage notes",
             "app_id": "notes",
-            "icon": "▤",
+            "icon": "▤"
         },
         {
             "name": "Clipboard Manager",
-            "description": "View and manage copied text",
+            "description": "Review clipboard history",
             "app_id": "clipboard",
-            "icon": "▣",
+            "icon": "▣"
         },
         {
             "name": "Task Manager",
-            "description": "Organize tasks, priorities and due dates",
+            "description": "Organize tasks and priorities",
             "app_id": "tasks",
-            "icon": "✓",
+            "icon": "✓"
         },
         {
             "name": "Network Manager",
-            "description": "View network interfaces and traffic information",
+            "description": "View network information",
             "app_id": "network",
-            "icon": "⌁",
+            "icon": "⌁"
         },
         {
             "name": "Calendar and Scheduler",
-            "description": "Create and manage scheduled events",
+            "description": "Manage scheduled events",
             "app_id": "calendar",
-            "icon": "▦",
+            "icon": "▦"
         },
         {
             "name": "System Cleanup",
-            "description": "Scan temporary files and review cleanup candidates",
+            "description": "Review temporary files",
             "app_id": "cleanup",
-            "icon": "✧",
+            "icon": "✧"
         },
         {
             "name": "Backup Manager",
-            "description": "Create ZIP backups of selected folders",
+            "description": "Create and manage backups",
             "app_id": "backup",
-            "icon": "▣",
+            "icon": "▣"
         },
         {
             "name": "Network Monitor",
-            "description": "Monitor live upload and download speeds and network interfaces",
+            "description": "Monitor network activity",
             "app_id": "network_monitor",
-            "icon": "⌁",
+            "icon": "⌁"
         },
         {
             "name": "Backup History",
-            "description": "Review, open and delete existing ZIP backups",
+            "description": "Review existing backups",
             "app_id": "backup_history",
-            "icon": "▣",
+            "icon": "▣"
+        },
+        {
+            "name": "Performance History",
+            "description": "Review recorded performance",
+            "app_id": "performance_history",
+            "icon": "◷"
         },
         {
             "name": "System Resource Alerts",
-            "description": "Monitor CPU, memory and disk thresholds",
+            "description": "Review system resource thresholds",
             "app_id": "resource_alerts",
-            "icon": "⚠",
-        },
-        {
-            "name": "Universal Search",
-            "description": "Search applications and files",
-            "app_id": "universal_search",
-            "icon": "⌕",
-        },
+            "icon": "⚠"
+        }
     ]
 
     SETTINGS = [
         {
             "name": "Appearance",
-            "description": "Theme, colors and visual appearance",
-            "keywords": "appearance theme dark light accent color wallpaper",
+            "description": "Theme and accent color settings",
+            "value": "appearance"
         },
         {
             "name": "Desktop",
-            "description": "Desktop icons, clock and system status",
-            "keywords": "desktop icons clock status widgets",
+            "description": "Desktop interface preferences",
+            "value": "desktop"
         },
         {
             "name": "Notifications",
-            "description": "Notification preferences and alerts",
-            "keywords": "notifications alerts sounds notification center",
+            "description": "Notification preferences",
+            "value": "notifications"
         },
         {
             "name": "Startup",
             "description": "Startup application preferences",
-            "keywords": "startup launch boot applications",
+            "value": "startup"
         },
         {
             "name": "System",
             "description": "General system preferences",
-            "keywords": "system general performance preferences",
-        },
+            "value": "system"
+        }
     ]
 
     def __init__(self):
         super().__init__()
 
         self.setObjectName("universalSearch")
-        self.setWindowTitle("Novux Search")
+        self.setWindowTitle("Universal Search")
         self.setMinimumSize(600, 450)
         self.resize(720, 580)
 
         self.search_id = 0
-        self.pending_query = ""
-        self.pending_search_id = 0
-
         self.workers = []
         self.closing = False
 
-        # Prepare searchable application data once.
-        self.application_search_data = [
+        self.application_lookup = {
+            app["app_id"]: app
+            for app in self.APPLICATIONS
+        }
+
+        self.searchable_applications = [
             (
-                app,
-                (
-                    app["name"] + " "
-                    + app["description"] + " "
-                    + app["app_id"]
-                ).casefold()
+                app["name"],
+                app["description"],
+                app["app_id"],
+                app["icon"]
             )
             for app in self.APPLICATIONS
         ]
 
-        self.settings_search_data = [
+        self.searchable_settings = [
             (
-                setting,
-                (
-                    setting["name"] + " "
-                    + setting["description"] + " "
-                    + setting["keywords"]
-                ).casefold()
+                setting["name"],
+                setting["description"],
+                setting["value"]
             )
             for setting in self.SETTINGS
         ]
 
+        self.setup_ui()
+
         self.search_timer = QTimer(self)
         self.search_timer.setSingleShot(True)
+        self.search_timer.setInterval(350)
+
         self.search_timer.timeout.connect(
-            self.run_scheduled_search
+            self.perform_search
         )
 
-        self.setup_ui()
-        self.setup_connections()
-        self.apply_search_style()
-        self.show_suggestions()
-
     # ==========================================
-    # MAIN INTERFACE
+    # USER INTERFACE
     # ==========================================
 
     def setup_ui(self):
+
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(22, 22, 22, 22)
-        main_layout.setSpacing(13)
+        main_layout.setSpacing(12)
 
-        header = QHBoxLayout()
-        title_layout = QVBoxLayout()
+        title = QLabel("Universal Search")
+        title.setObjectName("searchTitle")
 
-        self.title_label = QLabel("NOVUX SEARCH")
-        self.title_label.setObjectName("searchTitle")
-
-        self.subtitle_label = QLabel(
-            "Search applications, files, folders and settings"
+        subtitle = QLabel(
+            "Search applications, files and system settings."
         )
-        self.subtitle_label.setObjectName("searchSubtitle")
+        subtitle.setObjectName("searchSubtitle")
 
-        title_layout.addWidget(self.title_label)
-        title_layout.addWidget(self.subtitle_label)
-
-        header.addLayout(title_layout)
-        header.addStretch()
-
-        self.close_button = QPushButton("✕")
-        self.close_button.setObjectName("searchCloseButton")
-        self.close_button.setFixedSize(36, 36)
-
-        header.addWidget(self.close_button)
-        main_layout.addLayout(header)
+        main_layout.addWidget(title)
+        main_layout.addWidget(subtitle)
 
         self.search_input = QLineEdit()
-        self.search_input.setObjectName("searchInput")
-        self.search_input.setPlaceholderText("Search Novux...")
+        self.search_input.setObjectName("universalSearchInput")
+        self.search_input.setPlaceholderText(
+            "Type to search..."
+        )
         self.search_input.setClearButtonEnabled(True)
-        self.search_input.setMinimumHeight(48)
 
-        main_layout.addWidget(self.search_input)
-
-        filter_row = QHBoxLayout()
-        filter_row.addWidget(QLabel("Search in:"))
-
-        self.filter_combo = QComboBox()
-        self.filter_combo.addItems([
-            "Everything",
-            "Applications",
-            "Files",
-            "Settings",
-        ])
-
-        filter_row.addWidget(self.filter_combo)
-        filter_row.addStretch()
-
-        main_layout.addLayout(filter_row)
-
-        self.results_label = QLabel("SUGGESTED APPLICATIONS")
-        self.results_label.setObjectName("searchSectionTitle")
-
-        main_layout.addWidget(self.results_label)
-
-        self.results_list = QListWidget()
-        self.results_list.setObjectName("searchResults")
-        self.results_list.setSpacing(5)
-
-        self.results_list.setSelectionMode(
-            QListWidget.SelectionMode.SingleSelection
-        )
-
-        self.results_list.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Expanding
-        )
-
-        main_layout.addWidget(self.results_list, 1)
-
-        footer = QHBoxLayout()
-
-        self.status_label = QLabel("Start typing to search")
-        self.status_label.setObjectName("searchStatus")
-
-        self.shortcut_label = QLabel(
-            "ENTER  Open     ESC  Close"
-        )
-        self.shortcut_label.setObjectName("searchShortcut")
-
-        footer.addWidget(self.status_label)
-        footer.addStretch()
-        footer.addWidget(self.shortcut_label)
-
-        main_layout.addLayout(footer)
-
-    # ==========================================
-    # SEARCH STYLE
-    # ==========================================
-
-    def apply_search_style(self):
-        self.setStyleSheet("""
-            QWidget#universalSearch {
-                background-color: #0B1020;
-                color: #E8EEFF;
-                border: 1px solid #263650;
-                border-radius: 14px;
-                font-family: "Segoe UI";
-            }
-
-            QLabel#searchTitle {
-                color: #48DDF5;
-                font-size: 19px;
-                font-weight: bold;
-                letter-spacing: 2px;
-            }
-
-            QLabel#searchSubtitle {
-                color: #8998B5;
-                font-size: 11px;
-            }
-
-            QPushButton#searchCloseButton {
-                background-color: #18243A;
-                color: #AAB8D0;
-                border: 1px solid #293B59;
-                border-radius: 8px;
-            }
-
-            QPushButton#searchCloseButton:hover {
-                background-color: #263650;
-                color: #FFFFFF;
-            }
-
-            QLineEdit#searchInput, QComboBox {
-                background-color: #111B2E;
-                color: #E8EEFF;
-                border: 1px solid #29405F;
-                border-radius: 9px;
-                padding: 10px;
-            }
-
-            QLineEdit#searchInput:focus {
-                border: 1px solid #48DDF5;
-            }
-
-            QLabel#searchSectionTitle {
-                color: #48DDF5;
-                font-size: 10px;
-                font-weight: bold;
-                letter-spacing: 1.5px;
-            }
-
-            QListWidget#searchResults {
-                background-color: #0E1728;
-                border: 1px solid #1D2C43;
-                border-radius: 10px;
-                padding: 7px;
-                outline: none;
-            }
-
-            QListWidget#searchResults::item {
-                color: #E8EEFF;
-                background-color: #131F33;
-                border: 1px solid transparent;
-                border-radius: 7px;
-                padding: 12px;
-                min-height: 42px;
-                font-size: 12px;
-            }
-
-            QListWidget#searchResults::item:hover {
-                background-color: #192B43;
-                border: 1px solid #294A65;
-            }
-
-            QListWidget#searchResults::item:selected {
-                background-color: #17384A;
-                border: 1px solid #48DDF5;
-                color: #FFFFFF;
-            }
-
-            QLabel#searchStatus, QLabel#searchShortcut {
-                color: #7F91AD;
-                font-size: 10px;
-            }
-        """)
-
-    # ==========================================
-    # SIGNAL CONNECTIONS
-    # ==========================================
-
-    def setup_connections(self):
         self.search_input.textChanged.connect(
             self.schedule_search
         )
@@ -561,201 +431,297 @@ class UniversalSearch(QWidget):
             self.open_first_result
         )
 
+        main_layout.addWidget(self.search_input)
+
+        filter_layout = QHBoxLayout()
+
+        filter_label = QLabel("Search in")
+
+        self.filter_combo = QComboBox()
+        self.filter_combo.addItems([
+            "Everything",
+            "Applications",
+            "Files",
+            "Settings"
+        ])
+
         self.filter_combo.currentTextChanged.connect(
-            self.filter_changed
+            self.schedule_search
         )
 
-        self.results_list.itemActivated.connect(
-            self.open_selected_result
+        filter_layout.addWidget(filter_label)
+        filter_layout.addWidget(self.filter_combo)
+        filter_layout.addStretch()
+
+        main_layout.addLayout(filter_layout)
+
+        self.result_list = QListWidget()
+        self.result_list.setObjectName("universalSearchResults")
+
+        self.result_list.itemActivated.connect(
+            self.open_result
         )
 
+        main_layout.addWidget(self.result_list, 1)
+
+        footer_layout = QHBoxLayout()
+
+        self.status_label = QLabel(
+            "Start typing to search Novux."
+        )
+        self.status_label.setObjectName("searchStatus")
+
+        self.close_button = QPushButton("Close")
         self.close_button.clicked.connect(self.hide)
 
+        footer_layout.addWidget(self.status_label)
+        footer_layout.addStretch()
+        footer_layout.addWidget(self.close_button)
+
+        main_layout.addLayout(footer_layout)
+
     # ==========================================
-    # WINDOW EVENTS
+    # SHOW AND FOCUS
     # ==========================================
 
     def showEvent(self, event):
+
         super().showEvent(event)
 
+        self.closing = False
         self.search_input.setFocus()
         self.search_input.selectAll()
 
-        if not self.search_input.text():
+        if not self.search_input.text().strip():
             self.show_suggestions()
 
+    # ==========================================
+    # KEYBOARD SHORTCUTS
+    # ==========================================
+
     def keyPressEvent(self, event):
+
         if event.key() == Qt.Key.Key_Escape:
             self.hide()
-            event.accept()
+            return
+
+        if event.key() == Qt.Key.Key_Down:
+            if self.result_list.count():
+                self.result_list.setFocus()
+                self.result_list.setCurrentRow(0)
+                return
+
+        if event.key() == Qt.Key.Key_Return:
+            self.open_first_result()
             return
 
         super().keyPressEvent(event)
 
     # ==========================================
-    # SEARCH SCHEDULING
+    # SCHEDULE SEARCH
     # ==========================================
 
-    def filter_changed(self, *_):
-        self.schedule_search(
-            self.search_input.text()
-        )
+    def schedule_search(self, *_):
 
-    def stop_old_workers(self):
-        for worker in self.workers:
-            if worker.isRunning():
-                worker.requestInterruption()
-
-    def schedule_search(self, text):
-        self.search_id += 1
-        self.pending_search_id = self.search_id
-        self.pending_query = text.strip()
-
-        self.search_timer.stop()
-
-        # Ask previous background searches to stop.
-        self.stop_old_workers()
-
-        if not self.pending_query:
-            self.show_suggestions()
-            return
-
-        self.results_list.clear()
-        self.results_label.setText("SEARCH RESULTS")
-        self.status_label.setText("Preparing search...")
-
-        self.search_timer.start(350)
-
-    def run_scheduled_search(self):
-        if not self.pending_query or self.closing:
-            return
-
-        self.perform_search(
-            self.pending_query,
-            self.pending_search_id
-        )
-
-    # ==========================================
-    # SEARCH EXECUTION
-    # ==========================================
-
-    def perform_search(self, query, search_id):
         if self.closing:
             return
 
-        self.results_list.clear()
+        self.search_id += 1
+
+        for worker in list(self.workers):
+            if worker.isRunning():
+                worker.requestInterruption()
+
+        query = self.search_input.text().strip()
+
+        self.search_timer.stop()
+
+        if not query:
+            self.show_suggestions()
+            return
+
+        self.result_list.clear()
+
+        self.status_label.setText("Searching...")
+
+        self.search_timer.start()
+
+    # ==========================================
+    # PERFORM SEARCH
+    # ==========================================
+
+    def perform_search(self):
+
+        if self.closing:
+            return
+
+        query = self.search_input.text().strip()
+
+        if not query:
+            self.show_suggestions()
+            return
+
+        current_search_id = self.search_id
+        search_filter = self.filter_combo.currentText()
 
         query_lower = query.casefold()
-        selected_filter = self.filter_combo.currentText()
 
-        if selected_filter in ("Everything", "Applications"):
-            for app, searchable in self.application_search_data:
+        result_count = 0
+
+        # Application search
+
+        if search_filter in ("Everything", "Applications"):
+
+            for app in self.APPLICATIONS:
+
+                searchable = " ".join([
+                    app["name"],
+                    app["description"],
+                    app["app_id"]
+                ]).casefold()
+
                 if query_lower in searchable:
+
                     self.add_result(
-                        app["icon"],
-                        app["name"],
+                        f'{app["icon"]}  {app["name"]}',
                         app["description"],
                         "Application",
                         app["app_id"]
                     )
 
-        if selected_filter in ("Everything", "Settings"):
-            for setting, searchable in self.settings_search_data:
+                    result_count += 1
+
+        # Settings search
+
+        if search_filter in ("Everything", "Settings"):
+
+            for setting in self.SETTINGS:
+
+                searchable = " ".join([
+                    setting["name"],
+                    setting["description"],
+                    setting["value"]
+                ]).casefold()
+
                 if query_lower in searchable:
+
                     self.add_result(
-                        "⚙",
-                        setting["name"],
-                        setting["description"] + " — Open Settings",
+                        f'⚙  {setting["name"]}',
+                        setting["description"],
                         "Setting",
-                        "settings"
+                        setting["value"]
                     )
 
-        if selected_filter in ("Everything", "Files"):
+                    result_count += 1
+
+        # File search
+
+        if search_filter in ("Everything", "Files"):
+
             worker = FileSearchWorker(
-                query,
-                search_id
+                current_search_id,
+                query
             )
+
+            self.workers.append(worker)
 
             worker.results_ready.connect(
                 self.display_file_results
             )
 
             worker.finished.connect(
-                lambda worker=worker:
-                self.cleanup_worker(worker)
+                lambda current_worker=worker:
+                self.cleanup_worker(current_worker)
             )
 
-            self.workers.append(worker)
             worker.start()
 
             self.status_label.setText(
-                "Searching files..."
+                "Searching files and folders..."
             )
 
         else:
-            self.finish_search(search_id)
+            self.finish_search(result_count)
 
     # ==========================================
-    # FILE SEARCH RESULTS
+    # DISPLAY FILE RESULTS
     # ==========================================
 
     def display_file_results(self, search_id, results):
-        if self.closing or search_id != self.search_id:
+
+        if self.closing:
+            return
+
+        if search_id != self.search_id:
             return
 
         for result in results:
+
+            name = result.get("name", "Unknown")
+            path = result.get("path", "")
+            result_type = result.get("type", "File")
+
+            icon = "📁" if result_type == "Folder" else "▤"
+
             self.add_result(
-                "▣" if result["type"] == "Folder" else "▤",
-                result["name"],
-                result["path"],
-                result["type"],
-                result["path"]
+                f"{icon}  {name}",
+                path,
+                result_type,
+                path
             )
 
-        self.finish_search(search_id)
+        self.finish_search(self.result_list.count())
+
+    # ==========================================
+    # CLEAN UP WORKERS
+    # ==========================================
 
     def cleanup_worker(self, worker):
+
         if worker in self.workers:
             self.workers.remove(worker)
 
         worker.deleteLater()
 
     # ==========================================
-    # SEARCH COMPLETION
+    # FINISH SEARCH
     # ==========================================
 
-    def finish_search(self, search_id):
-        if self.closing or search_id != self.search_id:
+    def finish_search(self, result_count):
+
+        if self.closing:
             return
 
-        count = self.results_list.count()
+        self.status_label.setText(
+            f"{result_count} results found."
+        )
 
-        if count:
-            self.results_list.setCurrentRow(0)
-            self.status_label.setText(
-                f"{count} result(s) found"
-            )
-        else:
-            self.status_label.setText(
+        if self.result_list.count() == 0:
+
+            empty_item = QListWidgetItem(
                 "No matching results found."
             )
 
-        self.results_label.setText("SEARCH RESULTS")
+            empty_item.setFlags(
+                Qt.ItemFlag.NoItemFlags
+            )
+
+            self.result_list.addItem(empty_item)
 
     # ==========================================
-    # RESULT DISPLAY
+    # ADD RESULT
     # ==========================================
 
     def add_result(
         self,
-        icon,
-        name,
+        title,
         description,
         result_type,
-        result_value
+        value
     ):
+
         item = QListWidgetItem(
-            f"{icon}   {name}\n       {description}"
+            f"{title}\n{description}"
         )
 
         item.setData(
@@ -765,85 +731,117 @@ class UniversalSearch(QWidget):
 
         item.setData(
             Qt.ItemDataRole.UserRole + 1,
-            result_value
+            value
         )
 
-        self.results_list.addItem(item)
+        item.setToolTip(description)
+
+        self.result_list.addItem(item)
 
     # ==========================================
     # SUGGESTIONS
     # ==========================================
 
     def show_suggestions(self):
-        self.search_timer.stop()
-        self.results_list.clear()
 
-        self.results_label.setText(
-            "SUGGESTED APPLICATIONS"
-        )
+        self.result_list.clear()
 
-        for app in self.APPLICATIONS[:6]:
+        suggestions = [
+            "home",
+            "files",
+            "terminal",
+            "monitor",
+            "settings",
+            "activity_center"
+        ]
+
+        for app_id in suggestions:
+
+            app = self.application_lookup.get(app_id)
+
+            if not app:
+                continue
+
             self.add_result(
-                app["icon"],
-                app["name"],
+                f'{app["icon"]}  {app["name"]}',
                 app["description"],
                 "Application",
                 app["app_id"]
             )
 
         self.status_label.setText(
-            "Start typing to search"
+            "Suggested applications."
         )
 
     # ==========================================
-    # OPEN RESULTS
+    # OPEN FIRST RESULT
     # ==========================================
 
     def open_first_result(self):
-        if self.results_list.count() == 0:
+
+        if self.result_list.count() == 0:
             return
 
-        item = self.results_list.currentItem()
+        item = self.result_list.item(0)
 
-        if item is None:
-            self.results_list.setCurrentRow(0)
-            item = self.results_list.currentItem()
-
-        self.open_selected_result(item)
-
-    def open_selected_result(self, item):
         if item is None:
             return
+
+        if item.data(Qt.ItemDataRole.UserRole) is None:
+            return
+
+        self.open_result(item)
+
+    # ==========================================
+    # OPEN RESULT
+    # ==========================================
+
+    def open_result(self, item):
 
         result_type = item.data(
             Qt.ItemDataRole.UserRole
         )
 
-        result_value = item.data(
+        value = item.data(
             Qt.ItemDataRole.UserRole + 1
         )
 
-        if result_type in ("Application", "Setting"):
-            self.app_selected.emit(result_value)
+        if not result_type or not value:
+            return
+
+        if result_type == "Application":
+
+            self.app_selected.emit(value)
+            self.hide()
 
         elif result_type in ("File", "Folder"):
-            self.file_selected.emit(result_value)
+
+            self.file_selected.emit(value)
+            self.hide()
+
+        elif result_type == "Setting":
+
+            self.app_selected.emit("settings")
+            self.hide()
 
     # ==========================================
-    # CLEANUP
+    # CLOSE EVENT
     # ==========================================
 
     def closeEvent(self, event):
+
         self.closing = True
         self.search_timer.stop()
 
-        self.stop_old_workers()
+        for worker in list(self.workers):
 
-        # Wait for active workers to finish before this
-        # widget and its signal receivers are destroyed.
-        for worker in self.workers[:]:
             if worker.isRunning():
-                worker.wait()
+                worker.requestInterruption()
+
+        for worker in list(self.workers):
+
+            if worker.isRunning():
+                worker.wait(1500)
 
         self.workers.clear()
 
