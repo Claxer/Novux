@@ -1,8 +1,11 @@
+import os
 import zipfile
+
 from pathlib import Path
 from datetime import datetime
 
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QThread, Signal, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QFileDialog, QLineEdit,
@@ -17,46 +20,158 @@ class BackupWorker(QThread):
     backup_finished = Signal(str)
     backup_failed = Signal(str)
 
-    def __init__(self, source, destination):
+    def __init__(
+        self,
+        source,
+        destination,
+        excluded_directory=None
+    ):
         super().__init__()
 
-        self.source = Path(source)
-        self.destination = Path(destination)
+        self.source = Path(source).resolve()
+        self.destination = Path(destination).resolve()
+
+        self.excluded_directory = (
+            Path(excluded_directory).resolve()
+            if excluded_directory
+            else None
+        )
+
+    def is_excluded(self, path):
+
+        try:
+            resolved = path.resolve()
+
+            if resolved == self.destination:
+                return True
+
+            if self.excluded_directory:
+                if (
+                    resolved == self.excluded_directory
+                    or self.excluded_directory in resolved.parents
+                ):
+                    return True
+
+        except OSError:
+            return True
+
+        return False
 
     def run(self):
 
+        temporary_archive = self.destination.with_name(
+            self.destination.name + ".tmp"
+        )
+
         try:
-            files = [
-                path for path in self.source.rglob("*")
-                if path.is_file() and not path.is_symlink()
-            ]
+            files = []
+
+            for root, directories, filenames in os.walk(
+                self.source,
+                followlinks=False
+            ):
+
+                root_path = Path(root)
+
+                directories[:] = [
+                    folder
+                    for folder in directories
+                    if not (root_path / folder).is_symlink()
+                    and not self.is_excluded(root_path / folder)
+                ]
+
+                for filename in filenames:
+
+                    path = root_path / filename
+
+                    try:
+                        if path.is_symlink():
+                            continue
+
+                        if not path.is_file():
+                            continue
+
+                        if self.is_excluded(path):
+                            continue
+
+                        files.append(path)
+
+                    except OSError:
+                        continue
 
             total = max(len(files), 1)
+            skipped = 0
+
+            temporary_archive.parent.mkdir(
+                parents=True,
+                exist_ok=True
+            )
 
             with zipfile.ZipFile(
-                self.destination,
+                temporary_archive,
                 "w",
-                compression=zipfile.ZIP_DEFLATED
+                compression=zipfile.ZIP_DEFLATED,
+                compresslevel=6
             ) as archive:
 
                 for index, path in enumerate(files, start=1):
 
                     try:
+                        archive_name = path.relative_to(
+                            self.source.parent
+                        )
+
                         archive.write(
                             path,
-                            path.relative_to(self.source.parent)
+                            archive_name
                         )
-                    except OSError:
-                        continue
 
-                    progress = int(index / total * 100)
-                    self.progress_changed.emit(progress)
+                    except OSError:
+                        skipped += 1
+
+                    self.progress_changed.emit(
+                        int(index / total * 90)
+                    )
+
+            with zipfile.ZipFile(
+                temporary_archive,
+                "r"
+            ) as archive:
+
+                bad_file = archive.testzip()
+
+                if bad_file is not None:
+                    raise RuntimeError(
+                        f"Backup verification failed: {bad_file}"
+                    )
+
+            os.replace(
+                temporary_archive,
+                self.destination
+            )
+
+            self.progress_changed.emit(100)
+
+            message = (
+                f"Backup created successfully. "
+                f"{len(files) - skipped} files included."
+            )
+
+            if skipped:
+                message += f" {skipped} files could not be included."
 
             self.backup_finished.emit(
-                str(self.destination)
+                str(self.destination) + "|" + message
             )
 
         except Exception as error:
+
+            try:
+                if temporary_archive.exists():
+                    temporary_archive.unlink()
+            except OSError:
+                pass
+
             self.backup_failed.emit(str(error))
 
 
@@ -148,6 +263,8 @@ class BackupManager(QWidget):
             QTableWidget.SelectionBehavior.SelectRows
         )
 
+        self.table.setAlternatingRowColors(True)
+
         layout.addWidget(self.table, 1)
 
         buttons = QHBoxLayout()
@@ -165,6 +282,7 @@ class BackupManager(QWidget):
 
         self.status_label = QLabel("BACKUP MANAGER READY")
         self.status_label.setObjectName("appStatus")
+
         layout.addWidget(self.status_label)
 
     def choose_source(self):
@@ -179,6 +297,9 @@ class BackupManager(QWidget):
             self.source_input.setText(folder)
 
     def create_backup(self):
+
+        if self.worker and self.worker.isRunning():
+            return
 
         if not self.source_directory:
             QMessageBox.warning(
@@ -198,13 +319,28 @@ class BackupManager(QWidget):
             )
             return
 
+        source = source.resolve()
+        backup_directory = self.backup_directory.resolve()
+
+        if (
+            backup_directory == source
+            or source in backup_directory.parents
+        ):
+            QMessageBox.warning(
+                self,
+                "Invalid Backup Location",
+                "The backup folder cannot be inside the selected "
+                "source folder."
+            )
+            return
+
         timestamp = datetime.now().strftime(
             "%Y%m%d_%H%M%S"
         )
 
         destination = (
-            self.backup_directory /
-            f"{source.name}_{timestamp}.zip"
+            self.backup_directory
+            / f"{source.name}_{timestamp}.zip"
         )
 
         self.create_button.setEnabled(False)
@@ -213,7 +349,8 @@ class BackupManager(QWidget):
 
         self.worker = BackupWorker(
             source,
-            destination
+            destination,
+            self.backup_directory
         )
 
         self.worker.progress_changed.connect(
@@ -228,13 +365,17 @@ class BackupManager(QWidget):
             self.backup_failed
         )
 
+        self.worker.finished.connect(
+            self.worker_finished
+        )
+
         self.worker.start()
 
-    def backup_completed(self, path):
+    def backup_completed(self, result):
 
-        self.create_button.setEnabled(True)
+        path, message = result.split("|", 1)
+
         self.progress.setValue(100)
-
         self.status_label.setText("BACKUP COMPLETED")
 
         self.refresh_backups()
@@ -242,12 +383,10 @@ class BackupManager(QWidget):
         QMessageBox.information(
             self,
             "Backup Complete",
-            f"Backup created successfully:\n{path}"
+            f"{message}\n\n{path}"
         )
 
     def backup_failed(self, message):
-
-        self.create_button.setEnabled(True)
 
         self.status_label.setText("BACKUP FAILED")
 
@@ -257,40 +396,63 @@ class BackupManager(QWidget):
             message
         )
 
-    def format_size(self, size):
+    def worker_finished(self):
 
-        units = ["B", "KB", "MB", "GB"]
+        self.create_button.setEnabled(True)
+
+    @staticmethod
+    def format_size(size):
+
+        units = ["B", "KB", "MB", "GB", "TB"]
+
+        size = float(max(0, size))
 
         for unit in units:
             if size < 1024:
                 return f"{size:.2f} {unit}"
+
             size /= 1024
 
-        return f"{size:.2f} TB"
+        return f"{size:.2f} PB"
 
     def refresh_backups(self):
 
         self.table.setRowCount(0)
 
-        for backup in sorted(
-            self.backup_directory.glob("*.zip"),
-            key=lambda item: item.stat().st_mtime,
-            reverse=True
-        ):
+        try:
+            backups = sorted(
+                self.backup_directory.glob("*.zip"),
+                key=lambda item: item.stat().st_mtime,
+                reverse=True
+            )
+
+        except OSError as error:
+            self.status_label.setText(
+                f"BACKUP LIST ERROR / {error}"
+            )
+            return
+
+        for backup in backups:
+
+            try:
+                if not backup.is_file():
+                    continue
+
+                size = backup.stat().st_size
+
+            except OSError:
+                continue
 
             row = self.table.rowCount()
             self.table.insertRow(row)
 
-            try:
-                size = backup.stat().st_size
-            except OSError:
-                size = 0
-
-            self.table.setItem(
-                row,
-                0,
-                QTableWidgetItem(backup.name)
+            name_item = QTableWidgetItem(backup.name)
+            name_item.setData(
+                256,
+                str(backup)
             )
+
+            self.table.setItem(row, 0, name_item)
 
             self.table.setItem(
                 row,
@@ -304,12 +466,18 @@ class BackupManager(QWidget):
 
     def open_backup_folder(self):
 
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-
-        QDesktopServices.openUrl(
-            QUrl.fromLocalFile(str(self.backup_directory))
+        opened = QDesktopServices.openUrl(
+            QUrl.fromLocalFile(
+                str(self.backup_directory.resolve())
+            )
         )
+
+        if not opened:
+            QMessageBox.warning(
+                self,
+                "Unable to Open Folder",
+                "Novux could not open the backup directory."
+            )
 
     def closeEvent(self, event):
 
