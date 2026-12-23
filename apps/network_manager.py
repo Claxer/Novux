@@ -1,310 +1,279 @@
-import json
-import uuid
+import time
+import psutil
 
 from datetime import datetime
-from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QPushButton, QLineEdit, QListWidget,
-    QListWidgetItem, QMessageBox, QApplication,
-    QCheckBox
+    QFrame, QTableWidget, QTableWidgetItem,
+    QHeaderView
 )
 
 
-class ClipboardManager(QWidget):
-
-    MAX_HISTORY = 100
+class NetworkManager(QWidget):
 
     def __init__(self):
         super().__init__()
 
-        self.setObjectName("clipboardManager")
-        self.setWindowTitle("Novux Clipboard Manager")
-        self.setMinimumSize(650, 500)
+        self.setObjectName("networkManager")
 
-        self.data_directory = Path(__file__).resolve().parent.parent / "data"
-        self.data_directory.mkdir(parents=True, exist_ok=True)
-        self.data_file = self.data_directory / "clipboard_history.json"
+        self.previous_counters = psutil.net_io_counters(pernic=True)
+        self.previous_time = time.monotonic()
 
-        self.history = []
-        self.capture_enabled = True
-        self.copying_existing = False
-        self.clipboard = QApplication.clipboard()
-
-        self.load_history()
         self.setup_ui()
 
-        self.clipboard.dataChanged.connect(self.capture_clipboard)
-        self.refresh_history()
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.refresh_network)
+        self.timer.start(1000)
+
+        self.refresh_network()
 
     def setup_ui(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(22, 22, 22, 22)
-        layout.setSpacing(14)
 
-        title = QLabel("Clipboard Manager")
-        title.setObjectName("clipboardTitle")
-        subtitle = QLabel("Manage, favorite and reuse copied text.")
-        subtitle.setObjectName("clipboardSubtitle")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(25, 25, 25, 25)
+        layout.setSpacing(15)
+
+        title = QLabel("Network Manager")
+        title.setObjectName("appTitle")
+
+        subtitle = QLabel(
+            "Monitor network interfaces, traffic and data usage."
+        )
+        subtitle.setObjectName("appDescription")
 
         layout.addWidget(title)
         layout.addWidget(subtitle)
 
-        status_row = QHBoxLayout()
-        self.status_label = QLabel()
-        self.status_label.setObjectName("clipboardStatus")
+        cards = QHBoxLayout()
+        cards.setSpacing(12)
 
-        self.capture_button = QPushButton("Pause Capture")
-        self.capture_button.clicked.connect(self.toggle_capture)
+        self.sent_label = self.create_card(
+            cards, "TOTAL DATA SENT", "0 B"
+        )
 
-        status_row.addWidget(self.status_label)
-        status_row.addStretch()
-        status_row.addWidget(self.capture_button)
-        layout.addLayout(status_row)
+        self.received_label = self.create_card(
+            cards, "TOTAL DATA RECEIVED", "0 B"
+        )
 
-        self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("Search clipboard history...")
-        self.search_input.setClearButtonEnabled(True)
-        self.search_input.textChanged.connect(self.refresh_history)
-        layout.addWidget(self.search_input)
+        self.interfaces_label = self.create_card(
+            cards, "INTERFACES", "0"
+        )
 
-        self.favorites_only = QCheckBox("Show favorites only")
-        self.favorites_only.stateChanged.connect(self.refresh_history)
-        layout.addWidget(self.favorites_only)
+        layout.addLayout(cards)
 
-        self.history_list = QListWidget()
-        self.history_list.setObjectName("clipboardHistory")
-        self.history_list.itemDoubleClicked.connect(self.copy_selected)
-        layout.addWidget(self.history_list, 1)
+        self.speed_label = QLabel(
+            "UPLOAD: 0 B/s    DOWNLOAD: 0 B/s"
+        )
+        self.speed_label.setObjectName("appStatus")
+        layout.addWidget(self.speed_label)
 
-        self.empty_label = QLabel("No clipboard entries found.")
-        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.empty_label.setObjectName("clipboardEmpty")
-        layout.addWidget(self.empty_label)
+        section = QLabel("NETWORK INTERFACES")
+        section.setObjectName("sectionTitle")
+        layout.addWidget(section)
 
-        footer = QHBoxLayout()
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels([
+            "Interface",
+            "Status",
+            "Sent",
+            "Received",
+            "Link Speed"
+        ])
 
-        self.copy_button = QPushButton("Copy Selected")
-        self.copy_button.clicked.connect(self.copy_selected)
+        self.table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
+        )
 
-        self.favorite_button = QPushButton("Favorite / Unfavorite")
-        self.favorite_button.clicked.connect(self.toggle_favorite)
+        self.table.setEditTriggers(
+            QTableWidget.EditTrigger.NoEditTriggers
+        )
 
-        self.delete_button = QPushButton("Delete Selected")
-        self.delete_button.clicked.connect(self.delete_selected)
+        self.table.setSelectionBehavior(
+            QTableWidget.SelectionBehavior.SelectRows
+        )
 
-        self.clear_button = QPushButton("Clear History")
-        self.clear_button.clicked.connect(self.clear_history)
+        self.table.setAlternatingRowColors(True)
+        layout.addWidget(self.table, 1)
 
-        footer.addWidget(self.copy_button)
-        footer.addWidget(self.favorite_button)
-        footer.addWidget(self.delete_button)
-        footer.addStretch()
-        footer.addWidget(self.clear_button)
-        layout.addLayout(footer)
+        self.status_label = QLabel("NETWORK MONITORING ACTIVE")
+        self.status_label.setObjectName("appStatus")
+        layout.addWidget(self.status_label)
 
-        self.update_status()
+    def create_card(self, parent_layout, title, value):
 
-    def load_history(self):
-        if not self.data_file.exists():
-            return
+        card = QFrame()
+        card.setObjectName("networkCard")
+
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(14, 12, 14, 12)
+
+        heading = QLabel(title)
+        heading.setObjectName("networkCardTitle")
+
+        value_label = QLabel(value)
+        value_label.setObjectName("networkCardValue")
+
+        card_layout.addWidget(heading)
+        card_layout.addWidget(value_label)
+
+        parent_layout.addWidget(card)
+
+        return value_label
+
+    @staticmethod
+    def format_bytes(value):
+
+        units = ["B", "KB", "MB", "GB", "TB"]
+
+        size = float(max(0, value))
+
+        for unit in units:
+            if size < 1024:
+                return f"{size:.2f} {unit}"
+            size /= 1024
+
+        return f"{size:.2f} PB"
+
+    @classmethod
+    def format_speed(cls, value):
+        return f"{cls.format_bytes(value)}/s"
+
+    def update_table_row(self, row, values):
+
+        while self.table.rowCount() <= row:
+            self.table.insertRow(self.table.rowCount())
+
+        for column, value in enumerate(values):
+
+            item = self.table.item(row, column)
+
+            if item is None:
+                item = QTableWidgetItem()
+                self.table.setItem(row, column, item)
+
+            item.setText(str(value))
+
+    def refresh_network(self):
 
         try:
-            with self.data_file.open("r", encoding="utf-8") as file:
-                data = json.load(file)
+            counters = psutil.net_io_counters(pernic=True)
+            interface_stats = psutil.net_if_stats()
 
-            if isinstance(data, list):
-                self.history = data[:self.MAX_HISTORY]
+            if counters is None:
+                raise RuntimeError(
+                    "Network counters are unavailable."
+                )
 
-            for entry in self.history:
-                entry.setdefault("favorite", False)
-
-        except (OSError, json.JSONDecodeError):
-            self.history = []
-
-    def save_history(self):
-        temporary_file = self.data_file.with_suffix(".tmp")
-
-        try:
-            with temporary_file.open("w", encoding="utf-8") as file:
-                json.dump(self.history, file, indent=4, ensure_ascii=False)
-
-            temporary_file.replace(self.data_file)
-            return True
-
-        except OSError as error:
-            QMessageBox.warning(
-                self, "Save Error",
-                f"Could not save clipboard history:\n{error}"
+            current_time = time.monotonic()
+            elapsed = max(
+                current_time - self.previous_time,
+                0.001
             )
-            return False
 
-    def capture_clipboard(self):
-        if not self.capture_enabled or self.copying_existing:
-            return
+            total_sent = 0
+            total_received = 0
+            total_upload_rate = 0
+            total_download_rate = 0
 
-        text = self.clipboard.text()
+            interface_names = sorted(counters.keys())
 
-        if not text or not text.strip():
-            return
+            for name in interface_names:
 
-        text = text.strip()
+                counter = counters[name]
+                previous = self.previous_counters.get(name)
 
-        if self.history and self.history[0].get("content") == text:
-            return
+                if previous is not None:
+                    upload_rate = max(
+                        0,
+                        counter.bytes_sent - previous.bytes_sent
+                    ) / elapsed
 
-        self.history.insert(0, {
-            "id": str(uuid.uuid4()),
-            "content": text,
-            "created_at": datetime.now().isoformat(timespec="seconds"),
-            "favorite": False
-        })
+                    download_rate = max(
+                        0,
+                        counter.bytes_recv - previous.bytes_recv
+                    ) / elapsed
+                else:
+                    upload_rate = 0
+                    download_rate = 0
 
-        self.history = self.history[:self.MAX_HISTORY]
-        self.save_history()
-        self.refresh_history()
+                total_sent += counter.bytes_sent
+                total_received += counter.bytes_recv
 
-    def refresh_history(self, *_):
-        search_text = self.search_input.text().lower()
-        show_favorites = self.favorites_only.isChecked()
+                total_upload_rate += upload_rate
+                total_download_rate += download_rate
 
-        self.history_list.clear()
-
-        for entry in self.history:
-            content = entry.get("content", "")
-            favorite = entry.get("favorite", False)
-
-            if search_text not in content.lower():
-                continue
-
-            if show_favorites and not favorite:
-                continue
-
-            preview = content.replace("\n", " ")
-            if len(preview) > 100:
-                preview = preview[:100] + "..."
-
-            marker = "★ " if favorite else ""
-            item = QListWidgetItem(
-                f"{marker}{preview}\nCopied: {entry.get('created_at', 'Unknown')}"
+            self.sent_label.setText(
+                self.format_bytes(total_sent)
             )
-            item.setData(Qt.ItemDataRole.UserRole, entry.get("id"))
-            item.setToolTip(content)
-            self.history_list.addItem(item)
 
-        self.empty_label.setVisible(self.history_list.count() == 0)
-        self.update_status()
-
-    def get_selected_entry(self):
-        item = self.history_list.currentItem()
-        if item is None:
-            return None
-
-        entry_id = item.data(Qt.ItemDataRole.UserRole)
-
-        return next(
-            (entry for entry in self.history if entry.get("id") == entry_id),
-            None
-        )
-
-    def copy_selected(self, *_):
-        entry = self.get_selected_entry()
-
-        if entry is None:
-            QMessageBox.information(
-                self, "Clipboard Manager", "Please select an entry first."
+            self.received_label.setText(
+                self.format_bytes(total_received)
             )
-            return
 
-        self.copying_existing = True
-        try:
-            self.clipboard.setText(entry.get("content", ""))
-        finally:
-            self.copying_existing = False
-
-        self.update_status("Copied selected entry.")
-
-    def toggle_favorite(self):
-        entry = self.get_selected_entry()
-
-        if entry is None:
-            QMessageBox.information(
-                self, "Clipboard Manager", "Please select an entry first."
+            self.interfaces_label.setText(
+                str(len(interface_stats))
             )
-            return
 
-        entry["favorite"] = not entry.get("favorite", False)
-        self.save_history()
-        self.refresh_history()
-
-        self.update_status(
-            "Added to favorites." if entry["favorite"]
-            else "Removed from favorites."
-        )
-
-    def delete_selected(self):
-        entry = self.get_selected_entry()
-
-        if entry is None:
-            QMessageBox.information(
-                self, "Clipboard Manager", "Please select an entry first."
+            self.speed_label.setText(
+                f"UPLOAD: {self.format_speed(total_upload_rate)}"
+                f"    DOWNLOAD: {self.format_speed(total_download_rate)}"
             )
-            return
 
-        self.history = [
-            item for item in self.history
-            if item.get("id") != entry.get("id")
-        ]
+            self.table.setUpdatesEnabled(False)
 
-        self.save_history()
-        self.refresh_history()
-        self.update_status("Entry deleted.")
+            try:
+                self.table.setRowCount(len(interface_names))
 
-    def clear_history(self):
-        if not self.history:
-            return
+                for row, name in enumerate(interface_names):
 
-        answer = QMessageBox.question(
-            self,
-            "Clear Clipboard History",
-            "Delete all clipboard entries, including favorites?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
+                    counter = counters[name]
+                    stats = interface_stats.get(name)
 
-        if answer != QMessageBox.StandardButton.Yes:
-            return
+                    if stats is None:
+                        status = "Unknown"
+                        speed = "Unknown"
+                    else:
+                        status = (
+                            "Connected"
+                            if stats.isup
+                            else "Disconnected"
+                        )
 
-        self.history.clear()
-        self.save_history()
-        self.refresh_history()
-        self.update_status("Clipboard history cleared.")
+                        speed = (
+                            f"{stats.speed} Mbps"
+                            if stats.speed > 0
+                            else "Unknown"
+                        )
 
-    def toggle_capture(self):
-        self.capture_enabled = not self.capture_enabled
-        self.capture_button.setText(
-            "Pause Capture" if self.capture_enabled else "Resume Capture"
-        )
-        self.update_status()
+                    self.update_table_row(
+                        row,
+                        [
+                            name,
+                            status,
+                            self.format_bytes(counter.bytes_sent),
+                            self.format_bytes(counter.bytes_recv),
+                            speed
+                        ]
+                    )
 
-    def update_status(self, message=None):
-        if message:
-            self.status_label.setText(message)
-            return
+            finally:
+                self.table.setUpdatesEnabled(True)
 
-        favorites = sum(1 for entry in self.history if entry.get("favorite"))
+            self.previous_counters = counters
+            self.previous_time = current_time
 
-        state = "Capture Active" if self.capture_enabled else "Capture Paused"
-        self.status_label.setText(
-            f"{state} | {len(self.history)} entries | {favorites} favorites"
-        )
+            self.status_label.setText(
+                "LAST UPDATED  /  "
+                + datetime.now().strftime("%I:%M:%S %p")
+            )
+
+        except Exception as error:
+            self.status_label.setText(
+                f"NETWORK ERROR  /  {error}"
+            )
 
     def closeEvent(self, event):
-        try:
-            self.clipboard.dataChanged.disconnect(self.capture_clipboard)
-        except (RuntimeError, TypeError):
-            pass
-
+        self.timer.stop()
         super().closeEvent(event)
