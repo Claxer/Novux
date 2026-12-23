@@ -1,386 +1,350 @@
 import os
-import platform
-import time
+import tempfile
 
-import psutil
+from pathlib import Path
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QHBoxLayout,
-    QLabel,
-    QFrame,
-    QProgressBar,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
+    QPushButton, QTableWidget, QTableWidgetItem,
+    QMessageBox, QHeaderView
 )
 
 
-class SystemMonitor(QWidget):
+class CleanupScanWorker(QThread):
+
+    scan_finished = Signal(object)
+    scan_failed = Signal(str)
+
+    def __init__(self, directory):
+        super().__init__()
+        self.directory = Path(directory)
+
+    def run(self):
+
+        files_found = []
+
+        try:
+            for root, directories, files in os.walk(
+                self.directory,
+                followlinks=False
+            ):
+
+                directories[:] = [
+                    folder
+                    for folder in directories
+                    if not (Path(root) / folder).is_symlink()
+                ]
+
+                for filename in files:
+
+                    path = Path(root) / filename
+
+                    try:
+                        if path.is_symlink() or not path.is_file():
+                            continue
+
+                        size = path.stat().st_size
+
+                        files_found.append({
+                            "path": str(path),
+                            "size": size
+                        })
+
+                    except OSError:
+                        continue
+
+            files_found.sort(
+                key=lambda item: item["size"],
+                reverse=True
+            )
+
+            self.scan_finished.emit(files_found)
+
+        except Exception as error:
+            self.scan_failed.emit(str(error))
+
+
+class SystemCleanup(QWidget):
 
     def __init__(self):
         super().__init__()
 
-        self.setObjectName("systemMonitor")
-        self.setMinimumSize(600, 500)
+        self.setObjectName("systemCleanup")
 
-        self.disk_path = os.environ.get("SystemDrive", "C:") + "\\"
-        self.disk_cache = None
-        self.disk_cache_time = 0
-        self.disk_cache_interval = 5
-
-        self.previous_network = psutil.net_io_counters()
-        self.previous_network_time = time.monotonic()
+        self.files_found = []
+        self.scan_worker = None
 
         self.setup_ui()
-        self.start_monitoring()
-
-    # ==========================================
-    # MAIN INTERFACE
-    # ==========================================
+        self.scan_temporary_files()
 
     def setup_ui(self):
-        main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(25, 25, 25, 25)
-        main_layout.setSpacing(20)
 
-        title = QLabel("System Monitor")
-        title.setObjectName("monitorTitle")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(25, 25, 25, 25)
+        layout.setSpacing(14)
+
+        title = QLabel("System Cleanup")
+        title.setObjectName("appTitle")
 
         subtitle = QLabel(
-            "Real-time hardware performance and system information"
+            "Review temporary files before removing them."
         )
-        subtitle.setObjectName("monitorSubtitle")
-
-        main_layout.addWidget(title)
-        main_layout.addWidget(subtitle)
-
-        cards_layout = QHBoxLayout()
-        cards_layout.setSpacing(15)
-
-        self.cpu_card, self.cpu_value, self.cpu_bar = (
-            self.create_resource_card("CPU USAGE")
-        )
-
-        self.ram_card, self.ram_value, self.ram_bar = (
-            self.create_resource_card("MEMORY USAGE")
-        )
-
-        self.disk_card, self.disk_value, self.disk_bar = (
-            self.create_resource_card("DISK USAGE")
-        )
-
-        cards_layout.addWidget(self.cpu_card)
-        cards_layout.addWidget(self.ram_card)
-        cards_layout.addWidget(self.disk_card)
-
-        main_layout.addLayout(cards_layout)
-
-        # NETWORK MONITORING
-
-        network_panel = QFrame()
-        network_panel.setObjectName("monitorInfoPanel")
-
-        network_layout = QVBoxLayout(network_panel)
-        network_layout.setContentsMargins(20, 18, 20, 18)
-        network_layout.setSpacing(12)
-
-        network_title = QLabel("NETWORK ACTIVITY")
-        network_title.setObjectName("monitorSectionTitle")
-        network_layout.addWidget(network_title)
-
-        network_values = QHBoxLayout()
-        network_values.setSpacing(20)
-
-        upload_column = QVBoxLayout()
-        download_column = QVBoxLayout()
-
-        upload_heading = QLabel("UPLOAD SPEED")
-        upload_heading.setObjectName("monitorCardTitle")
-
-        download_heading = QLabel("DOWNLOAD SPEED")
-        download_heading.setObjectName("monitorCardTitle")
-
-        self.upload_value = QLabel("0 B/s")
-        self.upload_value.setObjectName("monitorCardValue")
-
-        self.download_value = QLabel("0 B/s")
-        self.download_value.setObjectName("monitorCardValue")
-
-        upload_column.addWidget(upload_heading)
-        upload_column.addWidget(self.upload_value)
-
-        download_column.addWidget(download_heading)
-        download_column.addWidget(self.download_value)
-
-        network_values.addLayout(upload_column)
-        network_values.addLayout(download_column)
-
-        network_layout.addLayout(network_values)
-
-        self.network_total_label = QLabel(
-            "Total Sent: 0 B  |  Total Received: 0 B"
-        )
-        self.network_total_label.setObjectName("monitorInfoLabel")
-
-        network_layout.addWidget(self.network_total_label)
-        main_layout.addWidget(network_panel)
-
-        # SYSTEM INFORMATION
-
-        info_panel = QFrame()
-        info_panel.setObjectName("monitorInfoPanel")
-
-        info_layout = QVBoxLayout(info_panel)
-        info_layout.setContentsMargins(20, 20, 20, 20)
-        info_layout.setSpacing(14)
-
-        info_title = QLabel("SYSTEM INFORMATION")
-        info_title.setObjectName("monitorSectionTitle")
-        info_layout.addWidget(info_title)
-
-        self.os_label = QLabel()
-        self.processor_label = QLabel()
-        self.cpu_cores_label = QLabel()
-        self.ram_total_label = QLabel()
-        self.disk_total_label = QLabel()
-
-        for label in (
-            self.os_label,
-            self.processor_label,
-            self.cpu_cores_label,
-            self.ram_total_label,
-            self.disk_total_label,
-        ):
-            label.setObjectName("monitorInfoLabel")
-            label.setWordWrap(True)
-            info_layout.addWidget(label)
-
-        main_layout.addWidget(info_panel)
-        main_layout.addStretch()
-
-        self.update_system_information()
-
-    # ==========================================
-    # RESOURCE CARD
-    # ==========================================
-
-    def create_resource_card(self, title_text):
-        card = QFrame()
-        card.setObjectName("monitorCard")
-
-        layout = QVBoxLayout(card)
-        layout.setContentsMargins(18, 18, 18, 18)
-        layout.setSpacing(12)
-
-        title = QLabel(title_text)
-        title.setObjectName("monitorCardTitle")
-
-        value = QLabel("0%")
-        value.setObjectName("monitorCardValue")
-
-        bar = QProgressBar()
-        bar.setObjectName("monitorProgress")
-        bar.setRange(0, 100)
-        bar.setValue(0)
-        bar.setTextVisible(False)
-        bar.setFixedHeight(9)
+        subtitle.setObjectName("appDescription")
 
         layout.addWidget(title)
-        layout.addWidget(value)
-        layout.addWidget(bar)
-        layout.addStretch()
+        layout.addWidget(subtitle)
 
-        return card, value, bar
+        self.total_label = QLabel("0 B FOUND")
+        self.total_label.setObjectName("cleanupTotal")
 
-    # ==========================================
-    # SYSTEM INFORMATION
-    # ==========================================
+        layout.addWidget(self.total_label)
 
-    def update_system_information(self):
-        memory = psutil.virtual_memory()
+        buttons = QHBoxLayout()
 
-        try:
-            disk = psutil.disk_usage(self.disk_path)
-            disk_total = self.format_bytes(disk.total)
-        except OSError:
-            disk_total = "Unavailable"
-
-        processor = platform.processor() or "Unknown"
-
-        self.os_label.setText(
-            f"Operating System: {platform.system()} "
-            f"{platform.release()}"
+        self.scan_button = QPushButton(
+            "Scan Temporary Files"
+        )
+        self.scan_button.clicked.connect(
+            self.scan_temporary_files
         )
 
-        self.processor_label.setText(
-            f"Processor: {processor}"
+        self.delete_button = QPushButton(
+            "Delete Selected Files"
+        )
+        self.delete_button.clicked.connect(
+            self.delete_selected_files
         )
 
-        self.cpu_cores_label.setText(
-            f"CPU Cores: "
-            f"{psutil.cpu_count(logical=False) or 'Unknown'} "
-            f"physical / "
-            f"{psutil.cpu_count(logical=True) or 'Unknown'} logical"
+        buttons.addWidget(self.scan_button)
+        buttons.addWidget(self.delete_button)
+
+        layout.addLayout(buttons)
+
+        self.table = QTableWidget(0, 3)
+        self.table.setHorizontalHeaderLabels([
+            "File",
+            "Size",
+            "Location"
+        ])
+
+        self.table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
         )
 
-        self.ram_total_label.setText(
-            f"Installed Memory: {self.format_bytes(memory.total)}"
+        self.table.setSelectionBehavior(
+            QTableWidget.SelectionBehavior.SelectRows
         )
 
-        self.disk_total_label.setText(
-            f"System Drive Capacity: {disk_total}"
+        self.table.setSelectionMode(
+            QTableWidget.SelectionMode.ExtendedSelection
         )
 
-    # ==========================================
-    # LIVE MONITORING
-    # ==========================================
-
-    def start_monitoring(self):
-        psutil.cpu_percent(interval=None)
-
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.update_statistics)
-        self.timer.start(1000)
-
-        self.update_statistics()
-
-    def get_disk_usage(self):
-        now = time.monotonic()
-
-        if (
-            self.disk_cache is None
-            or now - self.disk_cache_time >= self.disk_cache_interval
-        ):
-            try:
-                self.disk_cache = psutil.disk_usage(self.disk_path)
-                self.disk_cache_time = now
-            except OSError:
-                self.disk_cache = None
-
-        return self.disk_cache
-
-    def update_statistics(self):
-        try:
-            # CPU
-
-            cpu = psutil.cpu_percent(interval=None)
-            cpu = max(0.0, min(100.0, cpu))
-
-            self.cpu_value.setText(f"{cpu:.1f}%")
-            self.cpu_bar.setValue(round(cpu))
-
-            # MEMORY
-
-            memory = psutil.virtual_memory()
-            ram_usage = max(0.0, min(100.0, memory.percent))
-
-            self.ram_value.setText(f"{ram_usage:.1f}%")
-            self.ram_bar.setValue(round(ram_usage))
-
-            # DISK
-
-            disk = self.get_disk_usage()
-
-            if disk is not None:
-                disk_usage = max(0.0, min(100.0, disk.percent))
-
-                self.disk_value.setText(f"{disk_usage:.1f}%")
-                self.disk_bar.setValue(round(disk_usage))
-            else:
-                self.disk_value.setText("N/A")
-                self.disk_bar.setValue(0)
-
-            # NETWORK
-
-            self.update_network_statistics()
-
-        except (OSError, RuntimeError, AttributeError):
-            pass
-
-    # ==========================================
-    # NETWORK MONITORING
-    # ==========================================
-
-    def update_network_statistics(self):
-        current_network = psutil.net_io_counters()
-
-        if current_network is None:
-            self.upload_value.setText("Unavailable")
-            self.download_value.setText("Unavailable")
-            return
-
-        now = time.monotonic()
-        elapsed = max(now - self.previous_network_time, 0.001)
-
-        if self.previous_network is None:
-            uploaded = 0
-            downloaded = 0
-        else:
-            uploaded = max(
-                0,
-                current_network.bytes_sent
-                - self.previous_network.bytes_sent
-            )
-
-            downloaded = max(
-                0,
-                current_network.bytes_recv
-                - self.previous_network.bytes_recv
-            )
-
-        upload_speed = uploaded / elapsed
-        download_speed = downloaded / elapsed
-
-        self.upload_value.setText(
-            self.format_speed(upload_speed)
+        self.table.setEditTriggers(
+            QTableWidget.EditTrigger.NoEditTriggers
         )
 
-        self.download_value.setText(
-            self.format_speed(download_speed)
-        )
+        self.table.setAlternatingRowColors(True)
 
-        self.network_total_label.setText(
-            f"Total Sent: "
-            f"{self.format_bytes(current_network.bytes_sent)}"
-            f"  |  Total Received: "
-            f"{self.format_bytes(current_network.bytes_recv)}"
-        )
+        layout.addWidget(self.table, 1)
 
-        self.previous_network = current_network
-        self.previous_network_time = now
+        self.status_label = QLabel("READY")
+        self.status_label.setObjectName("appStatus")
 
-    # ==========================================
-    # UTILITIES
-    # ==========================================
+        layout.addWidget(self.status_label)
 
     @staticmethod
-    def format_bytes(value):
-        for unit in ("B", "KB", "MB", "GB", "TB"):
-            if value < 1024:
-                return f"{value:.2f} {unit}"
+    def format_size(size):
 
-            value /= 1024
+        units = ["B", "KB", "MB", "GB", "TB"]
 
-        return f"{value:.2f} PB"
-
-    @staticmethod
-    def format_speed(value):
-        units = ("B/s", "KB/s", "MB/s", "GB/s")
+        size = float(max(0, size))
 
         for unit in units:
-            if value < 1024:
-                return f"{value:.2f} {unit}"
+            if size < 1024:
+                return f"{size:.2f} {unit}"
 
-            value /= 1024
+            size /= 1024
 
-        return f"{value:.2f} TB/s"
+        return f"{size:.2f} PB"
 
-    # ==========================================
-    # CLEANUP
-    # ==========================================
+    def scan_temporary_files(self):
+
+        if self.scan_worker and self.scan_worker.isRunning():
+            return
+
+        self.files_found = []
+        self.table.setRowCount(0)
+
+        self.total_label.setText("SCANNING...")
+        self.status_label.setText(
+            "SCANNING TEMPORARY FILES..."
+        )
+
+        self.scan_button.setEnabled(False)
+        self.delete_button.setEnabled(False)
+
+        temporary_directory = Path(tempfile.gettempdir())
+
+        self.scan_worker = CleanupScanWorker(
+            temporary_directory
+        )
+
+        self.scan_worker.scan_finished.connect(
+            self.handle_scan_finished
+        )
+
+        self.scan_worker.scan_failed.connect(
+            self.handle_scan_failed
+        )
+
+        self.scan_worker.start()
+
+    def handle_scan_finished(self, files_found):
+
+        self.files_found = files_found
+
+        total_size = sum(
+            item["size"]
+            for item in files_found
+        )
+
+        self.table.setUpdatesEnabled(False)
+
+        try:
+            self.table.setRowCount(len(files_found))
+
+            for row, item in enumerate(files_found):
+
+                path = Path(item["path"])
+
+                values = [
+                    path.name,
+                    self.format_size(item["size"]),
+                    str(path.parent)
+                ]
+
+                for column, value in enumerate(values):
+
+                    table_item = QTableWidgetItem(str(value))
+
+                    if column == 0:
+                        table_item.setData(
+                            Qt.ItemDataRole.UserRole,
+                            str(path)
+                        )
+
+                    self.table.setItem(
+                        row,
+                        column,
+                        table_item
+                    )
+
+        finally:
+            self.table.setUpdatesEnabled(True)
+
+        self.total_label.setText(
+            f"{self.format_size(total_size)} FOUND"
+        )
+
+        self.status_label.setText(
+            f"SCAN COMPLETE  /  {len(files_found)} FILES"
+        )
+
+        self.scan_button.setEnabled(True)
+        self.delete_button.setEnabled(True)
+
+    def handle_scan_failed(self, message):
+
+        self.scan_button.setEnabled(True)
+        self.delete_button.setEnabled(True)
+
+        self.total_label.setText("SCAN FAILED")
+        self.status_label.setText(
+            f"SCAN ERROR  /  {message}"
+        )
+
+    def delete_selected_files(self):
+
+        selected_rows = sorted({
+            index.row()
+            for index in self.table.selectionModel().selectedRows()
+        })
+
+        if not selected_rows:
+            QMessageBox.information(
+                self,
+                "No Selection",
+                "Select the temporary files you want to delete."
+            )
+            return
+
+        confirmation = QMessageBox.question(
+            self,
+            "Confirm Cleanup",
+            f"Delete {len(selected_rows)} selected temporary files?",
+            QMessageBox.StandardButton.Yes
+            | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+
+        if confirmation != QMessageBox.StandardButton.Yes:
+            return
+
+        deleted = 0
+        failed = 0
+
+        temporary_directory = Path(tempfile.gettempdir()).resolve()
+
+        for row in selected_rows:
+
+            item = self.table.item(row, 0)
+
+            if item is None:
+                failed += 1
+                continue
+
+            raw_path = item.data(
+                Qt.ItemDataRole.UserRole
+            )
+
+            if not raw_path:
+                failed += 1
+                continue
+
+            path = Path(raw_path)
+
+            try:
+                resolved_parent = path.parent.resolve()
+
+                if not resolved_parent.is_relative_to(
+                    temporary_directory
+                ):
+                    failed += 1
+                    continue
+
+                if path.is_symlink() or not path.is_file():
+                    failed += 1
+                    continue
+
+                path.unlink()
+                deleted += 1
+
+            except OSError:
+                failed += 1
+
+        QMessageBox.information(
+            self,
+            "Cleanup Finished",
+            f"Deleted: {deleted}\n"
+            f"Could not delete: {failed}"
+        )
+
+        self.scan_temporary_files()
 
     def closeEvent(self, event):
-        if hasattr(self, "timer"):
-            self.timer.stop()
+
+        if self.scan_worker and self.scan_worker.isRunning():
+            self.scan_worker.wait()
 
         super().closeEvent(event)
