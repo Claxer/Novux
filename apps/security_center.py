@@ -1,20 +1,16 @@
 import json
+import platform
 import subprocess
+
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QThread, Signal, QUrl
+from PySide6.QtCore import QThread, Signal, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QHBoxLayout,
-    QGridLayout,
-    QLabel,
-    QPushButton,
-    QFrame,
-    QListWidget,
-    QMessageBox,
+    QWidget, QVBoxLayout, QHBoxLayout,
+    QGridLayout, QLabel, QPushButton,
+    QFrame, QListWidget, QMessageBox
 )
 
 
@@ -34,7 +30,8 @@ class SecurityCheckWorker(QThread):
         elif self.action == "scan":
             self.run_quick_scan()
 
-    def execute_powershell(self, command, timeout=30):
+    @staticmethod
+    def execute_powershell(command, timeout=30):
 
         result = subprocess.run(
             [
@@ -44,7 +41,7 @@ class SecurityCheckWorker(QThread):
                 "-ExecutionPolicy",
                 "Bypass",
                 "-Command",
-                command,
+                command
             ],
             capture_output=True,
             text=True,
@@ -53,7 +50,7 @@ class SecurityCheckWorker(QThread):
                 subprocess,
                 "CREATE_NO_WINDOW",
                 0
-            ),
+            )
         )
 
         if result.returncode != 0:
@@ -67,11 +64,14 @@ class SecurityCheckWorker(QThread):
 
     def check_security_status(self):
 
-        if __import__("platform").system() != "Windows":
+        if platform.system() != "Windows":
             self.completed.emit({
                 "action": "status",
                 "ok": False,
-                "error": "Security checks are currently supported on Windows only.",
+                "error": (
+                    "Security checks are currently supported "
+                    "on Windows only."
+                )
             })
             return
 
@@ -101,21 +101,25 @@ try {
 
 $result = [PSCustomObject]@{
     defender_available = ($null -ne $mp)
+
     antivirus_enabled = if ($null -ne $mp) {
         [bool]$mp.AntivirusEnabled
     } else {
         $null
     }
+
     realtime_protection = if ($null -ne $mp) {
         [bool]$mp.RealTimeProtectionEnabled
     } else {
         $null
     }
+
     antispyware_enabled = if ($null -ne $mp) {
         [bool]$mp.AntispywareEnabled
     } else {
         $null
     }
+
     firewall_profiles = @($firewall)
     update_service = $updateService
 }
@@ -136,29 +140,31 @@ $result | ConvertTo-Json -Depth 4 -Compress
             self.completed.emit({
                 "action": "status",
                 "ok": True,
-                "data": data,
+                "data": data
             })
 
         except (
             OSError,
             subprocess.TimeoutExpired,
             json.JSONDecodeError,
-            RuntimeError,
+            RuntimeError
         ) as error:
 
             self.completed.emit({
                 "action": "status",
                 "ok": False,
-                "error": str(error),
+                "error": str(error)
             })
 
     def run_quick_scan(self):
 
-        if __import__("platform").system() != "Windows":
+        if platform.system() != "Windows":
             self.completed.emit({
                 "action": "scan",
                 "ok": False,
-                "error": "Quick Scan is available on Windows only.",
+                "error": (
+                    "Quick Scan is available on Windows only."
+                )
             })
             return
 
@@ -177,19 +183,21 @@ $result | ConvertTo-Json -Depth 4 -Compress
             self.completed.emit({
                 "action": "scan",
                 "ok": True,
-                "message": output or "Quick scan request submitted.",
+                "message": (
+                    output or "Quick scan request submitted."
+                )
             })
 
         except (
             OSError,
             subprocess.TimeoutExpired,
-            RuntimeError,
+            RuntimeError
         ) as error:
 
             self.completed.emit({
                 "action": "scan",
                 "ok": False,
-                "error": str(error),
+                "error": str(error)
             })
 
 
@@ -272,10 +280,12 @@ class SecurityCenter(QWidget):
             ("defender", "Windows Defender"),
             ("realtime", "Real-time Protection"),
             ("firewall", "Windows Firewall"),
-            ("updates", "Windows Update Service"),
+            ("updates", "Windows Update Service")
         ]
 
-        for index, (key, label_text) in enumerate(card_information):
+        for index, (key, label_text) in enumerate(
+            card_information
+        ):
 
             card = self.create_status_card(
                 key,
@@ -378,8 +388,12 @@ class SecurityCenter(QWidget):
         value = QLabel("Checking...")
         value.setObjectName("securityCardValue")
 
-        description = QLabel("Waiting for status information")
-        description.setObjectName("securityCardDescription")
+        description = QLabel(
+            "Waiting for status information"
+        )
+        description.setObjectName(
+            "securityCardDescription"
+        )
         description.setWordWrap(True)
 
         layout.addWidget(title)
@@ -388,7 +402,7 @@ class SecurityCenter(QWidget):
 
         self.status_cards[key] = {
             "value": value,
-            "description": description,
+            "description": description
         }
 
         return card
@@ -404,17 +418,27 @@ class SecurityCenter(QWidget):
         description
     ):
 
-        card = self.status_cards[key]
+        card = self.status_cards.get(key)
 
-        card["value"].setText(value)
-        card["description"].setText(description)
+        if not card:
+            return
+
+        card["value"].setText(str(value))
+        card["description"].setText(str(description))
 
     def refresh_security_status(self):
 
-        if any(worker.isRunning() for worker in self.workers):
+        if any(
+            worker.isRunning()
+            for worker in self.workers
+        ):
+            self.status_label.setText(
+                "A security operation is already running."
+            )
             return
 
         self.refresh_button.setEnabled(False)
+
         self.status_label.setText(
             "Checking Windows security status..."
         )
@@ -449,17 +473,23 @@ class SecurityCenter(QWidget):
 
         if defender_available is True:
 
-            defender_text = (
-                "Enabled" if antivirus_enabled else "Disabled"
-            )
+            if antivirus_enabled is True:
+                defender_text = "Enabled"
+            elif antivirus_enabled is False:
+                defender_text = "Disabled"
+            else:
+                defender_text = "Unknown"
 
             defender_description = (
                 "Microsoft Defender antivirus status"
             )
 
-            realtime_text = (
-                "Protected" if realtime_enabled else "Disabled"
-            )
+            if realtime_enabled is True:
+                realtime_text = "Protected"
+            elif realtime_enabled is False:
+                realtime_text = "Disabled"
+            else:
+                realtime_text = "Unknown"
 
             realtime_description = (
                 "Real-time protection status"
@@ -509,6 +539,12 @@ class SecurityCenter(QWidget):
         if isinstance(firewall_profiles, dict):
             firewall_profiles = [firewall_profiles]
 
+        firewall_profiles = [
+            profile
+            for profile in firewall_profiles
+            if isinstance(profile, dict)
+        ]
+
         if firewall_profiles:
 
             enabled_profiles = [
@@ -518,11 +554,14 @@ class SecurityCenter(QWidget):
             ]
 
             firewall_enabled = (
-                len(enabled_profiles) == len(firewall_profiles)
+                len(enabled_profiles)
+                == len(firewall_profiles)
             )
 
             firewall_text = (
-                "Enabled" if firewall_enabled else "Check Required"
+                "Enabled"
+                if firewall_enabled
+                else "Check Required"
             )
 
             profile_details = ", ".join(
@@ -561,35 +600,17 @@ class SecurityCenter(QWidget):
             "Windows Update service state"
         )
 
-        defender_detail = (
-            "Microsoft Defender antivirus: "
-            + defender_text
-        )
-
-        realtime_detail = (
-            "Real-time protection: "
-            + realtime_text
-        )
-
-        firewall_detail = (
-            "Firewall profiles: "
-            + firewall_description
-        )
-
-        update_detail = (
-            "Windows Update service: "
-            + update_service
-        )
+        details = [
+            f"Microsoft Defender antivirus: {defender_text}",
+            f"Real-time protection: {realtime_text}",
+            f"Firewall profiles: {firewall_description}",
+            f"Windows Update service: {update_service}",
+            "",
+            "Note: These are status checks, not a complete security audit."
+        ]
 
         self.details_label.setText(
-            "\n".join([
-                defender_detail,
-                realtime_detail,
-                firewall_detail,
-                update_detail,
-                "",
-                "Note: These are status checks, not a complete security audit.",
-            ])
+            "\n".join(details)
         )
 
         self.status_label.setText(
@@ -624,7 +645,10 @@ class SecurityCenter(QWidget):
 
     def start_quick_scan(self):
 
-        if any(worker.isRunning() for worker in self.workers):
+        if any(
+            worker.isRunning()
+            for worker in self.workers
+        ):
             QMessageBox.information(
                 self,
                 "Security Center",
@@ -633,6 +657,7 @@ class SecurityCenter(QWidget):
             return
 
         self.scan_button.setEnabled(False)
+
         self.status_label.setText(
             "Submitting Microsoft Defender Quick Scan request..."
         )
@@ -706,7 +731,9 @@ class SecurityCenter(QWidget):
             )
 
             if action == "status":
+
                 for key in self.status_cards:
+
                     self.set_card_status(
                         key,
                         "Unavailable",
@@ -716,6 +743,7 @@ class SecurityCenter(QWidget):
                 self.details_label.setText(error)
 
             elif action == "scan":
+
                 QMessageBox.warning(
                     self,
                     "Quick Scan Failed",
@@ -745,12 +773,18 @@ class SecurityCenter(QWidget):
             )
 
             if self.notification_manager is not None:
-                self.notification_manager.add_notification(
-                    "Security Scan",
-                    "Microsoft Defender Quick Scan request submitted.",
-                    application="Security Center",
-                    category="Security"
-                )
+
+                try:
+                    self.notification_manager.add_notification(
+                        "Security Scan",
+                        "Microsoft Defender Quick Scan request submitted.",
+                        application="Security Center",
+                        category="Security"
+                    )
+                except Exception as error:
+                    print(
+                        f"Security notification error: {error}"
+                    )
 
             QMessageBox.information(
                 self,
@@ -763,8 +797,16 @@ class SecurityCenter(QWidget):
         if worker in self.workers:
             self.workers.remove(worker)
 
-        self.refresh_button.setEnabled(True)
-        self.scan_button.setEnabled(True)
+        running = any(
+            item.isRunning()
+            for item in self.workers
+        )
+
+        if not running:
+            self.refresh_button.setEnabled(True)
+            self.scan_button.setEnabled(True)
+
+        worker.deleteLater()
 
     # ==========================================
     # LOCAL ACTIVITY HISTORY
@@ -790,12 +832,17 @@ class SecurityCenter(QWidget):
                 else []
             )
 
-        except (OSError, json.JSONDecodeError):
+        except (
+            OSError,
+            json.JSONDecodeError
+        ):
             self.history = []
 
     def save_history(self):
 
-        temporary_file = self.history_file.with_suffix(".tmp")
+        temporary_file = self.history_file.with_suffix(
+            ".tmp"
+        )
 
         try:
             with temporary_file.open(
@@ -809,12 +856,23 @@ class SecurityCenter(QWidget):
                     indent=4
                 )
 
-            temporary_file.replace(self.history_file)
+                file.flush()
+
+            temporary_file.replace(
+                self.history_file
+            )
 
         except OSError as error:
+
             print(
                 f"Security history storage error: {error}"
             )
+
+            try:
+                if temporary_file.exists():
+                    temporary_file.unlink()
+            except OSError:
+                pass
 
     def add_history_event(self, title, description):
 
@@ -823,7 +881,7 @@ class SecurityCenter(QWidget):
                 timespec="seconds"
             ),
             "title": str(title),
-            "description": str(description),
+            "description": str(description)
         }
 
         self.history.insert(0, event)
@@ -837,9 +895,11 @@ class SecurityCenter(QWidget):
         self.history_list.clear()
 
         if not self.history:
+
             self.history_list.addItem(
                 "No local Security Center activity yet."
             )
+
             return
 
         for event in self.history:
@@ -882,6 +942,7 @@ class SecurityCenter(QWidget):
             return
 
         self.history.clear()
+
         self.save_history()
         self.populate_history()
 
@@ -896,7 +957,8 @@ class SecurityCenter(QWidget):
     def closeEvent(self, event):
 
         for worker in self.workers:
+
             if worker.isRunning():
-                worker.wait(1500)
+                worker.wait()
 
         super().closeEvent(event)
