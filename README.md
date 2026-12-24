@@ -113,11 +113,14 @@ The project is currently under active development. Its modules include the deskt
 - **RAM Usage** — Displays memory utilization.
 - **Disk Usage** — Displays system drive utilization.
 - **Hardware Information** — Shows processor details, core counts, total RAM, and system drive capacity.
-- **Network Monitoring** — Includes network upload and download monitoring.
-- **Automatic Updates** — Refreshes system statistics every second.
-- **Disk Usage Caching** — Uses a short cache period for disk information to reduce repeated system queries.
+- **Network Monitoring** — Displays current upload and download speeds and cumulative network traffic totals.
 - **Network Speed Calculation** — Uses elapsed-time calculations to determine network transfer rates.
-- **Timer Management** — Includes timer cleanup when the application is closed.
+- **Automatic Updates** — Refreshes system statistics every second.
+- **Disk Usage Caching** — Uses a five-second cache period for disk information to reduce repeated system queries.
+- **Safe System Information Retrieval** — Handles unavailable system information without unnecessarily interrupting other monitoring updates.
+- **Timer Management** — Stops the monitoring timer when the application is closed.
+
+*Note: System Monitor displays system-wide network counters and resource information. It does not provide per-application network usage.*
 
 ### Performance History
 
@@ -129,8 +132,11 @@ The project is currently under active development. Its modules include the deskt
 - **Performance Statistics** — Displays minimum, maximum, and average usage values for monitored resources.
 - **Automatic Data Collection** — Collects CPU, memory, and disk usage readings every second.
 - **Reading History** — Keeps up to 60 recent performance readings in memory.
+- **Independent Resource Sampling** — Handles individual resource readings separately so an unavailable disk reading does not unnecessarily prevent CPU and memory history updates.
+- **Disk Usage Caching** — Uses a five-second cache period to reduce repeated disk information queries.
 - **Pause and Resume** — Allows users to pause and resume performance data collection.
 - **Clear History** — Provides an option to clear the currently collected performance readings.
+- **Timer Management** — Stops the monitoring timer when the application is closed.
 - **Desktop Integration** — Connects Performance History to the desktop application management system.
 - **Application Launcher Integration** — Adds Performance History to the Application Launcher.
 
@@ -154,6 +160,8 @@ The project is currently under active development. Its modules include the deskt
 - **Desktop Integration** — Registers Resource Alerts with the main desktop application management system.
 - **Desktop Shortcut and Dock Integration** — Adds direct access to Resource Alerts.
 - **Dashboard Access** — Provides access to Resource Alerts from the desktop dashboard.
+
+*Note: Resource Alerts provides threshold-based notifications using the current system readings. Runtime behavior and settings persistence still require testing.*
 
 ### Process Manager
 
@@ -287,7 +295,7 @@ The project is currently under active development. Its modules include the deskt
 - **Scan Error Handling** — Skips inaccessible files and directories rather than allowing an individual access error to stop the entire scan.
 - **Desktop Integration** — Opens Storage Analyzer through the desktop application management system.
 
-*Note: The worker supports interruption, but the Storage Analyzer interface must request interruption and manage the worker lifecycle for user cancellation to be available.*
+*Note: The scan worker supports interruption checks, but direct user cancellation through the Storage Analyzer interface still requires runtime verification.*
 
 ### Startup Manager
 
@@ -414,6 +422,8 @@ The project is currently under active development. Its modules include the deskt
 - **Archive Listing** — Displays available backup archives in a list.
 - **Archive Information** — Shows archive names, file sizes, and modification dates.
 - **Archive Content Inspection** — Allows users to inspect the files and folders contained in a selected ZIP archive.
+- **Archive Integrity Verification** — Checks whether a selected ZIP archive can be read without reporting a ZIP integrity error.
+- **Archive Entry Information** — Displays information about the contents of selected backup archives.
 - **Manual Refresh** — Refreshes the displayed backup archive list.
 - **Open Backup Folder** — Provides a shortcut to open the local backups directory through Windows.
 - **Delete Backup** — Allows users to delete a selected backup archive after confirmation.
@@ -423,7 +433,7 @@ The project is currently under active development. Its modules include the deskt
 - **Universal Search Integration** — Makes Backup History searchable through Universal Search.
 - **QSS Styling** — Includes dedicated stylesheet rules for the Backup History interface.
 
-*Note: Backup History currently provides archive listing, inspection, and deletion. It does not restore files or extract backups.*
+*Note: Backup History currently provides archive listing, inspection, integrity checking, and deletion. It does not restore files or extract backups.*
 
 ### Notes
 
@@ -632,12 +642,21 @@ python main.py
 | Shut Down Novux Action | Implemented in Code |
 | Power Menu Runtime Testing | Pending |
 | System Monitor | Implemented |
+| System Monitor Network Speed Calculation | Implemented in Code |
+| System Monitor Cumulative Network Totals | Implemented in Code |
+| System Monitor Disk Usage Caching | Implemented in Code |
+| System Monitor Safe Information Retrieval | Implemented in Code |
+| System Monitor Timer Cleanup | Implemented in Code |
+| System Monitor Runtime Testing | Pending |
 | Performance History Module | Added in Code |
 | Performance History Charts | Implemented in Code |
 | Performance Minimum, Maximum, and Average Statistics | Implemented in Code |
 | Automatic Performance Data Collection | Implemented in Code |
 | Performance History Pause and Resume | Implemented in Code |
 | Performance History Clear Function | Implemented in Code |
+| Performance History Independent Resource Sampling | Implemented in Code |
+| Performance History Disk Usage Caching | Implemented in Code |
+| Performance History Timer Cleanup | Implemented in Code |
 | Performance History Desktop Integration | Implemented in Code |
 | Performance History Launcher Integration | Implemented in Code |
 | Performance History Runtime Testing | Pending |
@@ -703,6 +722,7 @@ python main.py
 | Storage Analyzer Scan Interruption Support | Implemented in Code |
 | Storage Analyzer Symbolic Link Handling | Implemented in Code |
 | Storage Analyzer Scan Error Handling | Implemented in Code |
+| Storage Analyzer Runtime Testing | Pending |
 | Storage Analyzer Runtime Testing | Pending |
 | Startup Manager Module | Added in Code |
 | Startup Manager Registry Inspection | Implemented in Code |
@@ -774,6 +794,10 @@ python main.py
 | Backup Universal Search Integration | Implemented in Code |
 | Backup Runtime Testing | Pending |
 | Backup History Module | Added in Code |
+| Backup History Archive Integrity Verification | Implemented in Code |
+| Backup History Archive Entry Information | Implemented in Code |
+| Backup History Deletion Path Validation | Implemented in Code |
+| Backup History Runtime Testing | Pending |
 | Backup ZIP Archive Detection | Implemented in Code |
 | Backup Archive Information | Implemented in Code |
 | Backup Archive Content Inspection | Implemented in Code |
@@ -819,7 +843,7 @@ python main.py
 
 Novux is currently in active development. The project has progressed from a basic desktop interface into a desktop environment simulator with multiple built-in applications and system utilities.
 
-The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu. Recent performance-focused changes also optimize Storage Analyzer largest-file tracking and scan traversal, and improve Process Manager filtering, table refresh behavior, process identity checks, and timer cleanup. These changes are implemented in code and still require runtime testing.
+The current implementation includes desktop window management, system monitoring, process management, an expanded File Manager, a built-in Terminal, System Settings, appearance customization, a Notification Center, a System Information application, and a System Power Menu. Recent performance-focused changes also optimize Storage Analyzer largest-file tracking and scan traversal, improve Process Manager filtering, table refresh behavior, process identity checks, and timer cleanup, and improve System Monitor and Performance History resource sampling and disk usage caching. These changes are implemented in code and still require runtime testing.
 
 The Application Launcher provides a dedicated application browsing and launching experience. It includes application cards, search, category filtering, and separate views for all applications, favorites, and recently opened applications. Users can mark applications as favorites and revisit up to eight recently opened applications. These preferences are saved locally in `data/launcher_preferences.json`.
 
@@ -849,11 +873,11 @@ The System Power Menu adds a dedicated power interface accessible from the deskt
 
 The Desktop Widget Center introduces a separate interface for viewing frequently needed information. It includes a digital clock, date display, CPU usage, RAM usage, storage usage, system information, and system uptime. Resource information is refreshed automatically, with an additional manual refresh option. Desktop integration and runtime testing remain pending.
 
-Performance History expands the system monitoring capabilities of Novux by providing a visual record of recent CPU, memory, and disk usage. It collects resource readings every second and displays them through performance charts. The application also calculates minimum, maximum, and average usage statistics for the collected readings. Users can pause or resume monitoring and clear the current history. The module currently keeps up to 60 readings in memory and does not save historical data between application sessions.
+Performance History expands the system monitoring capabilities of Novux by providing a visual record of recent CPU, memory, and disk usage. It collects resource readings every second and displays them through performance charts. The application also calculates minimum, maximum, and average usage statistics for the collected readings. Disk usage is cached briefly to reduce repeated system queries, and resource sampling is handled independently so a disk-reading problem does not unnecessarily prevent CPU and memory history from updating. Users can pause or resume monitoring and clear the current history. The module currently keeps up to 60 readings in memory and does not save historical data between application sessions.
 
 System Resource Alerts adds a dedicated utility for monitoring CPU, RAM, and disk utilization against configurable warning thresholds. The initial thresholds are set to 85% for CPU usage, 85% for memory usage, and 90% for disk usage. The application refreshes resource information every two seconds and can generate automatic notifications when monitored resources reach their configured thresholds. Users can enable or disable automatic notifications, and a per-resource five-minute cooldown helps reduce repeated alerts. Threshold preferences are stored through the shared Settings Manager, while warning notifications are sent through the existing Notification Manager.
 
-The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. The storage scan worker has also been optimized to keep only the 15 largest files using a min-heap, report progress periodically, skip symbolic links and inaccessible paths, and check for interruption requests during traversal. The worker-side interruption support still needs to be connected to the Storage Analyzer interface before users can cancel scans directly.
+The Storage Analyzer expands Novux's system utilities by providing an overview of available drives and their storage utilization. Users can select folders to scan, view their total size, count files and folders, identify the largest files, and inspect a folder size breakdown. Folder scanning is handled by a background worker to help keep the interface responsive. The storage scan worker has been optimized to keep only the 15 largest files using a min-heap, report progress periodically, skip symbolic links and inaccessible paths, and check for interruption requests during traversal. Runtime testing is still required to verify scan behavior and worker lifecycle handling.
 
 The Startup Manager introduces a read-only way to inspect applications configured to launch with Windows. It reads selected Windows Run registry locations and the current user's and all users' Startup folders. Users can search through the detected entries, inspect their sources and commands, and open the location of Startup Folder entries. It does not modify registry values or disable startup applications.
 
@@ -875,7 +899,7 @@ The System Cleanup module introduces a utility for scanning temporary files and 
 
 The Backup Manager introduces a local backup utility that creates compressed ZIP archives from selected folders. It uses background processing for backup creation and stores generated archives in the project's `backups` directory. It skips symbolic links and includes handling intended to avoid scanning the backup destination as part of the source. It is connected to the desktop, Application Launcher, and Universal Search. The current implementation is intended for basic folder backups and does not yet provide a complete automated backup and recovery system.
 
-Backup History complements Backup Manager by providing a separate interface for reviewing existing ZIP archives in the local `backups` directory. It displays archive names, sizes, and modification dates, and allows users to inspect the contents of selected archives. Users can refresh the archive list, open the backup directory, and delete selected archives after confirmation. The deletion operation uses resolved-path checks to help restrict removal to the configured backup directory. Backup History is connected to the desktop, Application Launcher, and Universal Search and includes dedicated QSS styling. It currently does not restore or extract backups.
+Backup History complements Backup Manager by providing a separate interface for reviewing existing ZIP archives in the local `backups` directory. It displays archive names, sizes, and modification dates, and allows users to inspect archive contents and verify ZIP integrity. Users can refresh the archive list, open the backup directory, and delete selected archives after confirmation. The deletion operation uses resolved-path checks to help restrict removal to the configured backup directory. Backup History is connected to the desktop, Application Launcher, and Universal Search and includes dedicated QSS styling. It currently does not restore or extract backups.
 
 Novux also includes productivity applications such as Notes, Clipboard Manager, and Task Manager. Notes provides local note creation, editing, searching, and deletion with JSON persistence. Clipboard Manager maintains a limited local history of copied text and provides capture controls and entry management. Task Manager supports task creation, editing, deletion, priority levels, due dates, completion tracking, filtering, and search. These applications use local data files to preserve their information between sessions.
 
@@ -889,4 +913,4 @@ The stylesheet has been expanded with additional styling rules for the Applicati
 
 Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, refining the visual design, and expanding the functionality of the desktop environment.
 
-**Runtime testing is still required for the latest Performance History, System Resource Alerts, System Activity Center, Network Monitor, Backup History, System Cleanup, Backup Manager, Security Center, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
+**Runtime testing is still required for the latest System Monitor, Performance History, System Resource Alerts, Storage Analyzer, Backup History, System Activity Center, Network Monitor, System Cleanup, Backup Manager, Security Center, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
