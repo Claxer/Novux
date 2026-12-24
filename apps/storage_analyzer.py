@@ -5,20 +5,10 @@ import psutil
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QHBoxLayout,
-    QGridLayout,
-    QLabel,
-    QPushButton,
-    QComboBox,
-    QProgressBar,
-    QFrame,
-    QFileDialog,
-    QMessageBox,
-    QTableWidget,
-    QTableWidgetItem,
-    QHeaderView,
+    QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
+    QLabel, QPushButton, QComboBox, QProgressBar,
+    QFrame, QFileDialog, QMessageBox,
+    QTableWidget, QTableWidgetItem, QHeaderView
 )
 
 from apps.storage_scan_worker import StorageScanWorker
@@ -34,6 +24,7 @@ class StorageAnalyzer(QWidget):
         self.setMinimumSize(760, 580)
 
         self.scan_worker = None
+        self.closing = False
 
         self.setup_ui()
         self.refresh_drives()
@@ -43,7 +34,6 @@ class StorageAnalyzer(QWidget):
     # ==========================================
 
     def setup_ui(self):
-
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(24, 22, 24, 22)
         main_layout.setSpacing(14)
@@ -61,7 +51,6 @@ class StorageAnalyzer(QWidget):
         main_layout.addWidget(title)
         main_layout.addWidget(description)
 
-        # Drive selection
         drive_frame = QFrame()
         drive_frame.setObjectName("storageCard")
 
@@ -89,29 +78,24 @@ class StorageAnalyzer(QWidget):
 
         main_layout.addWidget(drive_frame)
 
-        # Storage statistics
         stats_layout = QGridLayout()
         stats_layout.setSpacing(12)
 
         self.total_value = self.create_stat_card(
             stats_layout, 0, 0, "TOTAL CAPACITY"
         )
-
         self.used_value = self.create_stat_card(
             stats_layout, 0, 1, "USED SPACE"
         )
-
         self.free_value = self.create_stat_card(
             stats_layout, 1, 0, "FREE SPACE"
         )
-
         self.usage_value = self.create_stat_card(
             stats_layout, 1, 1, "USAGE"
         )
 
         main_layout.addLayout(stats_layout)
 
-        # Disk utilization
         usage_frame = QFrame()
         usage_frame.setObjectName("storageCard")
 
@@ -136,7 +120,6 @@ class StorageAnalyzer(QWidget):
 
         main_layout.addWidget(usage_frame)
 
-        # Folder scanner
         scan_frame = QFrame()
         scan_frame.setObjectName("storageCard")
 
@@ -181,7 +164,6 @@ class StorageAnalyzer(QWidget):
 
         main_layout.addWidget(scan_frame)
 
-        # Largest files
         files_heading = QLabel("LARGEST FILES")
         files_heading.setObjectName("storageSectionTitle")
 
@@ -189,13 +171,11 @@ class StorageAnalyzer(QWidget):
         self.files_table.setHorizontalHeaderLabels([
             "File Name", "Size", "Location"
         ])
-
         self.configure_table(self.files_table)
 
         main_layout.addWidget(files_heading)
         main_layout.addWidget(self.files_table, 1)
 
-        # Folder breakdown
         folders_heading = QLabel("FOLDER SIZE BREAKDOWN")
         folders_heading.setObjectName("storageSectionTitle")
 
@@ -203,7 +183,6 @@ class StorageAnalyzer(QWidget):
         self.folders_table.setHorizontalHeaderLabels([
             "Folder", "Total Size"
         ])
-
         self.configure_table(self.folders_table)
 
         main_layout.addWidget(folders_heading)
@@ -223,7 +202,8 @@ class StorageAnalyzer(QWidget):
                 font-weight: 600;
             }
 
-            QLabel#storageDescription {
+            QLabel#storageDescription,
+            QLabel#storageMuted {
                 color: #9AA8C7;
             }
 
@@ -236,10 +216,6 @@ class StorageAnalyzer(QWidget):
             QLabel#storageSectionTitle {
                 color: #48DDF5;
                 font-weight: 600;
-            }
-
-            QLabel#storageMuted {
-                color: #9AA8C7;
             }
 
             QLabel#storageStatValue {
@@ -309,7 +285,6 @@ class StorageAnalyzer(QWidget):
     # ==========================================
 
     def create_stat_card(self, layout, row, column, heading):
-
         card = QFrame()
         card.setObjectName("storageCard")
 
@@ -326,25 +301,21 @@ class StorageAnalyzer(QWidget):
         card_layout.addWidget(value)
 
         layout.addWidget(card, row, column)
-
         return value
 
     def configure_table(self, table):
-
         table.setAlternatingRowColors(True)
         table.setEditTriggers(
             QTableWidget.EditTrigger.NoEditTriggers
         )
-
         table.setSelectionBehavior(
             QTableWidget.SelectionBehavior.SelectRows
         )
-
         table.setSelectionMode(
             QTableWidget.SelectionMode.SingleSelection
         )
-
         table.verticalHeader().setVisible(False)
+        table.setSortingEnabled(True)
 
         header = table.horizontalHeader()
 
@@ -368,22 +339,20 @@ class StorageAnalyzer(QWidget):
 
     @staticmethod
     def format_size(size):
-
         size = float(size)
 
         for unit in ("B", "KB", "MB", "GB", "TB"):
-            if size < 1024 or unit == "TB":
+            if size < 1024:
                 return f"{size:.2f} {unit}"
             size /= 1024
 
-        return "0 B"
+        return f"{size:.2f} PB"
 
     # ==========================================
     # DRIVE MANAGEMENT
     # ==========================================
 
     def refresh_drives(self):
-
         previous_drive = self.drive_combo.currentData()
 
         self.drive_combo.blockSignals(True)
@@ -403,13 +372,13 @@ class StorageAnalyzer(QWidget):
                     drives.append({
                         "device": partition.device,
                         "mountpoint": mountpoint,
-                        "total": usage.total
+                        "total": usage.total,
                     })
 
-                except OSError:
+                except (OSError, PermissionError):
                     continue
 
-        except Exception:
+        except (OSError, RuntimeError):
             drives = []
 
         if not drives:
@@ -425,10 +394,10 @@ class StorageAnalyzer(QWidget):
                     drives.append({
                         "device": mountpoint,
                         "mountpoint": mountpoint,
-                        "total": usage.total
+                        "total": usage.total,
                     })
 
-                except OSError:
+                except (OSError, PermissionError):
                     continue
 
         for drive in drives:
@@ -438,12 +407,12 @@ class StorageAnalyzer(QWidget):
             )
 
             self.drive_combo.addItem(
-                label,
-                drive["mountpoint"]
+                label, drive["mountpoint"]
             )
 
         if previous_drive:
             index = self.drive_combo.findData(previous_drive)
+
             if index >= 0:
                 self.drive_combo.setCurrentIndex(index)
 
@@ -451,7 +420,6 @@ class StorageAnalyzer(QWidget):
         self.update_drive_info()
 
     def update_drive_info(self):
-
         mountpoint = self.drive_combo.currentData()
 
         if not mountpoint:
@@ -471,26 +439,23 @@ class StorageAnalyzer(QWidget):
             self.total_value.setText(
                 self.format_size(usage.total)
             )
-
             self.used_value.setText(
                 self.format_size(usage.used)
             )
-
             self.free_value.setText(
                 self.format_size(usage.free)
             )
-
             self.usage_value.setText(
                 f"{usage.percent:.1f}%"
             )
 
-            self.usage_bar.setValue(int(usage.percent))
+            self.usage_bar.setValue(round(usage.percent))
 
             self.drive_status.setText(
                 f"{mountpoint} | {usage.percent:.1f}% used"
             )
 
-        except OSError as error:
+        except (OSError, PermissionError) as error:
             self.drive_status.setText(
                 f"Unable to read drive: {error}"
             )
@@ -500,9 +465,9 @@ class StorageAnalyzer(QWidget):
     # ==========================================
 
     def choose_folder(self):
-
-        if self.scan_worker and self.scan_worker.isRunning():
-            return
+        if self.scan_worker is not None:
+            if self.scan_worker.isRunning():
+                return
 
         folder = QFileDialog.getExistingDirectory(
             self,
@@ -514,7 +479,6 @@ class StorageAnalyzer(QWidget):
             self.start_folder_scan(folder)
 
     def start_folder_scan(self, folder):
-
         self.folder_path_label.setText(folder)
 
         self.files_table.setRowCount(0)
@@ -522,9 +486,9 @@ class StorageAnalyzer(QWidget):
 
         self.scan_button.setEnabled(False)
         self.scan_button.setText("Scanning...")
+        self.refresh_button.setEnabled(False)
 
         self.scan_progress.setRange(0, 0)
-
         self.scan_status.setText(
             "Scanning folder contents..."
         )
@@ -534,15 +498,12 @@ class StorageAnalyzer(QWidget):
         self.scan_worker.progress_changed.connect(
             self.update_scan_progress
         )
-
         self.scan_worker.scan_finished.connect(
             self.display_scan_results
         )
-
         self.scan_worker.scan_failed.connect(
             self.handle_scan_error
         )
-
         self.scan_worker.finished.connect(
             self.finish_scan
         )
@@ -550,9 +511,14 @@ class StorageAnalyzer(QWidget):
         self.scan_worker.start()
 
     def update_scan_progress(self, message):
-        self.scan_status.setText(message)
+        self.scan_status.setText(str(message))
 
     def display_scan_results(self, result):
+        self.files_table.setSortingEnabled(False)
+        self.folders_table.setSortingEnabled(False)
+
+        self.files_table.setRowCount(0)
+        self.folders_table.setRowCount(0)
 
         self.scan_status.setText(
             f"Completed: {result['total_files']:,} files, "
@@ -560,43 +526,49 @@ class StorageAnalyzer(QWidget):
             f"{self.format_size(result['total_size'])}"
         )
 
-        for file_info in result["largest_files"]:
-
+        for file_info in result.get("largest_files", []):
             row = self.files_table.rowCount()
             self.files_table.insertRow(row)
 
-            self.files_table.setItem(
-                row, 0, QTableWidgetItem(file_info["name"])
+            name_item = QTableWidgetItem(file_info["name"])
+            size_item = QTableWidgetItem(
+                self.format_size(file_info["size"])
             )
-
-            self.files_table.setItem(
-                row, 1,
-                QTableWidgetItem(
-                    self.format_size(file_info["size"])
-                )
-            )
-
             path_item = QTableWidgetItem(file_info["path"])
             path_item.setToolTip(file_info["path"])
 
+            size_item.setData(
+                Qt.ItemDataRole.UserRole,
+                int(file_info["size"])
+            )
+
+            self.files_table.setItem(row, 0, name_item)
+            self.files_table.setItem(row, 1, size_item)
             self.files_table.setItem(row, 2, path_item)
 
-        for folder_name, folder_size in result["folder_sizes"]:
-
+        for folder_name, folder_size in result.get(
+            "folder_sizes", []
+        ):
             row = self.folders_table.rowCount()
             self.folders_table.insertRow(row)
 
-            self.folders_table.setItem(
-                row, 0, QTableWidgetItem(folder_name)
+            name_item = QTableWidgetItem(str(folder_name))
+            size_item = QTableWidgetItem(
+                self.format_size(folder_size)
             )
 
-            self.folders_table.setItem(
-                row, 1,
-                QTableWidgetItem(self.format_size(folder_size))
+            size_item.setData(
+                Qt.ItemDataRole.UserRole,
+                int(folder_size)
             )
+
+            self.folders_table.setItem(row, 0, name_item)
+            self.folders_table.setItem(row, 1, size_item)
+
+        self.files_table.setSortingEnabled(True)
+        self.folders_table.setSortingEnabled(True)
 
     def handle_scan_error(self, message):
-
         self.scan_status.setText(
             "The folder scan could not be completed."
         )
@@ -604,15 +576,35 @@ class StorageAnalyzer(QWidget):
         QMessageBox.warning(
             self,
             "Storage Scan Error",
-            message
+            str(message)
         )
 
     def finish_scan(self):
-
         self.scan_progress.setRange(0, 100)
         self.scan_progress.setValue(100)
 
         self.scan_button.setEnabled(True)
         self.scan_button.setText("Choose Folder and Scan")
+        self.refresh_button.setEnabled(True)
+
+        worker = self.scan_worker
+        self.scan_worker = None
+
+        if worker is not None:
+            worker.deleteLater()
+
+    # ==========================================
+    # CLEANUP
+    # ==========================================
+
+    def closeEvent(self, event):
+        worker = self.scan_worker
+
+        if worker is not None and worker.isRunning():
+            self.scan_status.setText(
+                "Waiting for the current scan to finish..."
+            )
+            worker.wait()
 
         self.scan_worker = None
+        super().closeEvent(event)
