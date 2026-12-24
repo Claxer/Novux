@@ -1,5 +1,6 @@
 import os
-from datetime import datetime, timedelta
+import time
+from datetime import datetime
 
 try:
     import psutil
@@ -21,8 +22,10 @@ class ResourceAlerts(QWidget):
 
         self.settings_manager = settings_manager
         self.notification_manager = notification_manager
+
         self.last_alerts = {}
-        self.alert_cooldown = timedelta(minutes=5)
+        self.alert_cooldown = 300
+        self.disk_path = os.environ.get("SystemDrive", "C:") + "\\"
 
         self.setObjectName("resourceAlerts")
         self.setWindowTitle("System Resource Alerts")
@@ -31,7 +34,15 @@ class ResourceAlerts(QWidget):
         self.setup_ui()
         self.load_settings()
         self.setup_timer()
+
+        if psutil is not None:
+            psutil.cpu_percent(interval=None)
+
         self.update_resources()
+
+    # ==========================================
+    # USER INTERFACE
+    # ==========================================
 
     def setup_ui(self):
         root = QVBoxLayout(self)
@@ -45,8 +56,8 @@ class ResourceAlerts(QWidget):
         title.setObjectName("resourceAlertsTitle")
 
         subtitle = QLabel(
-            "Monitor system usage and receive warnings when resource "
-            "consumption reaches your configured limits."
+            "Monitor system usage and receive warnings when "
+            "resource consumption reaches your configured limits."
         )
         subtitle.setObjectName("resourceAlertsSubtitle")
         subtitle.setWordWrap(True)
@@ -78,15 +89,13 @@ class ResourceAlerts(QWidget):
         ]
 
         for index, (key, label) in enumerate(definitions):
-            card, value_label, bar, status_label = (
-                self.create_resource_card(label)
-            )
+            card, value, bar, status = self.create_resource_card(label)
 
             self.resource_cards[key] = {
                 "card": card,
-                "value": value_label,
+                "value": value,
                 "bar": bar,
-                "status": status_label,
+                "status": status,
             }
 
             grid.addWidget(card, index // 2, index % 2)
@@ -107,12 +116,8 @@ class ResourceAlerts(QWidget):
         self.enabled_checkbox = QCheckBox(
             "Enable automatic resource notifications"
         )
-        self.enabled_checkbox.setObjectName(
-            "resourceAlertsCheckbox"
-        )
-        self.enabled_checkbox.stateChanged.connect(
-            self.save_settings
-        )
+        self.enabled_checkbox.setObjectName("resourceAlertsCheckbox")
+        self.enabled_checkbox.toggled.connect(self.save_settings)
 
         settings_layout.addWidget(self.enabled_checkbox)
 
@@ -175,9 +180,7 @@ class ResourceAlerts(QWidget):
         layout.setSpacing(9)
 
         heading_label = QLabel(heading.upper())
-        heading_label.setObjectName(
-            "resourceAlertsCardHeading"
-        )
+        heading_label.setObjectName("resourceAlertsCardHeading")
 
         value_label = QLabel("--%")
         value_label.setObjectName("resourceAlertsValue")
@@ -189,9 +192,7 @@ class ResourceAlerts(QWidget):
         bar.setObjectName("resourceAlertsProgress")
 
         status_label = QLabel("Waiting for readings")
-        status_label.setObjectName(
-            "resourceAlertsMetricStatus"
-        )
+        status_label.setObjectName("resourceAlertsMetricStatus")
 
         layout.addWidget(heading_label)
         layout.addWidget(value_label)
@@ -200,20 +201,25 @@ class ResourceAlerts(QWidget):
 
         return card, value_label, bar, status_label
 
-    def setup_timer(self):
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.update_resources)
-        self.timer.start(2000)
+    # ==========================================
+    # SETTINGS
+    # ==========================================
 
     def get_setting(self, key, default):
-        return self.settings_manager.get_setting(
-            "system", key, default
-        )
+        try:
+            return self.settings_manager.get_setting(
+                "system", key, default
+            )
+        except (AttributeError, TypeError):
+            return default
 
     def set_setting(self, key, value):
-        self.settings_manager.set_setting(
-            "system", key, value
-        )
+        try:
+            self.settings_manager.set_setting(
+                "system", key, value
+            )
+        except (AttributeError, TypeError):
+            pass
 
     def load_settings(self):
         enabled = self.get_setting(
@@ -236,8 +242,13 @@ class ResourceAlerts(QWidget):
                 defaults[key]
             )
 
+            try:
+                value = int(value)
+            except (TypeError, ValueError):
+                value = defaults[key]
+
             spin.blockSignals(True)
-            spin.setValue(int(value))
+            spin.setValue(value)
             spin.blockSignals(False)
 
     def save_settings(self, *args):
@@ -261,40 +272,71 @@ class ResourceAlerts(QWidget):
                 "Monitoring is active; automatic notifications are disabled."
             )
 
+    # ==========================================
+    # MONITORING
+    # ==========================================
+
+    def setup_timer(self):
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.update_resources)
+        self.timer.start(2000)
+
     def collect_usage(self):
         if psutil is None:
             return {}
 
-        disk_path = os.path.abspath(os.sep)
+        usage = {}
 
-        return {
-            "cpu": float(psutil.cpu_percent(interval=None)),
-            "memory": float(psutil.virtual_memory().percent),
-            "disk": float(
-                psutil.disk_usage(disk_path).percent
-            ),
-        }
+        try:
+            usage["cpu"] = float(
+                psutil.cpu_percent(interval=None)
+            )
+        except (OSError, RuntimeError):
+            usage["cpu"] = None
+
+        try:
+            usage["memory"] = float(
+                psutil.virtual_memory().percent
+            )
+        except (OSError, RuntimeError):
+            usage["memory"] = None
+
+        try:
+            usage["disk"] = float(
+                psutil.disk_usage(self.disk_path).percent
+            )
+        except (OSError, RuntimeError):
+            usage["disk"] = None
+
+        return usage
 
     def update_resources(self):
         if psutil is None:
             return
 
-        try:
-            usage = self.collect_usage()
-        except (OSError, RuntimeError, PermissionError) as error:
-            self.status_label.setText(
-                f"Unable to read system resources: {error}"
-            )
-            return
+        usage = self.collect_usage()
+        available = 0
 
-        for key, value in usage.items():
+        for key in ("cpu", "memory", "disk"):
+            value = usage.get(key)
             widgets = self.resource_cards[key]
+
+            if value is None:
+                widgets["value"].setText("N/A")
+                widgets["bar"].setValue(0)
+                widgets["status"].setText(
+                    "Resource information unavailable"
+                )
+                self.set_alert_level(widgets["status"], "unavailable")
+                continue
+
+            value = max(0.0, min(100.0, value))
+            available += 1
+
             threshold = self.threshold_inputs[key].value()
 
             widgets["value"].setText(f"{value:.1f}%")
-            widgets["bar"].setValue(
-                max(0, min(100, int(value)))
-            )
+            widgets["bar"].setValue(round(value))
 
             if value >= threshold:
                 widgets["status"].setText(
@@ -309,26 +351,32 @@ class ResourceAlerts(QWidget):
                 level = "caution"
 
             else:
-                widgets["status"].setText(
-                    "Operating normally"
-                )
+                widgets["status"].setText("Operating normally")
                 level = "normal"
 
-            widgets["status"].setProperty(
-                "alertLevel", level
-            )
-            widgets["status"].style().unpolish(
-                widgets["status"]
-            )
-            widgets["status"].style().polish(
-                widgets["status"]
-            )
-
+            self.set_alert_level(widgets["status"], level)
             self.check_alert(key, value, threshold)
 
-        self.status_label.setText(
-            f"Last updated: {datetime.now().strftime('%I:%M:%S %p')}"
-        )
+        timestamp = datetime.now().strftime("%I:%M:%S %p")
+
+        if available == 3:
+            self.status_label.setText(
+                f"Monitoring active | Last updated: {timestamp}"
+            )
+        else:
+            self.status_label.setText(
+                f"Some resource readings are unavailable | {timestamp}"
+            )
+
+    def set_alert_level(self, label, level):
+        label.setProperty("alertLevel", level)
+        label.style().unpolish(label)
+        label.style().polish(label)
+        label.update()
+
+    # ==========================================
+    # ALERT NOTIFICATIONS
+    # ==========================================
 
     def check_alert(self, key, value, threshold):
         if not self.enabled_checkbox.isChecked():
@@ -338,11 +386,11 @@ class ResourceAlerts(QWidget):
             self.last_alerts.pop(key, None)
             return
 
-        now = datetime.now()
+        now = time.monotonic()
         previous = self.last_alerts.get(key)
 
         if (
-            previous
+            previous is not None
             and now - previous < self.alert_cooldown
         ):
             return
@@ -353,15 +401,31 @@ class ResourceAlerts(QWidget):
             "disk": "System disk usage",
         }
 
-        self.notification_manager.add_notification(
-            title=f"{labels[key]} is high",
-            message=(
-                f"{labels[key]} has reached {value:.1f}%, "
-                f"which is at or above your {threshold}% "
-                "warning threshold."
-            ),
-            application="Resource Alerts",
-            category="System",
-        )
+        try:
+            self.notification_manager.add_notification(
+                title=f"{labels[key]} is high",
+                message=(
+                    f"{labels[key]} has reached {value:.1f}%, "
+                    f"which is at or above your {threshold}% "
+                    "warning threshold."
+                ),
+                application="Resource Alerts",
+                category="System",
+            )
 
-        self.last_alerts[key] = now
+            self.last_alerts[key] = now
+
+        except (AttributeError, RuntimeError, TypeError):
+            self.status_label.setText(
+                "Resource warning detected, but notification failed."
+            )
+
+    # ==========================================
+    # CLEANUP
+    # ==========================================
+
+    def closeEvent(self, event):
+        if hasattr(self, "timer"):
+            self.timer.stop()
+
+        super().closeEvent(event)
