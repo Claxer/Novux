@@ -1590,3 +1590,144 @@ QPushButton#quickSettingsRefresh:hover {
     background-color: #263B5A;
     border-color: #48DDF5;
 }
+
+
+/* ==========================================
+   NOVUX SYSTEM DIAGNOSTICS CENTER
+   ========================================== */
+
+QWidget#systemDiagnostics {
+    background-color: #080B14;
+    color: #E8EEFF;
+}
+
+QLabel#diagnosticsTitle {
+    color: #E8EEFF;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#diagnosticsSubtitle {
+    color: #8995B0;
+    font-size: 12px;
+}
+
+QFrame#diagnosticsSummary {
+    background-color: #131B2F;
+    border: 1px solid #304362;
+    border-radius: 12px;
+}
+
+QLabel#diagnosticsSectionTitle {
+    color: #48DDF5;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QLabel#diagnosticsSummaryValue {
+    color: #48DDF5;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+QLabel#diagnosticsSummaryDescription {
+    color: #8995B0;
+    font-size: 11px;
+}
+
+QFrame#diagnosticsCard {
+    background-color: #131B2F;
+    border: 1px solid #253450;
+    border-radius: 11px;
+}
+
+QFrame#diagnosticsCard[diagnosticStatus="healthy"] {
+    border: 1px solid #286B57;
+}
+
+QFrame#diagnosticsCard[diagnosticStatus="warning"] {
+    border: 1px solid #A87936;
+}
+
+QFrame#diagnosticsCard[diagnosticStatus="error"] {
+    border: 1px solid #793B4B;
+}
+
+QLabel#diagnosticsCardTitle {
+    color: #8995B0;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QLabel#diagnosticsCardStatus {
+    color: #48DDF5;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QLabel#diagnosticsCardStatus[diagnosticStatus="healthy"] {
+    color: #65E6B4;
+}
+
+QLabel#diagnosticsCardStatus[diagnosticStatus="warning"] {
+    color: #FFC66D;
+}
+
+QLabel#diagnosticsCardStatus[diagnosticStatus="error"] {
+    color: #FF7777;
+}
+
+QLabel#diagnosticsCardStatus[diagnosticStatus="unavailable"] {
+    color: #8995B0;
+}
+
+QLabel#diagnosticsCardDetails {
+    color: #B7C5DF;
+    font-size: 11px;
+}
+
+QPushButton#diagnosticsRunButton {
+    background-color: #173A55;
+    color: #48DDF5;
+    border: 1px solid #245C79;
+    border-radius: 7px;
+    padding: 9px 15px;
+    font-weight: bold;
+}
+
+QPushButton#diagnosticsRunButton:hover {
+    background-color: #263B5A;
+    border-color: #48DDF5;
+}
+
+QPushButton#diagnosticsRunButton:disabled {
+    background-color: #151E30;
+    color: #596780;
+    border-color: #202C42;
+}
+
+QProgressBar#diagnosticsProgress {
+    background-color: #080B14;
+    border: none;
+    border-radius: 5px;
+    min-height: 8px;
+    max-height: 8px;
+}
+
+QProgressBar#diagnosticsProgress::chunk {
+    background-color: #48DDF5;
+    border-radius: 5px;
+}
+
+QLabel#diagnosticsStatus,
+QLabel#diagnosticsLastCheck {
+    color: #8995B0;
+    font-size: 10px;
+}
+
+QScrollArea#diagnosticsScroll {
+    background-color: transparent;
+    border: none;
+}
