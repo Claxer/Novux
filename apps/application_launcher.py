@@ -106,6 +106,13 @@ class ApplicationLauncher(QWidget):
                 "app_id": "system_info"
             },
             {
+                "name": "System Diagnostics Center",
+                "description": "Run system health checks and review diagnostic results",
+                "icon": "✚",
+                "category": "System",
+                "app_id": "system_diagnostics"
+            },
+            {
                 "name": "Security Center",
                 "description": "Review Windows protection and firewall status",
                 "icon": "⛨",
