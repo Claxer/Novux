@@ -218,6 +218,12 @@ class UniversalSearch(QWidget):
             "icon": "ⓘ"
         },
         {
+            "name": "System Diagnostics Center",
+            "description": "Run system health checks and review diagnostic results",
+            "app_id": "system_diagnostics",
+            "icon": "✚"
+        },
+        {
             "name": "Security Center",
             "description": "Review Windows security information",
             "app_id": "security",
@@ -751,6 +757,7 @@ class UniversalSearch(QWidget):
             "files",
             "terminal",
             "monitor",
+            "system_diagnostics",
             "settings",
             "activity_center"
         ]
