@@ -1,10 +1,10 @@
-
-
 # Novux — Futuristic Desktop Environment
 
-Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14 and PySide6**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network monitoring, calendar scheduling, system cleanup, backup management, system resource alerts, system activity history, system diagnostics, and a customizable desktop appearance.
+Novux is a Python-based desktop environment designed to simulate a modern, futuristic operating system experience. Built using **Python 3.14, PySide6, and Java 25**, the project focuses on creating an interactive desktop interface with application windows, system monitoring, process management, file browsing, terminal access, system settings, notifications, system information, application launching, quick settings, power management, desktop widgets, universal search, storage analysis, startup management, security monitoring, network monitoring, calendar scheduling, system cleanup, backup management, system resource alerts, system activity history, system diagnostics, and a Java-powered backend engine.
 
-The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Network Monitor, Calendar and Scheduler, System Cleanup, Backup Manager, Backup History, Resource Alerts, Notes, Clipboard Manager, Task Manager, Performance History, Activity Manager, System Activity Center, and System Diagnostics Center.
+The project follows a **hybrid Python and Java architecture**. Python and PySide6 handle the desktop interface and existing applications, while Java 25 and Maven provide the foundation for backend services and future system-level functionality. The two environments communicate through a JSON Lines protocol using a managed Java process.
+
+The project is currently under active development. Its modules include the desktop interface, application window management, System Monitor, Process Manager, expanded File Manager, Terminal, System Settings, Appearance Manager, Notification Center, System Information, Application Launcher, Quick Settings, System Power Menu, Universal Search, Storage Analyzer, Startup Manager, Security Center, Network Manager, Network Monitor, Calendar and Scheduler, System Cleanup, Backup Manager, Backup History, Resource Alerts, Notes, Clipboard Manager, Task Manager, Performance History, Activity Manager, System Activity Center, System Diagnostics Center, and Java Engine.
 
 ## Implemented Features
 
@@ -45,6 +45,11 @@ The project is currently under active development. Its modules include the deskt
 - **Diagnostics Dock Shortcut** — Adds System Diagnostics Center to the application dock.
 - **Diagnostics Dashboard Access** — Provides access to System Diagnostics Center through the desktop dashboard quick-access area.
 - **Diagnostics Startup Mapping** — Registers the `system_diagnostics` application identifier in the desktop startup application mapping.
+- **Java Engine Integration** — Connects the Java backend engine to the main desktop environment.
+- **Java Engine Status Indicator** — Displays the Java engine connection and health status in the desktop top panel.
+- **Java Engine Startup Management** — Starts the Java backend automatically when the Novux desktop launches.
+- **Java Engine Shutdown Management** — Stops the Java process when the Novux desktop closes.
+- **Java Engine Health Monitoring** — Sends periodic health-check requests to verify backend availability.
 - **Application Activity Tracking** — Records application opening and closing events through the desktop application management system.
 - **Notification Activity Integration** — Connects the Notification Manager to the Activity Manager so notification events can be recorded in the activity history.
 - **Expanded Application Registration** — Maintains application identifiers and their corresponding application windows for the expanded collection of built-in applications.
@@ -594,16 +599,84 @@ The project is currently under active development. Its modules include the deskt
 - **Task Statistics** — Displays task-related summary information.
 - **Local Persistence** — Stores task data in `data/tasks.json`.
 
+### Java Backend Engine
+
+Novux introduces a Java backend engine alongside its existing Python desktop environment. The hybrid architecture is designed to keep the graphical interface and existing desktop applications in Python while gradually moving selected backend responsibilities into Java.
+
+#### Java Engine Foundation
+
+- **Java 25** — Uses Java 25 as the backend development platform.
+- **Maven Project** — Uses Maven to manage the Java engine project, dependencies, compilation, and packaging.
+- **Engine Entry Point** — Implements `com.novux.Main` as the main Java engine entry point.
+- **Command Handler** — Uses `EngineCommandHandler` to process incoming backend requests.
+- **Response Structure** — Uses `EngineResponse` to produce structured JSON responses.
+- **JSON Processing** — Uses Jackson Databind to serialize and deserialize JSON messages.
+- **Executable JAR** — Packages the backend into a runnable JAR using the Maven Shade Plugin.
+- **Version Information** — Provides engine name, version, Java version, and operating-system information.
+- **Ping Command** — Supports a `ping` command to verify that the Java engine can receive and respond to requests.
+- **Health Check Command** — Supports a `health_check` command that reports engine health and runtime information.
+- **Version Command** — Supports a `version` command for retrieving backend version information.
+- **JSON Lines Protocol** — Processes one JSON request per input line and returns one JSON response per output line.
+- **Standard Output Protocol** — Keeps structured JSON responses on standard output.
+- **Standard Error Logging** — Sends engine startup and shutdown messages to standard error to avoid interfering with JSON communication.
+
+#### Python–Java Integration
+
+- **Java Engine Manager** — Introduces `core/java_engine_manager.py` to manage the Java backend from Python.
+- **PySide6 QProcess** — Uses `QProcess` to start and manage the Java engine as a separate process.
+- **Automatic Engine Startup** — Starts the Java engine from the Novux desktop application.
+- **Process State Monitoring** — Checks whether the Java backend process is running before sending requests.
+- **JSON Request Serialization** — Converts Python requests into JSON messages before sending them to Java.
+- **Request Identifiers** — Assigns unique request IDs to distinguish individual backend requests.
+- **JSON Lines Communication** — Sends requests through the Java process input channel and reads responses from its output channel.
+- **Response Parsing** — Parses incoming JSON responses and emits them through a PySide6 signal.
+- **Buffered Output Processing** — Buffers standard output and processes complete JSON response lines.
+- **Error Handling** — Handles missing JAR files, failed process startup, invalid responses, and request serialization errors.
+- **Standard Error Handling** — Reads Java engine error output separately from structured responses.
+- **Engine Lifecycle Signals** — Provides signals for engine startup, shutdown, response reception, and errors.
+- **Graceful Shutdown** — Closes the Java process input channel to allow the engine to finish cleanly.
+- **Python Package Integration** — Exposes `JavaEngineManager` through `core/__init__.py`.
+
+#### Desktop Java Integration
+
+- **Desktop Engine Initialization** — Creates a Java Engine Manager instance in the main Novux desktop.
+- **Automatic Startup Integration** — Starts the Java engine during desktop initialization.
+- **Java Engine Status Display** — Adds a Java engine status indicator to the desktop top panel.
+- **Connection Status** — Displays whether the Java engine is starting, connected, healthy, offline, or reporting an error.
+- **Periodic Health Checks** — Sends health-check requests periodically while the desktop is running.
+- **Health Response Handling** — Updates the displayed engine status based on responses from the Java backend.
+- **Desktop Shutdown Integration** — Stops the Java health-check timer and requests a graceful engine shutdown when Novux closes.
+- **Process Cleanup** — Waits for the Java process to stop and provides a termination fallback if it does not exit within the configured shutdown period.
+
+#### Java Engine Testing
+
+- **Maven Build Verification** — Successfully builds the Java engine using `mvn clean package`.
+- **JAR Execution Test** — Successfully starts the packaged Java engine using the Java command.
+- **Manual Protocol Test** — Tests the `ping`, `health_check`, and `version` commands through JSON Lines input.
+- **Python Connection Test** — Uses `test_java_engine.py` to verify communication between Python and Java.
+- **Request and Response Verification** — Confirms that Python can send JSON requests and receive structured Java responses.
+- **Desktop Runtime Verification** — Confirms that the Novux desktop launches with the Java engine integrated.
+- **Engine Health Indicator Verification** — Confirms that the desktop top panel reports the Java engine as connected and healthy.
+
+*Note: The Java backend currently provides its foundation, command handling, protocol communication, process management, and health monitoring. System information services, diagnostics services, logging services, and additional backend responsibilities are planned for subsequent development stages. The Java engine does not yet replace the existing Python system utilities.*
+
 ## Technologies Used
 
-- **Python 3.14** — Main programming language.
+- **Python 3.14** — Main programming language for the desktop environment and existing applications.
+- **Java 25** — Backend programming language for the Novux Java Engine.
 - **PySide6** — Desktop application framework.
 - **Qt Style Sheets (QSS)** — Interface styling and customization.
 - **psutil** — System monitoring, process management, network counters, disk information, and resource usage alerts.
 - **QThread** — Background file searching, storage scanning, cleanup scanning, backup processing, and System Diagnostics checks.
+- **QProcess** — Manages the Java backend process and enables communication between Python and Java.
+- **Maven** — Java project build and dependency management.
+- **Jackson Databind** — JSON serialization and deserialization for Java engine communication.
+- **JSON Lines** — Request and response protocol between the Python desktop and Java backend.
+- **Maven Shade Plugin** — Packages the Java engine and its dependencies into an executable JAR.
+- **Java Standard Library** — Provides Java process input/output handling, operating-system information, and backend functionality.
 - **heapq** — Maintains the largest-file list efficiently during Storage Analyzer scans.
 - **time and process metadata** — Supports elapsed-time calculations and process identity checks where required.
-- **QTimer** — Periodic updates for system and network information, performance history, and resource monitoring.
+- **QTimer** — Periodic updates for system and network information, performance history, resource monitoring, and Java engine health checks.
 - **QObject Signals** — Communicates changes between application managers and interface components.
 - **PowerShell** — Retrieves selected Microsoft Defender and Windows Firewall information and requests Defender Quick Scans.
 - **platform, socket, time, and os** — Provide operating-system details, network connectivity checks, uptime calculations, and drive inspection for System Diagnostics.
@@ -612,7 +685,6 @@ The project is currently under active development. Its modules include the deskt
 - **JSON** — Local settings, launcher preferences, notes, clipboard history, tasks, calendar events, activity history, notifications, and other application data storage.
 - **ZIP Archives (`zipfile`)** — Used by Backup Manager to create and Backup History to inspect local compressed backups.
 - **os and pathlib** — File-system and directory operations.
-- **heapq** — Efficiently tracks the largest files during storage scans.
 - **Visual Studio Code** — Development environment.
 
 ## Project Structure
@@ -620,7 +692,8 @@ The project is currently under active development. Its modules include the deskt
 ```text
 Novux/
 ├── main.py
-├── desktop.py
+├── desktop/
+│   └── desktop.py
 ├── apps/
 │   ├── __init__.py
 │   ├── application_launcher.py
@@ -662,6 +735,23 @@ Novux/
 │       ├── file_properties.py
 │       ├── file_context_menu.py
 │       └── file_search.py
+├── core/
+│   ├── __init__.py
+│   └── java_engine_manager.py
+├── java-engine/
+│   ├── pom.xml
+│   ├── src/
+│   │   └── main/
+│   │       └── java/
+│   │           └── com/
+│   │               └── novux/
+│   │                   ├── Main.java
+│   │                   ├── core/
+│   │                   │   └── EngineCommandHandler.java
+│   │                   └── protocol/
+│   │                       └── EngineResponse.java
+│   └── target/
+│       └── novux-java-engine-1.0.0.jar
 ├── resources/
 │   ├── styles.qss
 │   └── settings_styles.qss
@@ -673,11 +763,12 @@ Novux/
 │   ├── activity_history.json
 │   └── application data files
 ├── backups/
+├── test_java_engine.py
 ├── requirements.txt
 └── README.md
 ```
 
-*The project structure above represents the main modules and directories. Some filenames and folders may differ depending on the current project version. The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. The `backups/` directory is used by Backup Manager to store local ZIP archives and by Backup History to inspect and manage those archives.*
+*The project structure above represents the main modules and directories. Some filenames and folders may differ depending on the current project version. The `data/` directory and its JSON files are generated automatically by the relevant Novux managers when they initialize and save application data. The `backups/` directory is used by Backup Manager to store local ZIP archives and by Backup History to inspect and manage those archives. The Java engine's `target/` directory is generated by Maven when the project is built and contains the packaged executable JAR.*
 
 ## Installation and Setup
 
@@ -707,17 +798,56 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 5. Install Dependencies
+### 5. Install Python Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Run Novux
+### 6. Verify Java Installation
 
-```bash
+Novux's Java backend requires Java 25 or a compatible Java runtime.
+
+```powershell
+java -version
+```
+
+### 7. Verify Maven Installation
+
+Maven is required to build the Java backend.
+
+```powershell
+mvn -version
+```
+
+### 8. Build the Java Engine
+
+From the Novux project root:
+
+```powershell
+cd .\java-engine
+mvn clean package
+```
+
+After a successful build, the executable JAR is generated at:
+
+```text
+java-engine/target/novux-java-engine-1.0.0.jar
+```
+
+Return to the project root:
+
+```powershell
+cd ..
+```
+
+### 9. Run Novux
+
+```powershell
 python main.py
 ```
+
+*Note: The Java engine is started automatically by the Novux desktop after the Java integration has been initialized. The executable JAR must exist before the desktop can launch the backend successfully.*
 
 ## Development Progress
 
@@ -952,6 +1082,33 @@ python main.py
 | Activity Center Launcher Integration | Implemented in Code |
 | Activity Center Universal Search Integration | Implemented in Code |
 | Activity Center Runtime Testing | Pending |
+| Java Engine Maven Project | Completed |
+| Java Engine Main Entry Point | Implemented |
+| Java Engine Command Handler | Implemented |
+| Java Engine Response Structure | Implemented |
+| Java Engine JSON Lines Protocol | Implemented |
+| Java Engine Jackson Integration | Implemented |
+| Java Engine Ping Command | Tested |
+| Java Engine Health Check Command | Tested |
+| Java Engine Version Command | Tested |
+| Java Engine Maven Packaging | Completed |
+| Java Engine Executable JAR | Built |
+| Python Java Engine Manager | Implemented |
+| Python QProcess Integration | Implemented |
+| Python JSON Request Serialization | Implemented |
+| Python Java Response Parsing | Implemented |
+| Python Java Connection Test | Passed |
+| Java Engine Desktop Integration | Implemented |
+| Java Engine Top Panel Status Indicator | Implemented |
+| Java Engine Automatic Startup | Implemented |
+| Java Engine Periodic Health Monitoring | Implemented |
+| Java Engine Graceful Shutdown | Implemented in Code |
+| Java Engine Desktop Runtime Test | Passed |
+| Java Engine Health Indicator Verification | Passed |
+| Java System Information Service | Planned |
+| Java System Diagnostics Service | Planned |
+| Java Logging Service | Planned |
+| Java Background Service Management | Planned |
 | Expanded Desktop QSS Styling | Implemented in Code |
 | Appearance Runtime Testing | Pending |
 
@@ -1031,6 +1188,65 @@ Backup History complements Backup Manager by providing a separate interface for 
 
 Novux also includes productivity applications such as Notes, Clipboard Manager, and Task Manager. Notes provides local note creation, editing, searching, and deletion with JSON persistence. Clipboard Manager maintains a limited local history of copied text and provides capture controls and entry management. Task Manager supports task creation, editing, deletion, priority levels, due dates, completion tracking, filtering, and search. These applications use local data files to preserve their information between sessions.
 
+### Hybrid Python and Java Architecture
+
+Novux has begun transitioning from a Python-only desktop application into a hybrid Python and Java architecture. This approach preserves the existing Python desktop environment while introducing a separate Java backend for future core system services.
+
+Python remains responsible for the PySide6 graphical interface, desktop window management, and the existing application modules. Java 25 provides a separate backend process that can receive commands and return structured responses.
+
+The Java engine is organized as a Maven project under `java-engine/`. Its initial implementation includes a main entry point, command handler, and response helper. Jackson Databind is used for JSON processing, while the Maven Shade Plugin packages the application and its dependencies into an executable JAR.
+
+Communication between Python and Java uses a JSON Lines protocol. Each request is sent as a JSON object on a separate line, and each response is returned as a JSON object on a separate line. The protocol uses request identifiers so that responses can be associated with their originating requests.
+
+The Python integration is handled by `core/java_engine_manager.py`. It uses PySide6 `QProcess` to start the Java engine, send JSON requests, read responses, and monitor process errors. Standard output is reserved for structured JSON responses, while standard error is handled separately for engine messages.
+
+The main desktop initializes the Java Engine Manager and starts the backend during application startup. A Java engine status indicator is displayed in the top panel. The desktop periodically sends health-check requests and updates the status according to the responses received. When Novux closes, the desktop requests a graceful shutdown of the Java process and waits for it to stop.
+
+The initial Java engine supports `ping`, `health_check`, and `version` commands. These commands have been tested manually and through the Python integration test script. The Python–Java connection test passed, and the desktop was confirmed to launch with the Java engine status reporting a healthy connection.
+
+The initial Java integration establishes the communication and process-management foundation. It does not yet replace the existing Python implementations of System Monitor, System Information, System Diagnostics, or other desktop utilities. The next development stage will gradually introduce Java-based core services and connect them to the existing Python interface.
+
+### Java Backend Development Roadmap
+
+The Java backend will be expanded gradually while maintaining compatibility with the existing Novux desktop.
+
+**Stage 1 — Java Engine Foundation**
+- Create the Maven project.
+- Configure Java 25.
+- Implement the Java engine entry point.
+- Implement JSON request and response handling.
+- Add initial commands for ping, health checking, and version information.
+- Build the executable JAR.
+
+**Stage 2 — Python Integration**
+- Create the Python Java Engine Manager.
+- Start the Java process through `QProcess`.
+- Implement JSON Lines communication.
+- Parse responses and handle errors.
+- Verify Python–Java communication through a test script.
+
+**Stage 3 — Desktop Integration**
+- Initialize the Java engine from the main desktop.
+- Display Java engine status in the top panel.
+- Add periodic health monitoring.
+- Handle engine startup and shutdown with the desktop lifecycle.
+
+**Stage 4 — Java Core Services**
+- Introduce a Java System Information Service.
+- Expand the command handler to support additional backend operations.
+- Connect Java system information requests to the Python desktop.
+- Begin moving selected system information and diagnostic responsibilities into Java.
+- Introduce centralized backend logging and service management.
+
+**Stage 5 — Advanced Backend Expansion**
+- Expand system diagnostics.
+- Introduce additional background service management.
+- Investigate update management and package management functionality.
+- Expand hardware information capabilities.
+- Improve backend security, error handling, and process reliability.
+
+*Note: These roadmap items describe planned development. They should not be treated as completed features until their implementations and tests are finished.*
+
 The desktop has been updated to accommodate the expanded application list. The latest desktop changes update application registration, application identifiers, startup application mapping, and integration with the desktop window management system. Existing application windows can be reused through their identifiers, and selected applications are opened through the centralized desktop application-opening mechanism.
 
 The latest desktop update also integrates System Resource Alerts. It registers the application and provides access through the desktop shortcut, dock, and dashboard, and includes the application in the startup application mapping. The Resource Alerts module uses the existing Settings Manager and Notification Manager rather than introducing separate settings and notification systems.
@@ -1039,11 +1255,14 @@ The latest desktop update also integrates System Activity Center. It initializes
 
 The Application Launcher has been updated to include the expanded collection of Novux applications, including System Activity Center. It uses application identifiers that correspond to the desktop's registered application entries. Application selections are passed to the desktop using those identifiers, allowing the desktop to handle application creation and window management.
 
-Universal Search has also been updated to include System Activity Center in its searchable application list. It continues to provide application, file, folder, and supported settings search through the desktop interface. File searching uses a background worker to help keep the interface responsive.
+Universal Search has also been updated to include System Activity Center in its searchable application list. It continues to provide application, file, folder, and supported settings search through the desktop interface. File searching uses a background worker to help keep the desktop responsive.
 
 The stylesheet has been expanded with additional styling rules for the Application Launcher, Universal Search, and newer application modules. These additions follow the existing Novux dark interface, using navy backgrounds, cyan accents, and consistent application controls. Some selectors may require adjustment to match the actual object names used by individual modules.
 
-Novux remains under active development, with further work focused on integrating new desktop features, testing existing modules, improving application interactions, refining the visual design, and expanding the functionality of the desktop environment.
+The Java engine has now been integrated into the Novux desktop. The Java backend is built through Maven and packaged as an executable JAR. The Python Java Engine Manager starts and manages the process through `QProcess`, communicates using JSON Lines, and handles responses and process errors. The desktop includes a Java engine status indicator and periodic health checks. The Python–Java connection test passed, and the desktop was confirmed to display the engine as healthy.
+
+Novux remains under active development, with further work focused on integrating new desktop features, expanding Java backend services, testing existing modules, improving application interactions, refining the visual design, and expanding the functionality of the desktop environment.
+
+**Current verified Java milestone:** Java engine foundation, Maven packaging, JSON Lines communication, Python integration, desktop integration, and engine health monitoring have been completed and tested. Java System Information Service and additional backend services remain planned for the next development stage.
 
 **Runtime testing is still required for the latest Activity Manager, Notification Manager, System Activity Center, System Diagnostics Center, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
-
