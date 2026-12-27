@@ -50,6 +50,7 @@ The project is currently under active development. Its modules include the deskt
 - **Java Engine Startup Management** — Starts the Java backend automatically when the Novux desktop launches.
 - **Java Engine Shutdown Management** — Stops the Java process when the Novux desktop closes.
 - **Java Engine Health Monitoring** — Sends periodic health-check requests to verify backend availability.
+- **Java System Information Integration** — Connects the Java backend's system information command to the existing System Information application.
 - **Application Activity Tracking** — Records application opening and closing events through the desktop application management system.
 - **Notification Activity Integration** — Connects the Notification Manager to the Activity Manager so notification events can be recorded in the activity history.
 - **Expanded Application Registration** — Maintains application identifiers and their corresponding application windows for the expanded collection of built-in applications.
@@ -377,15 +378,30 @@ The project is currently under active development. Its modules include the deskt
 ### System Information
 
 - **System Information Interface** — Provides a dedicated application for viewing computer information.
-- **Operating System Details** — Displays operating system and version information.
-- **Processor Information** — Shows processor details and available CPU cores.
-- **Memory Information** — Displays RAM information and usage.
-- **Storage Information** — Provides information about system storage.
-- **Network Information** — Displays available network interfaces and IP information.
+- **Operating System Details** — Displays the operating system name, version, release, and architecture.
+- **Processor Information** — Shows processor details, physical and logical CPU core counts, current CPU utilization, and current processor frequency when available.
+- **Memory Information** — Displays physical RAM information, including total, used, available memory, and usage percentage.
+- **Storage Information** — Provides information about the system drive, including total capacity, used space, available free space, and storage utilization.
+- **Network Information** — Displays the computer hostname, available local IPv4 addresses, and active network interfaces.
 - **Device Information** — Shows the computer hostname and Python version.
-- **System Uptime** — Displays how long the system has been running.
-- **Refresh Information** — Allows users to refresh displayed system information.
-- **Copy System Report** — Provides an option to copy the system information report.
+- **System Uptime** — Displays the system's last boot time and how long the system has been running.
+- **Java Engine Information** — Adds a dedicated section for information retrieved from the Novux Java backend.
+- **Java Engine Connection Status** — Displays whether the Java Engine is connected, offline, or unavailable when requesting backend information.
+- **Java Engine Version** — Displays the Java engine name and engine version.
+- **Java Runtime Information** — Displays the installed Java version, runtime version, and Java vendor reported by the backend.
+- **Java Operating System Information** — Displays the operating-system name, version, and architecture reported by Java.
+- **Java Processor Information** — Displays the number of processors available to the Java runtime.
+- **JVM Memory Information** — Displays Java Virtual Machine memory usage and maximum memory allocation in megabytes.
+- **Java Engine Uptime** — Displays how long the Java engine process has been running.
+- **System Load Average** — Displays the system load average when supported by the operating system. Unsupported values are presented as unavailable.
+- **Python–Java Request Integration** — Sends a `system_info` request through the existing Java Engine Manager instead of starting a separate Java process.
+- **Request Identification** — Uses a unique request identifier to associate the Java response with the corresponding System Information request.
+- **Java Response Handling** — Receives Java engine responses through the manager's response signal and updates the Java Engine information section when the matching response succeeds.
+- **Refresh Information** — Allows users to refresh the displayed Python and Java system information.
+- **Copy System Report** — Provides an option to copy the system information report, including the Java Engine section.
+- **Desktop Java Integration** — Passes the existing Java Engine Manager to the System Information application through the desktop application-opening system.
+
+*Note: The MEMORY section reports the computer's physical RAM through `psutil`. JVM Memory reports memory allocated to and used by the Java process; it is not the same as the computer's physical RAM. System load average may be unsupported on Windows and is displayed as unavailable when the Java runtime does not provide a supported value. The Java `system_info` command and Python–Java request handling have been tested. The integrated System Information screen still requires runtime verification.*
 
 ### Desktop Widget Center
 
@@ -616,6 +632,11 @@ Novux introduces a Java backend engine alongside its existing Python desktop env
 - **Ping Command** — Supports a `ping` command to verify that the Java engine can receive and respond to requests.
 - **Health Check Command** — Supports a `health_check` command that reports engine health and runtime information.
 - **Version Command** — Supports a `version` command for retrieving backend version information.
+- **System Information Command** — Supports a `system_info` command for retrieving operating-system, Java runtime, processor, JVM memory, uptime, and system load information.
+- **System Information Response** — Returns structured information including engine name, engine version, operating-system name and version, architecture, Java version, runtime version, vendor, available processors, JVM memory usage, maximum JVM memory, uptime, and system load average.
+- **JVM Memory Monitoring** — Retrieves Java Virtual Machine memory information through the Java runtime management interface.
+- **Operating System Information** — Uses Java runtime system properties to retrieve operating-system and architecture information.
+- **Runtime Information** — Retrieves Java runtime and vendor details from the Java environment.
 - **JSON Lines Protocol** — Processes one JSON request per input line and returns one JSON response per output line.
 - **Standard Output Protocol** — Keeps structured JSON responses on standard output.
 - **Standard Error Logging** — Sends engine startup and shutdown messages to standard error to avoid interfering with JSON communication.
@@ -636,6 +657,9 @@ Novux introduces a Java backend engine alongside its existing Python desktop env
 - **Engine Lifecycle Signals** — Provides signals for engine startup, shutdown, response reception, and errors.
 - **Graceful Shutdown** — Closes the Java process input channel to allow the engine to finish cleanly.
 - **Python Package Integration** — Exposes `JavaEngineManager` through `core/__init__.py`.
+- **System Information Requests** — Allows Python applications to request Java system information through the existing Java Engine Manager.
+- **System Information Response Routing** — Uses the manager's response signal to deliver Java responses to connected application components.
+- **Request ID Matching** — Uses unique request identifiers to prevent unrelated Java responses from being treated as the requested system information result.
 
 #### Desktop Java Integration
 
@@ -647,18 +671,23 @@ Novux introduces a Java backend engine alongside its existing Python desktop env
 - **Health Response Handling** — Updates the displayed engine status based on responses from the Java backend.
 - **Desktop Shutdown Integration** — Stops the Java health-check timer and requests a graceful engine shutdown when Novux closes.
 - **Process Cleanup** — Waits for the Java process to stop and provides a termination fallback if it does not exit within the configured shutdown period.
+- **System Information Application Integration** — Passes the existing Java Engine Manager to the System Information application when it is opened from the desktop.
+- **Shared Java Process** — Uses the Java engine process already managed by the desktop instead of launching an additional backend process for System Information.
 
 #### Java Engine Testing
 
 - **Maven Build Verification** — Successfully builds the Java engine using `mvn clean package`.
 - **JAR Execution Test** — Successfully starts the packaged Java engine using the Java command.
-- **Manual Protocol Test** — Tests the `ping`, `health_check`, and `version` commands through JSON Lines input.
+- **Manual Protocol Test** — Tests the `ping`, `health_check`, `version`, and `system_info` commands through JSON Lines input.
+- **System Information Command Test** — Confirms that the Java engine returns operating-system, architecture, Java runtime, processor, JVM memory, uptime, and system load information.
 - **Python Connection Test** — Uses `test_java_engine.py` to verify communication between Python and Java.
 - **Request and Response Verification** — Confirms that Python can send JSON requests and receive structured Java responses.
+- **Four-Command Integration Test** — Successfully tests `ping`, `health_check`, `version`, and `system_info` through the Python Java Engine Manager.
 - **Desktop Runtime Verification** — Confirms that the Novux desktop launches with the Java engine integrated.
 - **Engine Health Indicator Verification** — Confirms that the desktop top panel reports the Java engine as connected and healthy.
+- **System Information Application Integration** — Implements the connection between the System Information application and the existing Java Engine Manager. Separate runtime verification of the updated application interface is still required.
 
-*Note: The Java backend currently provides its foundation, command handling, protocol communication, process management, and health monitoring. System information services, diagnostics services, logging services, and additional backend responsibilities are planned for subsequent development stages. The Java engine does not yet replace the existing Python system utilities.*
+*Note: The Java backend currently provides its foundation, command handling, protocol communication, process management, health monitoring, and a system information command. The Python System Information application continues to provide its own operating-system and hardware information through Python libraries while requesting additional JVM and runtime information from Java. The Java engine does not yet replace the existing Python system utilities. Diagnostics services, logging services, and additional backend responsibilities remain under development.*
 
 ## Technologies Used
 
@@ -676,6 +705,7 @@ Novux introduces a Java backend engine alongside its existing Python desktop env
 - **Java Standard Library** — Provides Java process input/output handling, operating-system information, and backend functionality.
 - **heapq** — Maintains the largest-file list efficiently during Storage Analyzer scans.
 - **time and process metadata** — Supports elapsed-time calculations and process identity checks where required.
+- **uuid** — Generates unique request identifiers for Python–Java communication and System Information requests.
 - **QTimer** — Periodic updates for system and network information, performance history, resource monitoring, and Java engine health checks.
 - **QObject Signals** — Communicates changes between application managers and interface components.
 - **PowerShell** — Retrieves selected Microsoft Defender and Windows Firewall information and requests Defender Quick Scans.
@@ -972,8 +1002,24 @@ python main.py
 | Notification History Limit | Implemented in Code |
 | Notification Activity Integration | Implemented in Code |
 | Notification Runtime Testing | Pending |
-| System Information | Initial Implementation |
-| System Information Desktop Integration | Implemented in Code |
+| System Information | Updated in Code |
+| System Information Desktop Integration | Updated in Code |
+| System Information Operating System Details | Implemented in Code |
+| System Information Processor Details | Implemented in Code |
+| System Information Physical Memory Details | Implemented in Code |
+| System Information Storage Details | Implemented in Code |
+| System Information Network Details | Implemented in Code |
+| System Information Runtime Details | Implemented in Code |
+| System Information Java Engine Section | Implemented in Code |
+| System Information Java Backend Request | Implemented in Code |
+| System Information Java Response Handling | Implemented in Code |
+| System Information Request ID Matching | Implemented in Code |
+| System Information Java Engine Version Display | Implemented in Code |
+| System Information JVM Memory Display | Implemented in Code |
+| System Information Java Runtime Display | Implemented in Code |
+| System Information Java Uptime Display | Implemented in Code |
+| System Information Copy Report Integration | Implemented in Code |
+| System Information Updated Runtime Testing | Pending |
 | Desktop Widget Center Module | Added in Code |
 | Desktop Widget Desktop Integration | Pending |
 | Desktop Widget Runtime Testing | Pending |
@@ -1091,6 +1137,10 @@ python main.py
 | Java Engine Ping Command | Tested |
 | Java Engine Health Check Command | Tested |
 | Java Engine Version Command | Tested |
+| Java Engine System Information Command | Implemented and Tested |
+| Java Engine System Information Response | Implemented and Tested |
+| Java Engine JVM Memory Information | Implemented and Tested |
+| Java Engine Runtime Information | Implemented and Tested |
 | Java Engine Maven Packaging | Completed |
 | Java Engine Executable JAR | Built |
 | Python Java Engine Manager | Implemented |
@@ -1098,6 +1148,7 @@ python main.py
 | Python JSON Request Serialization | Implemented |
 | Python Java Response Parsing | Implemented |
 | Python Java Connection Test | Passed |
+| Python Java System Information Request Test | Passed |
 | Java Engine Desktop Integration | Implemented |
 | Java Engine Top Panel Status Indicator | Implemented |
 | Java Engine Automatic Startup | Implemented |
@@ -1105,7 +1156,8 @@ python main.py
 | Java Engine Graceful Shutdown | Implemented in Code |
 | Java Engine Desktop Runtime Test | Passed |
 | Java Engine Health Indicator Verification | Passed |
-| Java System Information Service | Planned |
+| System Information Java Engine Integration | Implemented in Code |
+| System Information Java Engine Runtime Verification | Pending |
 | Java System Diagnostics Service | Planned |
 | Java Logging Service | Planned |
 | Java Background Service Management | Planned |
@@ -1150,7 +1202,13 @@ System Activity Center is integrated into the main desktop environment through i
 
 The current implementation focuses on Novux application and notification activity. Recording every system event, including all Windows events and additional resource monitoring events, remains outside the current implementation. Runtime testing is still required to verify activity recording, JSON persistence, filtering, notification integration, and desktop integration.
 
-The System Information application expands Novux's system utilities by presenting operating system, processor, memory, storage, network, device, and uptime information. It also includes options to refresh the displayed information and copy a system report.
+The System Information application has been expanded to combine information retrieved through Python with additional information supplied by the Novux Java Engine. Its existing operating-system, processor, physical memory, storage, network, device, and system uptime sections remain available. The application also includes refresh and Copy Report controls.
+
+The new Java Engine section requests information from the existing Java backend through the Java Engine Manager already initialized by the desktop. It displays the engine name and version, operating-system details, architecture, Java version, runtime version, vendor, available processor count, JVM memory usage, maximum JVM memory, Java engine uptime, and system load average when supported.
+
+The Java response is associated with the original request using a unique request identifier. This helps ensure that the System Information application only processes the response intended for its current request. The Java Engine section is also included in the copied system report.
+
+The physical RAM information continues to come from the Python `psutil` implementation. JVM memory information represents the memory used by the Java Virtual Machine and should not be interpreted as the computer's total physical RAM. Some Java runtime information, such as system load average, may not be supported on Windows. The Java `system_info` command and Python–Java communication have passed their integration tests. Runtime verification of the updated System Information application interface remains pending.
 
 The System Power Menu adds a dedicated power interface accessible from the desktop's top panel. It provides options for simulated locking and sleep behavior, restarting Novux, and shutting down the Novux application. Confirmation dialogs are included for restart and shutdown actions. These features are designed to manage the Novux application and do not directly control Windows power states.
 
@@ -1202,9 +1260,11 @@ The Python integration is handled by `core/java_engine_manager.py`. It uses PySi
 
 The main desktop initializes the Java Engine Manager and starts the backend during application startup. A Java engine status indicator is displayed in the top panel. The desktop periodically sends health-check requests and updates the status according to the responses received. When Novux closes, the desktop requests a graceful shutdown of the Java process and waits for it to stop.
 
-The initial Java engine supports `ping`, `health_check`, and `version` commands. These commands have been tested manually and through the Python integration test script. The Python–Java connection test passed, and the desktop was confirmed to launch with the Java engine status reporting a healthy connection.
+The initial Java engine supports `ping`, `health_check`, `version`, and `system_info` commands. These commands have been tested manually and through the Python integration test script. The Python–Java connection test passed, and the desktop was confirmed to launch with the Java engine status reporting a healthy connection.
 
-The initial Java integration establishes the communication and process-management foundation. It does not yet replace the existing Python implementations of System Monitor, System Information, System Diagnostics, or other desktop utilities. The next development stage will gradually introduce Java-based core services and connect them to the existing Python interface.
+The `system_info` command expands the Java engine beyond basic connection and version checks. It retrieves information about the operating system, Java runtime, processor availability, JVM memory, engine uptime, and system load average when supported. The Python System Information application can request this information through the Java Engine Manager and display it alongside the existing Python system information.
+
+The initial Java integration establishes the communication and process-management foundation. It does not yet replace the existing Python implementations of System Monitor, System Information, System Diagnostics, or other desktop utilities. The next development stage will gradually introduce additional Java-based core services and connect them to the existing Python interface.
 
 ### Java Backend Development Roadmap
 
@@ -1232,9 +1292,10 @@ The Java backend will be expanded gradually while maintaining compatibility with
 - Handle engine startup and shutdown with the desktop lifecycle.
 
 **Stage 4 — Java Core Services**
-- Introduce a Java System Information Service.
-- Expand the command handler to support additional backend operations.
+- Expand the Java command handler to support additional backend operations.
+- Implement the Java `system_info` command.
 - Connect Java system information requests to the Python desktop.
+- Display Java runtime and JVM information in the existing System Information application.
 - Begin moving selected system information and diagnostic responsibilities into Java.
 - Introduce centralized backend logging and service management.
 
@@ -1261,8 +1322,10 @@ The stylesheet has been expanded with additional styling rules for the Applicati
 
 The Java engine has now been integrated into the Novux desktop. The Java backend is built through Maven and packaged as an executable JAR. The Python Java Engine Manager starts and manages the process through `QProcess`, communicates using JSON Lines, and handles responses and process errors. The desktop includes a Java engine status indicator and periodic health checks. The Python–Java connection test passed, and the desktop was confirmed to display the engine as healthy.
 
+The Java engine has also been expanded with a `system_info` command. The command returns operating-system details, Java runtime information, processor availability, JVM memory statistics, engine uptime, and system load average when supported. The command was tested through the Java engine and the Python integration test script alongside the existing `ping`, `health_check`, and `version` commands.
+
+The System Information application has been updated in code to receive the existing Java Engine Manager from the desktop. It requests Java system information using the shared backend process, matches the response through its request identifier, and displays the returned information in a dedicated Java Engine section. The Copy Report functionality has also been extended to include this section. Separate runtime verification of the updated System Information interface remains pending.
+
 Novux remains under active development, with further work focused on integrating new desktop features, expanding Java backend services, testing existing modules, improving application interactions, refining the visual design, and expanding the functionality of the desktop environment.
 
-**Current verified Java milestone:** Java engine foundation, Maven packaging, JSON Lines communication, Python integration, desktop integration, and engine health monitoring have been completed and tested. Java System Information Service and additional backend services remain planned for the next development stage.
-
-**Runtime testing is still required for the latest Activity Manager, Notification Manager, System Activity Center, System Diagnostics Center, Application Launcher, Universal Search, Desktop, and new module stylesheet changes.**
+**Current verified Java milestone:** Java engine foundation, Maven packaging, JSON Lines communication, Python integration, desktop integration, engine health monitoring, and the Java `system_info` command have been implemented and tested. The updated System Information application integration has been implemented in code and still requires runtime verification. Additional backend services remain part of the ongoing development roadmap.
