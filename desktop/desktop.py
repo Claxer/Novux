@@ -69,6 +69,8 @@ from apps.backup_history import BackupHistory
 from apps.activity_manager import ActivityManager
 from apps.activity_center import ActivityCenter
 
+from core.java_engine_manager import JavaEngineManager
+
 
 class NovuxDesktop(QWidget):
 
@@ -100,6 +102,12 @@ class NovuxDesktop(QWidget):
         )
 
         # ==========================================
+        # JAVA ENGINE
+        # ==========================================
+
+        self.java_engine = JavaEngineManager(self)
+
+        # ==========================================
         # INITIALIZE DESKTOP
         # ==========================================
 
@@ -110,9 +118,44 @@ class NovuxDesktop(QWidget):
             self.update_notification_indicator
         )
 
+        # JAVA ENGINE SIGNALS
+
+        self.java_engine.engine_started.connect(
+            self.handle_java_engine_started
+        )
+
+        self.java_engine.engine_stopped.connect(
+            self.handle_java_engine_stopped
+        )
+
+        self.java_engine.response_received.connect(
+            self.handle_java_engine_response
+        )
+
+        self.java_engine.error_occurred.connect(
+            self.handle_java_engine_error
+        )
+
+        # JAVA ENGINE HEALTH MONITOR
+
+        self.java_health_timer = QTimer(self)
+
+        self.java_health_timer.timeout.connect(
+            self.check_java_engine_health
+        )
+
         self.update_notification_indicator()
         self.apply_settings()
         self.start_clock()
+
+        # START JAVA ENGINE
+
+        QTimer.singleShot(
+            100,
+            self.start_java_engine
+        )
+
+        # OPEN STARTUP APPLICATION
 
         QTimer.singleShot(
             250,
@@ -336,12 +379,27 @@ class NovuxDesktop(QWidget):
             "systemStatus"
         )
 
+        # JAVA ENGINE STATUS
+
+        self.java_engine_status_label = QLabel(
+            "JAVA ENGINE • STARTING"
+        )
+
+        self.java_engine_status_label.setObjectName(
+            "statusLabel"
+        )
+
+        self.java_engine_status_label.setToolTip(
+            "Novux Java Engine Status"
+        )
+
         layout.addWidget(logo)
         layout.addWidget(self.launcher_button)
         layout.addWidget(self.quick_settings_button)
         layout.addWidget(self.power_button)
         layout.addSpacing(10)
         layout.addWidget(self.system_status_label)
+        layout.addWidget(self.java_engine_status_label)
         layout.addStretch()
 
         # CPU STATUS
@@ -942,7 +1000,9 @@ class NovuxDesktop(QWidget):
 
         elif app_id == "system_info":
 
-            content = SystemInformation()
+            content = SystemInformation(
+                self.java_engine
+            )
 
         elif app_id == "security":
 
@@ -1318,6 +1378,10 @@ class NovuxDesktop(QWidget):
             show_status
         )
 
+        self.java_engine_status_label.setVisible(
+            show_status
+        )
+
         notifications_enabled = self.settings_manager.get_setting(
             "system",
             "notifications_enabled",
@@ -1327,6 +1391,128 @@ class NovuxDesktop(QWidget):
         self.notification_button.setVisible(
             notifications_enabled
         )
+
+    # ==========================================
+    # JAVA ENGINE INTEGRATION
+    # ==========================================
+
+    def start_java_engine(self):
+
+        self.java_engine_status_label.setText(
+            "JAVA ENGINE • STARTING"
+        )
+
+        self.java_engine.start()
+
+    def handle_java_engine_started(self):
+
+        self.java_engine_status_label.setText(
+            "JAVA ENGINE • CONNECTED"
+        )
+
+        self.java_engine_status_label.setToolTip(
+            "Novux Java Engine is running."
+        )
+
+        self.check_java_engine_health()
+
+        self.java_health_timer.start(10000)
+
+    def check_java_engine_health(self):
+
+        if not self.java_engine.is_running():
+            return
+
+        self.java_engine.send_request(
+            "health_check"
+        )
+
+    def handle_java_engine_response(self, response):
+
+        action = response.get("action")
+        status = response.get("status")
+
+        if action == "health_check":
+
+            if (
+                status == "success"
+                and response.get("health") == "healthy"
+            ):
+
+                version = response.get(
+                    "version",
+                    "Unknown"
+                )
+
+                self.java_engine_status_label.setText(
+                    "JAVA ENGINE • HEALTHY"
+                )
+
+                self.java_engine_status_label.setToolTip(
+                    f"Novux Java Engine is healthy. Version: {version}"
+                )
+
+            else:
+
+                self.java_engine_status_label.setText(
+                    "JAVA ENGINE • WARNING"
+                )
+
+                self.java_engine_status_label.setToolTip(
+                    response.get(
+                        "message",
+                        "Java Engine health check failed."
+                    )
+                )
+
+    def handle_java_engine_stopped(self):
+
+        self.java_health_timer.stop()
+
+        self.java_engine_status_label.setText(
+            "JAVA ENGINE • OFFLINE"
+        )
+
+        self.java_engine_status_label.setToolTip(
+            "Novux Java Engine is not running."
+        )
+
+    def handle_java_engine_error(self, message):
+
+        self.java_engine_status_label.setText(
+            "JAVA ENGINE • ERROR"
+        )
+
+        self.java_engine_status_label.setToolTip(
+            message
+        )
+
+        print(
+            f"[NOVUX JAVA ENGINE] {message}"
+        )
+
+    # ==========================================
+    # JAVA ENGINE SHUTDOWN
+    # ==========================================
+
+    def closeEvent(self, event):
+
+        self.java_health_timer.stop()
+
+        if (
+            self.java_engine.process.state()
+            != QProcess.ProcessState.NotRunning
+        ):
+
+            self.java_engine.stop()
+
+            if not self.java_engine.process.waitForFinished(3000):
+
+                self.java_engine.process.kill()
+
+                self.java_engine.process.waitForFinished(1000)
+
+        event.accept()
 
     # ==========================================
     # LIVE CLOCK
