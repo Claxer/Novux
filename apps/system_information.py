@@ -1,6 +1,8 @@
 import platform
 import socket
 import shutil
+import uuid
+
 from datetime import datetime
 
 import psutil
@@ -21,11 +23,21 @@ from PySide6.QtWidgets import (
 
 class SystemInformation(QWidget):
 
-    def __init__(self):
+    def __init__(self, java_engine=None):
         super().__init__()
 
         self.setObjectName("systemInformation")
         self.setMinimumSize(650, 500)
+
+        # Java Engine Integration
+        self.java_engine = java_engine
+        self.java_request_id = None
+        self.java_information = {}
+
+        if self.java_engine:
+            self.java_engine.response_received.connect(
+                self.handle_java_response
+            )
 
         self.setup_ui()
         self.refresh_information()
@@ -112,6 +124,10 @@ class SystemInformation(QWidget):
             "SYSTEM RUNTIME"
         )
 
+        self.java_engine_card = self.create_section(
+            "JAVA ENGINE"
+        )
+
         for card in (
             self.operating_system_card,
             self.hardware_card,
@@ -119,6 +135,7 @@ class SystemInformation(QWidget):
             self.storage_card,
             self.network_card,
             self.runtime_card,
+            self.java_engine_card,
         ):
             self.content_layout.addWidget(card)
 
@@ -189,6 +206,18 @@ class SystemInformation(QWidget):
 
         card.info_row += 1
 
+    def clear_section(self, card):
+
+        while card.info_grid.count():
+
+            item = card.info_grid.takeAt(0)
+            widget = item.widget()
+
+            if widget:
+                widget.deleteLater()
+
+        card.info_row = 0
+
     # ==========================================
     # REFRESH INFORMATION
     # ==========================================
@@ -202,20 +231,14 @@ class SystemInformation(QWidget):
             self.storage_card,
             self.network_card,
             self.runtime_card,
+            self.java_engine_card,
         ]
 
         for card in cards:
+            self.clear_section(card)
 
-            while card.info_grid.count():
-
-                item = card.info_grid.takeAt(0)
-
-                widget = item.widget()
-
-                if widget:
-                    widget.deleteLater()
-
-            card.info_row = 0
+        self.java_information = {}
+        self.java_request_id = None
 
         self.load_operating_system()
         self.load_processor()
@@ -223,6 +246,8 @@ class SystemInformation(QWidget):
         self.load_storage()
         self.load_network()
         self.load_runtime()
+
+        self.request_java_information()
 
         self.status_label.setText(
             "SYSTEM INFORMATION UPDATED  •  "
@@ -501,6 +526,187 @@ class SystemInformation(QWidget):
         )
 
     # ==========================================
+    # JAVA ENGINE INFORMATION
+    # ==========================================
+
+    def request_java_information(self):
+
+        self.clear_section(self.java_engine_card)
+
+        if not self.java_engine:
+
+            self.add_information(
+                self.java_engine_card,
+                "Connection",
+                "Java Engine integration unavailable"
+            )
+
+            return
+
+        if not self.java_engine.is_running():
+
+            self.add_information(
+                self.java_engine_card,
+                "Connection",
+                "Java Engine is offline"
+            )
+
+            return
+
+        self.java_request_id = str(uuid.uuid4())
+
+        self.add_information(
+            self.java_engine_card,
+            "Connection",
+            "Requesting system information..."
+        )
+
+        self.java_engine.send_request(
+            "system_info",
+            request_id=self.java_request_id
+        )
+
+    def handle_java_response(self, response):
+
+        if response.get("request_id") != self.java_request_id:
+            return
+
+        if response.get("action") != "system_info":
+            return
+
+        if response.get("status") != "success":
+
+            self.clear_section(self.java_engine_card)
+
+            self.add_information(
+                self.java_engine_card,
+                "Connection",
+                "Unable to retrieve Java Engine information"
+            )
+
+            self.status_label.setText(
+                "JAVA SYSTEM INFORMATION REQUEST FAILED"
+            )
+
+            return
+
+        self.java_information = response
+
+        self.display_java_information()
+
+    def display_java_information(self):
+
+        card = self.java_engine_card
+
+        self.clear_section(card)
+
+        info = self.java_information
+
+        self.add_information(
+            card,
+            "Connection",
+            "CONNECTED"
+        )
+
+        self.add_information(
+            card,
+            "Engine",
+            info.get("engine", "Unknown")
+        )
+
+        self.add_information(
+            card,
+            "Engine Version",
+            info.get("engine_version", "Unknown")
+        )
+
+        self.add_information(
+            card,
+            "Operating System",
+            info.get("operating_system", "Unknown")
+        )
+
+        self.add_information(
+            card,
+            "OS Version",
+            info.get("os_version", "Unknown")
+        )
+
+        self.add_information(
+            card,
+            "Architecture",
+            info.get("architecture", "Unknown")
+        )
+
+        self.add_information(
+            card,
+            "Java Version",
+            info.get("java_version", "Unknown")
+        )
+
+        self.add_information(
+            card,
+            "Java Runtime",
+            info.get("java_runtime_version", "Unknown")
+        )
+
+        self.add_information(
+            card,
+            "Java Vendor",
+            info.get("java_vendor", "Unknown")
+        )
+
+        self.add_information(
+            card,
+            "Available Processors",
+            info.get("available_processors", "Unknown")
+        )
+
+        used_memory = info.get(
+            "jvm_memory_used_mb", 0
+        )
+
+        max_memory = info.get(
+            "jvm_memory_max_mb", 0
+        )
+
+        self.add_information(
+            card,
+            "JVM Memory Used",
+            f"{used_memory:.2f} MB"
+        )
+
+        self.add_information(
+            card,
+            "JVM Maximum Memory",
+            f"{max_memory:.2f} MB"
+        )
+
+        uptime_ms = info.get("uptime_ms", 0)
+
+        self.add_information(
+            card,
+            "Java Engine Uptime",
+            f"{uptime_ms / 1000:.1f} seconds"
+        )
+
+        load_average = info.get(
+            "system_load_average", -1
+        )
+
+        self.add_information(
+            card,
+            "System Load Average",
+            f"{load_average:.2f}"
+            if load_average >= 0
+            else "Not supported"
+        )
+
+        self.status_label.setText(
+            "SYSTEM INFORMATION UPDATED - JAVA ENGINE CONNECTED"
+        )
+
+    # ==========================================
     # COPY SYSTEM REPORT
     # ==========================================
 
@@ -520,6 +726,7 @@ class SystemInformation(QWidget):
             ("STORAGE", self.storage_card),
             ("NETWORK", self.network_card),
             ("SYSTEM RUNTIME", self.runtime_card),
+            ("JAVA ENGINE", self.java_engine_card),
         ]
 
         for section_name, card in sections:
