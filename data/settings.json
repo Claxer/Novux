@@ -1,0 +1,17 @@
+{
+    "appearance": {
+        "theme": "dark",
+        "accent_color": "#48DDF5",
+        "wallpaper": "default"
+    },
+    "desktop": {
+        "show_desktop_icons": true,
+        "show_clock": true,
+        "show_system_status": true
+    },
+    "system": {
+        "notifications_enabled": true,
+        "confirm_before_closing": true,
+        "startup_app": "dashboard"
+    }
+}

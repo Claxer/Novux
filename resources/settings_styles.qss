@@ -1,0 +1,148 @@
+/* ==========================================
+   NOVUX SYSTEM SETTINGS
+   ========================================== */
+
+QWidget#settingsPanel {
+    background-color: #0F1728;
+    color: #E8EEFF;
+}
+
+QFrame#settingsSidebar {
+    background-color: #131B2F;
+    border: 1px solid #304362;
+    border-radius: 12px;
+}
+
+QLabel#settingsLogo {
+    color: #48DDF5;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+QLabel#settingsNavigationTitle {
+    color: #8B9AB8;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+QPushButton#settingsNavigationButton {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: #A3B2CE;
+    padding: 10px;
+    text-align: left;
+    font-size: 12px;
+}
+
+QPushButton#settingsNavigationButton:hover {
+    background-color: #17243B;
+    color: #E8EEFF;
+}
+
+QPushButton#settingsNavigationButton:checked {
+    background-color: #173A55;
+    border: 1px solid #48DDF5;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+QLabel#settingsVersion {
+    color: #687895;
+    font-size: 10px;
+}
+
+QFrame#settingsContent {
+    background-color: #111A2C;
+    border: 1px solid #304362;
+    border-radius: 12px;
+}
+
+QLabel#settingsPageTitle {
+    color: #48DDF5;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#settingsPageDescription {
+    color: #8B9AB8;
+    font-size: 11px;
+}
+
+QFrame#settingsSeparator {
+    background-color: #304362;
+    border: none;
+    max-height: 1px;
+}
+
+QFrame#settingsCard {
+    background-color: #17243B;
+    border: 1px solid #304362;
+    border-radius: 10px;
+}
+
+QLabel#settingsCardTitle {
+    color: #E8EEFF;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#settingsCardDescription {
+    color: #8B9AB8;
+    font-size: 11px;
+}
+
+QWidget#settingsPanel QComboBox {
+    background-color: #111A2C;
+    border: 1px solid #304362;
+    border-radius: 7px;
+    color: #E8EEFF;
+    padding: 8px 10px;
+    min-height: 20px;
+}
+
+QWidget#settingsPanel QComboBox:hover,
+QWidget#settingsPanel QComboBox:focus {
+    border: 1px solid #48DDF5;
+}
+
+QWidget#settingsPanel QComboBox QAbstractItemView {
+    background-color: #17243B;
+    border: 1px solid #304362;
+    color: #E8EEFF;
+    selection-background-color: #17465C;
+    selection-color: #FFFFFF;
+    padding: 5px;
+}
+
+QWidget#settingsPanel QCheckBox {
+    color: #DCE8FF;
+    spacing: 9px;
+    padding: 5px;
+}
+
+QWidget#settingsPanel QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #526581;
+    border-radius: 4px;
+    background-color: #111A2C;
+}
+
+QWidget#settingsPanel QCheckBox::indicator:checked {
+    background-color: #48DDF5;
+    border: 1px solid #48DDF5;
+}
+
+QPushButton#settingsResetButton {
+    background-color: #4A202D;
+    border: 1px solid #D95B72;
+    border-radius: 8px;
+    color: #FFFFFF;
+    padding: 9px 16px;
+    font-weight: bold;
+}
+
+QPushButton#settingsResetButton:hover {
+    background-color: #713044;
+}

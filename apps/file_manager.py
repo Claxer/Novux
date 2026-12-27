@@ -1,0 +1,688 @@
+import os
+
+from PySide6.QtCore import QDir, QUrl, Qt
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QLineEdit,
+    QTreeView,
+    QFileSystemModel,
+    QMessageBox,
+    QInputDialog,
+    QMenu,
+)
+
+from apps.file_manager_tools.file_operations import FileOperations
+from apps.file_manager_tools.file_properties import show_file_properties
+from apps.file_manager_tools.file_context_menu import show_context_menu
+from apps.file_manager_tools.file_search import find_files
+
+
+class FileManager(QWidget):
+
+    def __init__(self):
+        super().__init__()
+
+        self.setObjectName("fileManager")
+
+        self.current_directory = os.path.expanduser("~")
+
+        self.history = [self.current_directory]
+        self.history_index = 0
+
+        self.clipboard_path = None
+        self.clipboard_operation = None
+
+        self.setup_ui()
+        self.navigate_to(self.current_directory, add_history=False)
+
+    # ==========================================
+    # MAIN INTERFACE
+    # ==========================================
+
+    def setup_ui(self):
+
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(20, 18, 20, 18)
+        main_layout.setSpacing(12)
+
+        self.title = QLabel("NOVUX FILE MANAGER")
+        self.title.setObjectName("fileManagerTitle")
+
+        self.subtitle = QLabel(
+            "Browse and manage files and folders on your computer."
+        )
+        self.subtitle.setObjectName("fileManagerSubtitle")
+
+        main_layout.addWidget(self.title)
+        main_layout.addWidget(self.subtitle)
+
+        # NAVIGATION AND FILE ACTIONS
+        navigation_layout = QHBoxLayout()
+        navigation_layout.setSpacing(8)
+
+        self.back_button = QPushButton("←")
+        self.back_button.setToolTip("Go Back")
+        self.back_button.clicked.connect(self.go_back)
+
+        self.forward_button = QPushButton("→")
+        self.forward_button.setToolTip("Go Forward")
+        self.forward_button.clicked.connect(self.go_forward)
+
+        self.up_button = QPushButton("↑")
+        self.up_button.setToolTip("Go to Parent Folder")
+        self.up_button.clicked.connect(self.go_up)
+
+        self.refresh_button = QPushButton("Refresh")
+        self.refresh_button.clicked.connect(self.refresh_directory)
+
+        self.new_folder_button = QPushButton("+ Folder")
+        self.new_folder_button.clicked.connect(self.create_folder)
+
+        self.new_file_button = QPushButton("+ File")
+        self.new_file_button.clicked.connect(self.create_file)
+
+        self.search_button = QPushButton("Search")
+        self.search_button.clicked.connect(self.search_items)
+
+        navigation_layout.addWidget(self.back_button)
+        navigation_layout.addWidget(self.forward_button)
+        navigation_layout.addWidget(self.up_button)
+        navigation_layout.addWidget(self.refresh_button)
+        navigation_layout.addWidget(self.new_folder_button)
+        navigation_layout.addWidget(self.new_file_button)
+        navigation_layout.addWidget(self.search_button)
+
+        main_layout.addLayout(navigation_layout)
+
+        # PATH INPUT
+        self.path_input = QLineEdit()
+        self.path_input.setObjectName("fileManagerPath")
+        self.path_input.setPlaceholderText("Enter a directory path...")
+        self.path_input.returnPressed.connect(
+            self.navigate_from_input
+        )
+
+        main_layout.addWidget(self.path_input)
+
+        self.location_label = QLabel()
+        self.location_label.setObjectName("fileManagerLocation")
+
+        main_layout.addWidget(self.location_label)
+
+        # FILE SYSTEM MODEL
+        self.file_model = QFileSystemModel(self)
+
+        self.file_model.setFilter(
+            QDir.Filter.AllEntries |
+            QDir.Filter.NoDotAndDotDot
+        )
+
+        self.file_model.setRootPath(QDir.rootPath())
+
+        # FILE TREE
+        self.file_view = QTreeView()
+        self.file_view.setObjectName("fileManagerTree")
+
+        self.file_view.setModel(self.file_model)
+        self.file_view.setRootIndex(
+            self.file_model.index(self.current_directory)
+        )
+
+        self.file_view.setAlternatingRowColors(True)
+        self.file_view.setSortingEnabled(True)
+
+        self.file_view.setSelectionMode(
+            QTreeView.SelectionMode.SingleSelection
+        )
+
+        self.file_view.setSelectionBehavior(
+            QTreeView.SelectionBehavior.SelectRows
+        )
+
+        self.file_view.setColumnWidth(0, 300)
+        self.file_view.setColumnWidth(1, 100)
+        self.file_view.setColumnWidth(2, 150)
+
+        self.file_view.doubleClicked.connect(
+            self.open_selected_item
+        )
+
+        self.file_view.setContextMenuPolicy(
+            Qt.ContextMenuPolicy.CustomContextMenu
+        )
+
+        self.file_view.customContextMenuRequested.connect(
+            self.open_context_menu
+        )
+
+        main_layout.addWidget(self.file_view, 1)
+
+        self.status_label = QLabel()
+        self.status_label.setObjectName("fileManagerStatus")
+
+        main_layout.addWidget(self.status_label)
+
+    # ==========================================
+    # DIRECTORY NAVIGATION
+    # ==========================================
+
+    def navigate_to(self, path, add_history=True):
+
+        path = os.path.abspath(
+            os.path.expanduser(path)
+        )
+
+        if not os.path.isdir(path):
+
+            QMessageBox.warning(
+                self,
+                "Invalid Directory",
+                "The selected directory does not exist."
+            )
+            return
+
+        self.current_directory = path
+
+        self.file_view.setRootIndex(
+            self.file_model.index(path)
+        )
+
+        self.path_input.setText(path)
+
+        self.location_label.setText(
+            f"LOCATION: {path}"
+        )
+
+        self.status_label.setText(
+            "Directory loaded successfully."
+        )
+
+        if add_history:
+
+            self.history = self.history[
+                :self.history_index + 1
+            ]
+
+            self.history.append(path)
+            self.history_index += 1
+
+        self.update_navigation_buttons()
+
+    def navigate_from_input(self):
+
+        path = self.path_input.text().strip().strip('"')
+
+        if path:
+            self.navigate_to(path)
+
+    def go_back(self):
+
+        if self.history_index > 0:
+
+            self.history_index -= 1
+
+            self.navigate_to(
+                self.history[self.history_index],
+                add_history=False
+            )
+
+    def go_forward(self):
+
+        if self.history_index < len(self.history) - 1:
+
+            self.history_index += 1
+
+            self.navigate_to(
+                self.history[self.history_index],
+                add_history=False
+            )
+
+    def go_up(self):
+
+        parent_directory = os.path.dirname(
+            self.current_directory
+        )
+
+        if parent_directory != self.current_directory:
+            self.navigate_to(parent_directory)
+
+    def refresh_directory(self):
+
+        self.file_view.setRootIndex(
+            self.file_model.index(self.current_directory)
+        )
+
+        self.status_label.setText(
+            "Directory refreshed."
+        )
+
+    def update_navigation_buttons(self):
+
+        self.back_button.setEnabled(
+            self.history_index > 0
+        )
+
+        self.forward_button.setEnabled(
+            self.history_index < len(self.history) - 1
+        )
+
+        self.up_button.setEnabled(
+            os.path.dirname(self.current_directory)
+            != self.current_directory
+        )
+
+    # ==========================================
+    # SELECTED ITEM
+    # ==========================================
+
+    def get_selected_path(self):
+
+        index = self.file_view.currentIndex()
+
+        if not index.isValid():
+            return None
+
+        return self.file_model.filePath(index)
+
+    # ==========================================
+    # CREATE FOLDER
+    # ==========================================
+
+    def create_folder(self):
+
+        name, accepted = QInputDialog.getText(
+            self,
+            "Create Folder",
+            "Enter folder name:"
+        )
+
+        if not accepted:
+            return
+
+        name = name.strip()
+
+        if not name:
+            return
+
+        try:
+
+            FileOperations.create_folder(
+                self.current_directory,
+                name
+            )
+
+            self.refresh_directory()
+
+            self.status_label.setText(
+                f"Folder created: {name}"
+            )
+
+        except (OSError, ValueError) as error:
+
+            QMessageBox.warning(
+                self,
+                "Create Folder",
+                str(error)
+            )
+
+    # ==========================================
+    # CREATE FILE
+    # ==========================================
+
+    def create_file(self):
+
+        name, accepted = QInputDialog.getText(
+            self,
+            "Create File",
+            "Enter file name (example: notes.txt):"
+        )
+
+        if not accepted:
+            return
+
+        name = name.strip()
+
+        if not name:
+            return
+
+        try:
+
+            FileOperations.create_file(
+                self.current_directory,
+                name
+            )
+
+            self.refresh_directory()
+
+            self.status_label.setText(
+                f"File created: {name}"
+            )
+
+        except (OSError, ValueError) as error:
+
+            QMessageBox.warning(
+                self,
+                "Create File",
+                str(error)
+            )
+
+    # ==========================================
+    # RENAME
+    # ==========================================
+
+    def rename_item(self):
+
+        path = self.get_selected_path()
+
+        if not path:
+            return
+
+        old_name = os.path.basename(path)
+
+        new_name, accepted = QInputDialog.getText(
+            self,
+            "Rename",
+            "Enter new name:",
+            text=old_name
+        )
+
+        if not accepted:
+            return
+
+        new_name = new_name.strip()
+
+        if not new_name or new_name in (".", ".."):
+            return
+
+        if (
+            os.path.basename(new_name) != new_name
+            or "/" in new_name
+            or "\\" in new_name
+            or (os.name == "nt" and any(
+                char in '<>:"|?*' for char in new_name
+            ))
+        ):
+            QMessageBox.warning(
+                self,
+                "Invalid Name",
+                "Enter a valid file or folder name."
+            )
+            return
+
+        try:
+
+            FileOperations.rename(path, new_name)
+
+            self.refresh_directory()
+
+            self.status_label.setText(
+                f"Renamed to: {new_name}"
+            )
+
+        except (OSError, ValueError) as error:
+
+            QMessageBox.warning(
+                self,
+                "Rename Failed",
+                str(error)
+            )
+
+    # ==========================================
+    # COPY AND CUT
+    # ==========================================
+
+    def copy_item(self):
+
+        path = self.get_selected_path()
+
+        if not path:
+            return
+
+        self.clipboard_path = path
+        self.clipboard_operation = "copy"
+
+        self.status_label.setText(
+            f"Copied: {os.path.basename(path)}"
+        )
+
+    def cut_item(self):
+
+        path = self.get_selected_path()
+
+        if not path:
+            return
+
+        self.clipboard_path = path
+        self.clipboard_operation = "cut"
+
+        self.status_label.setText(
+            f"Ready to move: {os.path.basename(path)}"
+        )
+
+    # ==========================================
+    # PASTE
+    # ==========================================
+
+    def paste_item(self):
+
+        if not self.clipboard_path:
+            return
+
+        source = self.clipboard_path
+
+        if not os.path.exists(source):
+            QMessageBox.warning(
+                self,
+                "Paste",
+                "The original item no longer exists."
+            )
+            self.clipboard_path = None
+            self.clipboard_operation = None
+            return
+
+        try:
+
+            if self.clipboard_operation == "copy":
+
+                FileOperations.copy(
+                    source,
+                    self.current_directory
+                )
+
+            elif self.clipboard_operation == "cut":
+
+                FileOperations.move(
+                    source,
+                    self.current_directory
+                )
+
+                self.clipboard_path = None
+                self.clipboard_operation = None
+
+            self.refresh_directory()
+
+            self.status_label.setText(
+                "Paste completed successfully."
+            )
+
+        except (OSError, ValueError) as error:
+
+            QMessageBox.warning(
+                self,
+                "Paste Failed",
+                str(error)
+            )
+
+    # ==========================================
+    # DELETE
+    # ==========================================
+
+    def delete_item(self):
+
+        path = self.get_selected_path()
+
+        if not path:
+            return
+
+        name = os.path.basename(path)
+
+        confirmation = QMessageBox.question(
+            self,
+            "Confirm Delete",
+            f"Are you sure you want to permanently delete '{name}'?",
+            QMessageBox.StandardButton.Yes |
+            QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+
+        if confirmation != QMessageBox.StandardButton.Yes:
+            return
+
+        try:
+
+            FileOperations.delete(path)
+
+            self.refresh_directory()
+
+            self.status_label.setText(
+                f"Deleted: {name}"
+            )
+
+        except (OSError, ValueError) as error:
+
+            QMessageBox.warning(
+                self,
+                "Delete Failed",
+                str(error)
+            )
+
+    # ==========================================
+    # FILE PROPERTIES
+    # ==========================================
+
+    def show_properties(self):
+
+        path = self.get_selected_path()
+
+        if path:
+            show_file_properties(self, path)
+
+    # ==========================================
+    # SEARCH
+    # ==========================================
+
+    def search_items(self):
+
+        search_term, accepted = QInputDialog.getText(
+            self,
+            "Search Files",
+            "Enter a file or folder name:"
+        )
+
+        if not accepted or not search_term.strip():
+            return
+
+        results = find_files(
+            self.current_directory,
+            search_term.strip()
+        )
+
+        if not results:
+
+            QMessageBox.information(
+                self,
+                "Search Results",
+                "No matching files or folders were found."
+            )
+
+            return
+
+        selected, accepted = QInputDialog.getItem(
+            self,
+            "Search Results",
+            f"Found {len(results)} matching item(s):",
+            results,
+            0,
+            False
+        )
+
+        if accepted and selected:
+
+            if os.path.isdir(selected):
+
+                self.navigate_to(selected)
+
+            else:
+
+                QDesktopServices.openUrl(
+                    QUrl.fromLocalFile(selected)
+                )
+
+    # ==========================================
+    # RIGHT-CLICK CONTEXT MENU
+    # ==========================================
+
+    def open_context_menu(self, position):
+
+        index = self.file_view.indexAt(position)
+
+        if not index.isValid():
+            return
+
+        self.file_view.setCurrentIndex(index)
+
+        path = self.get_selected_path()
+
+        if not path:
+            return
+
+        callbacks = {
+            "open": lambda: self.open_selected_item(index),
+            "rename": self.rename_item,
+            "copy": self.copy_item,
+            "cut": self.cut_item,
+            "properties": self.show_properties,
+            "delete": self.delete_item,
+        }
+
+        show_context_menu(
+            self,
+            self.file_view.viewport().mapToGlobal(position),
+            path,
+            callbacks
+        )
+
+    # ==========================================
+    # FILE AND FOLDER OPENING
+    # ==========================================
+
+    def open_selected_item(self, index):
+
+        path = self.file_model.filePath(index)
+
+        if os.path.isdir(path):
+
+            self.navigate_to(path)
+
+        elif os.path.isfile(path):
+
+            success = QDesktopServices.openUrl(
+                QUrl.fromLocalFile(path)
+            )
+
+            if success:
+
+                self.status_label.setText(
+                    f"Opened file: {os.path.basename(path)}"
+                )
+
+            else:
+
+                self.status_label.setText(
+                    "Unable to open the selected file."
+                )
