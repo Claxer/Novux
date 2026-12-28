@@ -2,10 +2,14 @@ import platform
 import socket
 import shutil
 import uuid
+import os
+import subprocess
 
 from datetime import datetime
 
 import psutil
+
+from core.hardware_information import HardwareInformation
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -29,10 +33,13 @@ class SystemInformation(QWidget):
         self.setObjectName("systemInformation")
         self.setMinimumSize(650, 500)
 
-        # Java Engine Integration
         self.java_engine = java_engine
         self.java_request_id = None
         self.java_information = {}
+
+        self.hardware_information = HardwareInformation()
+        self.cpu_information = {}
+        self.gpu_information = []
 
         if self.java_engine:
             self.java_engine.response_received.connect(
@@ -52,9 +59,7 @@ class SystemInformation(QWidget):
         main_layout.setContentsMargins(24, 22, 24, 22)
         main_layout.setSpacing(18)
 
-        # Header
         header = QHBoxLayout()
-
         title_layout = QVBoxLayout()
 
         title = QLabel("System Information")
@@ -88,7 +93,6 @@ class SystemInformation(QWidget):
 
         main_layout.addLayout(header)
 
-        # Scroll area
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setObjectName("systemInfoScroll")
@@ -99,13 +103,16 @@ class SystemInformation(QWidget):
         self.content_layout.setContentsMargins(4, 4, 4, 4)
         self.content_layout.setSpacing(16)
 
-        # Sections
         self.operating_system_card = self.create_section(
             "OPERATING SYSTEM"
         )
 
         self.hardware_card = self.create_section(
             "PROCESSOR"
+        )
+
+        self.graphics_card = self.create_section(
+            "GRAPHICS"
         )
 
         self.memory_card = self.create_section(
@@ -131,6 +138,7 @@ class SystemInformation(QWidget):
         for card in (
             self.operating_system_card,
             self.hardware_card,
+            self.graphics_card,
             self.memory_card,
             self.storage_card,
             self.network_card,
@@ -142,7 +150,6 @@ class SystemInformation(QWidget):
         self.content_layout.addStretch()
 
         scroll.setWidget(container)
-
         main_layout.addWidget(scroll)
 
         self.status_label = QLabel(
@@ -227,6 +234,7 @@ class SystemInformation(QWidget):
         cards = [
             self.operating_system_card,
             self.hardware_card,
+            self.graphics_card,
             self.memory_card,
             self.storage_card,
             self.network_card,
@@ -240,8 +248,17 @@ class SystemInformation(QWidget):
         self.java_information = {}
         self.java_request_id = None
 
+        self.cpu_information = (
+            self.hardware_information.get_cpu_information()
+        )
+
+        self.gpu_information = (
+            self.hardware_information.get_gpu_information()
+        )
+
         self.load_operating_system()
         self.load_processor()
+        self.load_graphics()
         self.load_memory()
         self.load_storage()
         self.load_network()
@@ -250,7 +267,7 @@ class SystemInformation(QWidget):
         self.request_java_information()
 
         self.status_label.setText(
-            "SYSTEM INFORMATION UPDATED  •  "
+            "SYSTEM INFORMATION UPDATED  |  "
             + datetime.now().strftime("%I:%M:%S %p")
         )
 
@@ -296,28 +313,121 @@ class SystemInformation(QWidget):
             platform.python_version()
         )
 
+        self.add_information(
+            self.operating_system_card,
+            "Platform",
+            platform.platform()
+        )
+
+        if platform.system() == "Windows":
+
+            try:
+                result = subprocess.run(
+                    [
+                        "powershell.exe",
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-Command",
+                        "(Get-CimInstance Win32_OperatingSystem | "
+                        "Select-Object Caption, BuildNumber | "
+                        "ConvertTo-Json -Compress)"
+                    ],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=10,
+                    creationflags=getattr(
+                        subprocess, "CREATE_NO_WINDOW", 0
+                    )
+                )
+
+                if result.returncode == 0 and result.stdout.strip():
+
+                    import json
+
+                    windows_info = json.loads(result.stdout)
+
+                    self.add_information(
+                        self.operating_system_card,
+                        "Windows Edition",
+                        windows_info.get("Caption", "Unknown")
+                    )
+
+                    self.add_information(
+                        self.operating_system_card,
+                        "Build Number",
+                        windows_info.get("BuildNumber", "Unknown")
+                    )
+
+            except (
+                subprocess.SubprocessError,
+                subprocess.TimeoutExpired,
+                OSError,
+                ValueError
+            ):
+                self.add_information(
+                    self.operating_system_card,
+                    "Windows Details",
+                    "Additional information unavailable"
+                )
+
     # ==========================================
     # PROCESSOR
     # ==========================================
 
     def load_processor(self):
 
+        cpu = self.cpu_information
+
         self.add_information(
             self.hardware_card,
             "Processor",
-            platform.processor() or "Not available"
+            cpu.get("name", platform.processor() or "Unknown").strip()
+        )
+
+        self.add_information(
+            self.hardware_card,
+            "Manufacturer",
+            cpu.get("manufacturer", "Unknown")
         )
 
         self.add_information(
             self.hardware_card,
             "Physical Cores",
-            psutil.cpu_count(logical=False) or "Unknown"
+            cpu.get(
+                "physical_cores",
+                psutil.cpu_count(logical=False) or "Unknown"
+            )
         )
 
         self.add_information(
             self.hardware_card,
             "Logical Cores",
-            psutil.cpu_count(logical=True) or "Unknown"
+            cpu.get(
+                "logical_processors",
+                psutil.cpu_count(logical=True) or "Unknown"
+            )
+        )
+
+        max_clock = cpu.get("max_clock_mhz")
+
+        self.add_information(
+            self.hardware_card,
+            "Maximum Frequency",
+            f"{max_clock / 1000:.2f} GHz"
+            if isinstance(max_clock, (int, float))
+            else "Not available"
+        )
+
+        current_clock = psutil.cpu_freq()
+
+        self.add_information(
+            self.hardware_card,
+            "Current Frequency",
+            f"{current_clock.current / 1000:.2f} GHz"
+            if current_clock
+            else "Not available"
         )
 
         self.add_information(
@@ -326,23 +436,57 @@ class SystemInformation(QWidget):
             f"{psutil.cpu_percent(interval=0.2):.1f}%"
         )
 
-        frequency = psutil.cpu_freq()
+    # ==========================================
+    # GRAPHICS
+    # ==========================================
 
-        if frequency:
+    def load_graphics(self):
 
-            frequency_text = (
-                f"{frequency.current / 1000:.2f} GHz"
+        if not self.gpu_information:
+
+            self.add_information(
+                self.graphics_card,
+                "Graphics",
+                "No graphics devices detected"
             )
 
-        else:
+            return
 
-            frequency_text = "Not available"
+        for index, gpu in enumerate(self.gpu_information, start=1):
 
-        self.add_information(
-            self.hardware_card,
-            "Current Frequency",
-            frequency_text
-        )
+            name = gpu.get("name", "Unknown")
+
+            self.add_information(
+                self.graphics_card,
+                f"Graphics Device {index}",
+                name
+            )
+
+            self.add_information(
+                self.graphics_card,
+                "Manufacturer",
+                gpu.get("manufacturer", "Unknown")
+            )
+
+            self.add_information(
+                self.graphics_card,
+                "Driver Version",
+                gpu.get("driver_version", "Unknown")
+            )
+
+            self.add_information(
+                self.graphics_card,
+                "Video Processor",
+                gpu.get("video_processor", "Unknown")
+            )
+
+            if index < len(self.gpu_information):
+
+                self.add_information(
+                    self.graphics_card,
+                    " ",
+                    " "
+                )
 
     # ==========================================
     # MEMORY
@@ -382,58 +526,74 @@ class SystemInformation(QWidget):
 
     def load_storage(self):
 
-        drive = platform.system() == "Windows"
+        partitions = psutil.disk_partitions(
+            all=False
+        )
 
-        if drive:
-            root = "C:\\"
-        else:
-            root = "/"
+        detected_drives = set()
 
-        try:
+        for partition in partitions:
 
-            disk = shutil.disk_usage(root)
+            root = partition.mountpoint
 
-            self.add_information(
-                self.storage_card,
-                "System Drive",
-                root
-            )
+            if root in detected_drives:
+                continue
 
-            self.add_information(
-                self.storage_card,
-                "Total Capacity",
-                f"{disk.total / (1024 ** 3):.2f} GB"
-            )
+            detected_drives.add(root)
 
-            self.add_information(
-                self.storage_card,
-                "Used Space",
-                f"{disk.used / (1024 ** 3):.2f} GB"
-            )
+            try:
+                disk = shutil.disk_usage(root)
 
-            self.add_information(
-                self.storage_card,
-                "Free Space",
-                f"{disk.free / (1024 ** 3):.2f} GB"
-            )
+                usage = (
+                    disk.used / disk.total * 100
+                    if disk.total else 0
+                )
 
-            usage = (
-                disk.used / disk.total * 100
-                if disk.total else 0
-            )
+                self.add_information(
+                    self.storage_card,
+                    "Drive",
+                    root
+                )
 
-            self.add_information(
-                self.storage_card,
-                "Storage Usage",
-                f"{usage:.1f}%"
-            )
+                self.add_information(
+                    self.storage_card,
+                    "Total Capacity",
+                    f"{disk.total / (1024 ** 3):.2f} GB"
+                )
 
-        except OSError:
+                self.add_information(
+                    self.storage_card,
+                    "Used Space",
+                    f"{disk.used / (1024 ** 3):.2f} GB"
+                )
+
+                self.add_information(
+                    self.storage_card,
+                    "Free Space",
+                    f"{disk.free / (1024 ** 3):.2f} GB"
+                )
+
+                self.add_information(
+                    self.storage_card,
+                    "Storage Usage",
+                    f"{usage:.1f}%"
+                )
+
+                self.add_information(
+                    self.storage_card,
+                    " ",
+                    " "
+                )
+
+            except OSError:
+                continue
+
+        if not detected_drives:
 
             self.add_information(
                 self.storage_card,
                 "Storage",
-                "Unable to retrieve information"
+                "No accessible drives detected"
             )
 
     # ==========================================
@@ -480,11 +640,22 @@ class SystemInformation(QWidget):
 
         network = psutil.net_if_stats()
 
-        active_interfaces = [
-            name
-            for name, stats in network.items()
-            if stats.isup
-        ]
+        active_interfaces = []
+
+        for name, stats in network.items():
+
+            if not stats.isup:
+                continue
+
+            speed = (
+                f"{stats.speed} Mbps"
+                if stats.speed > 0
+                else "Speed unavailable"
+            )
+
+            active_interfaces.append(
+                f"{name} ({speed})"
+            )
 
         self.add_information(
             self.network_card,
@@ -591,7 +762,6 @@ class SystemInformation(QWidget):
             return
 
         self.java_information = response
-
         self.display_java_information()
 
     def display_java_information(self):
@@ -608,79 +778,50 @@ class SystemInformation(QWidget):
             "CONNECTED"
         )
 
-        self.add_information(
-            card,
-            "Engine",
-            info.get("engine", "Unknown")
-        )
+        fields = [
+            ("Engine", "engine"),
+            ("Engine Version", "engine_version"),
+            ("Operating System", "operating_system"),
+            ("OS Version", "os_version"),
+            ("Architecture", "architecture"),
+            ("Java Version", "java_version"),
+            ("Java Runtime", "java_runtime_version"),
+            ("Java Vendor", "java_vendor"),
+            ("Java VM", "java_vm_name"),
+            ("Java VM Version", "java_vm_version"),
+            ("Java VM Vendor", "java_vm_vendor"),
+            ("Available Processors", "available_processors"),
+            ("Java Home", "java_home"),
+            ("Default Timezone", "default_timezone"),
+            ("File Encoding", "file_encoding"),
+        ]
 
-        self.add_information(
-            card,
-            "Engine Version",
-            info.get("engine_version", "Unknown")
-        )
+        for label, key in fields:
 
-        self.add_information(
-            card,
-            "Operating System",
-            info.get("operating_system", "Unknown")
-        )
+            self.add_information(
+                card,
+                label,
+                info.get(key, "Unknown")
+            )
 
-        self.add_information(
-            card,
-            "OS Version",
-            info.get("os_version", "Unknown")
-        )
+        memory_fields = [
+            ("JVM Memory Used", "jvm_memory_used_mb"),
+            ("JVM Memory Free", "jvm_memory_free_mb"),
+            ("JVM Memory Total", "jvm_memory_total_mb"),
+            ("JVM Maximum Memory", "jvm_memory_max_mb"),
+        ]
 
-        self.add_information(
-            card,
-            "Architecture",
-            info.get("architecture", "Unknown")
-        )
+        for label, key in memory_fields:
 
-        self.add_information(
-            card,
-            "Java Version",
-            info.get("java_version", "Unknown")
-        )
+            value = info.get(key)
 
-        self.add_information(
-            card,
-            "Java Runtime",
-            info.get("java_runtime_version", "Unknown")
-        )
-
-        self.add_information(
-            card,
-            "Java Vendor",
-            info.get("java_vendor", "Unknown")
-        )
-
-        self.add_information(
-            card,
-            "Available Processors",
-            info.get("available_processors", "Unknown")
-        )
-
-        used_memory = info.get(
-            "jvm_memory_used_mb", 0
-        )
-
-        max_memory = info.get(
-            "jvm_memory_max_mb", 0
-        )
-
-        self.add_information(
-            card,
-            "JVM Memory Used",
-            f"{used_memory:.2f} MB"
-        )
-
-        self.add_information(
-            card,
-            "JVM Maximum Memory",
-            f"{max_memory:.2f} MB"
-        )
+            self.add_information(
+                card,
+                label,
+                f"{value:.2f} MB"
+                if isinstance(value, (int, float))
+                else "Unknown"
+            )
 
         uptime_ms = info.get("uptime_ms", 0)
 
@@ -688,6 +829,8 @@ class SystemInformation(QWidget):
             card,
             "Java Engine Uptime",
             f"{uptime_ms / 1000:.1f} seconds"
+            if isinstance(uptime_ms, (int, float))
+            else "Unknown"
         )
 
         load_average = info.get(
@@ -698,7 +841,8 @@ class SystemInformation(QWidget):
             card,
             "System Load Average",
             f"{load_average:.2f}"
-            if load_average >= 0
+            if isinstance(load_average, (int, float))
+            and load_average >= 0
             else "Not supported"
         )
 
@@ -722,6 +866,7 @@ class SystemInformation(QWidget):
         sections = [
             ("OPERATING SYSTEM", self.operating_system_card),
             ("PROCESSOR", self.hardware_card),
+            ("GRAPHICS", self.graphics_card),
             ("MEMORY", self.memory_card),
             ("STORAGE", self.storage_card),
             ("NETWORK", self.network_card),
