@@ -1,5 +1,6 @@
 import os
 import sys
+import shiboken6
 
 from datetime import datetime
 
@@ -73,10 +74,34 @@ from core.java_engine_manager import JavaEngineManager
 from core.window_snap_manager import WindowSnapManager
 
 
+# ==========================================
+# NOVUX APPLICATION WINDOW
+# ==========================================
+
+class NovuxApplicationWindow(QMdiSubWindow):
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        self.on_close_callback = None
+
+    def closeEvent(self, event):
+
+        callback = self.on_close_callback
+        self.on_close_callback = None
+
+        if callback:
+            callback()
+
+        super().closeEvent(event)
+
+
 class NovuxDesktop(QWidget):
 
     def __init__(self):
         super().__init__()
+
+        self._shutting_down = False
 
         self.setWindowTitle("Novux")
         self.setObjectName("novuxDesktop")
@@ -274,7 +299,7 @@ class NovuxDesktop(QWidget):
             )
         )
 
-        # ==========================================
+    # ==========================================
     # UNIVERSAL SEARCH SHORTCUT
     # ==========================================
 
@@ -298,6 +323,7 @@ class NovuxDesktop(QWidget):
     # ==========================================
 
     def setup_window_snap_shortcuts(self):
+
         shortcuts = {
             "Ctrl+Alt+Left": "left",
             "Ctrl+Alt+Right": "right",
@@ -311,34 +337,61 @@ class NovuxDesktop(QWidget):
         self.window_snap_shortcuts = []
 
         for key, position in shortcuts.items():
-            shortcut = QShortcut(QKeySequence(key), self)
-            shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+
+            shortcut = QShortcut(
+                QKeySequence(key),
+                self
+            )
+
+            shortcut.setContext(
+                Qt.ShortcutContext.ApplicationShortcut
+            )
+
             shortcut.activated.connect(
                 lambda pos=position: self.snap_active_window(pos)
             )
+
             self.window_snap_shortcuts.append(shortcut)
 
-        restore_shortcut = QShortcut(QKeySequence("Ctrl+Alt+Down"), self)
-        restore_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        restore_shortcut.activated.connect(self.restore_active_window)
+        restore_shortcut = QShortcut(
+            QKeySequence("Ctrl+Alt+Down"),
+            self
+        )
 
-        self.window_snap_shortcuts.append(restore_shortcut)
+        restore_shortcut.setContext(
+            Qt.ShortcutContext.ApplicationShortcut
+        )
+
+        restore_shortcut.activated.connect(
+            self.restore_active_window
+        )
+
+        self.window_snap_shortcuts.append(
+            restore_shortcut
+        )
 
     def snap_active_window(self, position):
+
         window = self.workspace.activeSubWindow()
 
         if window is None:
             return
 
-        self.window_snap_manager.snap_window(window, position)
+        self.window_snap_manager.snap_window(
+            window,
+            position
+        )
 
     def restore_active_window(self):
+
         window = self.workspace.activeSubWindow()
 
         if window is None:
             return
 
-        self.window_snap_manager.restore_window(window)
+        self.window_snap_manager.restore_window(
+            window
+        )
 
     def open_universal_search(self):
 
@@ -970,7 +1023,7 @@ class NovuxDesktop(QWidget):
 
         # CREATE APPLICATION WINDOW
 
-        window = QMdiSubWindow()
+        window = NovuxApplicationWindow()
 
         window.setObjectName(
             "applicationWindow"
@@ -1230,12 +1283,25 @@ class NovuxDesktop(QWidget):
             title
         )
 
-        window.destroyed.connect(
-            lambda obj=None, app_title=title:
-            self.activity_manager.record_application_closed(
-                app_title
-            )
-        )
+        def record_application_closed(app_title=title):
+
+            if self._shutting_down:
+                return
+
+            try:
+
+                if shiboken6.isValid(self.activity_manager):
+
+                    self.activity_manager.record_application_closed(
+                        app_title
+                    )
+
+            except RuntimeError:
+                pass
+
+        window.on_close_callback = record_application_closed
+
+        # WINDOW SNAP CLEANUP
 
         window.destroyed.connect(
             lambda obj=None, w=window:
@@ -1551,6 +1617,8 @@ class NovuxDesktop(QWidget):
     # ==========================================
 
     def closeEvent(self, event):
+
+        self._shutting_down = True
 
         self.java_health_timer.stop()
 
