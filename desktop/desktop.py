@@ -70,6 +70,7 @@ from apps.activity_manager import ActivityManager
 from apps.activity_center import ActivityCenter
 
 from core.java_engine_manager import JavaEngineManager
+from core.window_snap_manager import WindowSnapManager
 
 
 class NovuxDesktop(QWidget):
@@ -113,6 +114,7 @@ class NovuxDesktop(QWidget):
 
         self.setup_ui()
         self.setup_search_shortcut()
+        self.setup_window_snap_shortcuts()
 
         self.notification_manager.notifications_changed.connect(
             self.update_notification_indicator
@@ -193,6 +195,7 @@ class NovuxDesktop(QWidget):
 
         self.workspace = QMdiArea()
         self.workspace.setObjectName("workspace")
+        self.window_snap_manager = WindowSnapManager(self.workspace)
 
         self.workspace.setViewMode(
             QMdiArea.ViewMode.SubWindowView
@@ -271,7 +274,7 @@ class NovuxDesktop(QWidget):
             )
         )
 
-    # ==========================================
+        # ==========================================
     # UNIVERSAL SEARCH SHORTCUT
     # ==========================================
 
@@ -289,6 +292,53 @@ class NovuxDesktop(QWidget):
         self.search_shortcut.activated.connect(
             self.open_universal_search
         )
+
+    # ==========================================
+    # WINDOW SNAP SHORTCUTS
+    # ==========================================
+
+    def setup_window_snap_shortcuts(self):
+        shortcuts = {
+            "Ctrl+Alt+Left": "left",
+            "Ctrl+Alt+Right": "right",
+            "Ctrl+Alt+1": "top_left",
+            "Ctrl+Alt+2": "top_right",
+            "Ctrl+Alt+3": "bottom_left",
+            "Ctrl+Alt+4": "bottom_right",
+            "Ctrl+Alt+Up": "maximize"
+        }
+
+        self.window_snap_shortcuts = []
+
+        for key, position in shortcuts.items():
+            shortcut = QShortcut(QKeySequence(key), self)
+            shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+            shortcut.activated.connect(
+                lambda pos=position: self.snap_active_window(pos)
+            )
+            self.window_snap_shortcuts.append(shortcut)
+
+        restore_shortcut = QShortcut(QKeySequence("Ctrl+Alt+Down"), self)
+        restore_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+        restore_shortcut.activated.connect(self.restore_active_window)
+
+        self.window_snap_shortcuts.append(restore_shortcut)
+
+    def snap_active_window(self, position):
+        window = self.workspace.activeSubWindow()
+
+        if window is None:
+            return
+
+        self.window_snap_manager.snap_window(window, position)
+
+    def restore_active_window(self):
+        window = self.workspace.activeSubWindow()
+
+        if window is None:
+            return
+
+        self.window_snap_manager.restore_window(window)
 
     def open_universal_search(self):
 
@@ -1185,6 +1235,11 @@ class NovuxDesktop(QWidget):
             self.activity_manager.record_application_closed(
                 app_title
             )
+        )
+
+        window.destroyed.connect(
+            lambda obj=None, w=window:
+            self.window_snap_manager.forget_window(w)
         )
 
     # ==========================================
