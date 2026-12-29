@@ -1,5 +1,6 @@
 import os
 import sys
+import shiboken6
 
 from datetime import datetime
 
@@ -90,10 +91,34 @@ from core.java_engine_manager import JavaEngineManager
 from core.window_snap_manager import WindowSnapManager
 
 
+# ==========================================
+# NOVUX APPLICATION WINDOW
+# ==========================================
+
+class NovuxApplicationWindow(QMdiSubWindow):
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        self.on_close_callback = None
+
+    def closeEvent(self, event):
+
+        callback = self.on_close_callback
+        self.on_close_callback = None
+
+        if callback:
+            callback()
+
+        super().closeEvent(event)
+
+
 class NovuxDesktop(QWidget):
 
     def __init__(self):
         super().__init__()
+
+        self._shutting_down = False
 
         self.setWindowTitle("Novux")
         self.setObjectName("novuxDesktop")
@@ -1030,7 +1055,7 @@ class NovuxDesktop(QWidget):
 
         # CREATE APPLICATION WINDOW
 
-        window = QMdiSubWindow()
+        window = NovuxApplicationWindow()
 
         window.setObjectName(
             "applicationWindow"
@@ -1299,12 +1324,25 @@ class NovuxDesktop(QWidget):
             title
         )
 
-        window.destroyed.connect(
-            lambda obj=None, app_title=title:
-            self.activity_manager.record_application_closed(
-                app_title
-            )
-        )
+        def record_application_closed(app_title=title):
+
+            if self._shutting_down:
+                return
+
+            try:
+
+                if shiboken6.isValid(self.activity_manager):
+
+                    self.activity_manager.record_application_closed(
+                        app_title
+                    )
+
+            except RuntimeError:
+                pass
+
+        window.on_close_callback = record_application_closed
+
+        # WINDOW SNAP CLEANUP
 
         window.destroyed.connect(
             lambda obj=None, w=window:
@@ -1620,6 +1658,8 @@ class NovuxDesktop(QWidget):
     # ==========================================
 
     def closeEvent(self, event):
+
+        self._shutting_down = True
 
         self.java_health_timer.stop()
 
