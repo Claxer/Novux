@@ -14,6 +14,8 @@ Novux brings several desktop applications and utilities together in one environm
 - Modern desktop interface with a dark theme and customizable accent colors.
 - Application dock, desktop shortcuts, and top panel.
 - Multiple application windows with movement, resizing, and window reuse.
+- Window Snap Manager for arranging application windows into left, right, and four-corner layouts.
+- Keyboard shortcuts for window snapping, maximizing, and restoring.
 - Application Launcher with search, categories, favorites, and recently opened applications.
 - Quick Settings for desktop preferences and system information.
 - Universal Search with the `Ctrl + Space` keyboard shortcut.
