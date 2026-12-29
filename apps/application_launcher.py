@@ -12,6 +12,11 @@ from PySide6.QtWidgets import (
     QSizePolicy,
 )
 
+from apps.application_registry import (
+    get_applications,
+    search_applications as registry_search_applications,
+)
+
 
 class ApplicationLauncher(QWidget):
 
@@ -22,64 +27,8 @@ class ApplicationLauncher(QWidget):
 
         self.setObjectName("applicationLauncher")
 
-        self.applications = [
-            {
-                "name": "Dashboard",
-                "description": "Your Novux workspace",
-                "icon": "⌂",
-                "category": "System",
-                "app_id": "home"
-            },
-            {
-                "name": "File Manager",
-                "description": "Browse files and folders",
-                "icon": "▣",
-                "category": "Utilities",
-                "app_id": "files"
-            },
-            {
-                "name": "Terminal",
-                "description": "Execute system commands",
-                "icon": "⌘",
-                "category": "Utilities",
-                "app_id": "terminal"
-            },
-            {
-                "name": "Process Manager",
-                "description": "Manage running processes",
-                "icon": "▤",
-                "category": "System",
-                "app_id": "processes"
-            },
-            {
-                "name": "System Monitor",
-                "description": "Monitor system resources",
-                "icon": "◉",
-                "category": "System",
-                "app_id": "monitor"
-            },
-            {
-                "name": "System Information",
-                "description": "View hardware information",
-                "icon": "ⓘ",
-                "category": "System",
-                "app_id": "system_info"
-            },
-            {
-                "name": "Notifications",
-                "description": "View desktop notifications",
-                "icon": "♧",
-                "category": "System",
-                "app_id": "notifications"
-            },
-            {
-                "name": "Settings",
-                "description": "Configure your desktop",
-                "icon": "⚙",
-                "category": "Personalization",
-                "app_id": "settings"
-            },
-        ]
+        # Load applications from the central registry.
+        self.applications = get_applications()
 
         self.setup_ui()
         self.populate_applications()
@@ -98,7 +47,8 @@ class ApplicationLauncher(QWidget):
 
         main_layout.setSpacing(18)
 
-        # Header
+        # HEADER
+
         header_layout = QHBoxLayout()
 
         header_text = QVBoxLayout()
@@ -109,6 +59,7 @@ class ApplicationLauncher(QWidget):
         subtitle = QLabel(
             "Discover and launch your Novux applications."
         )
+
         subtitle.setObjectName("launcherSubtitle")
 
         header_text.addWidget(title)
@@ -119,7 +70,8 @@ class ApplicationLauncher(QWidget):
 
         main_layout.addLayout(header_layout)
 
-        # Search field
+        # SEARCH FIELD
+
         self.search_input = QLineEdit()
 
         self.search_input.setObjectName(
@@ -138,18 +90,24 @@ class ApplicationLauncher(QWidget):
 
         main_layout.addWidget(self.search_input)
 
-        # Application count
+        # APPLICATION COUNT
+
         self.application_count = QLabel()
+
         self.application_count.setObjectName(
             "launcherCount"
         )
 
-        main_layout.addWidget(self.application_count)
+        main_layout.addWidget(
+            self.application_count
+        )
 
-        # Scroll area
+        # SCROLL AREA
+
         self.scroll_area = QScrollArea()
 
         self.scroll_area.setWidgetResizable(True)
+
         self.scroll_area.setFrameShape(
             QFrame.Shape.NoFrame
         )
@@ -183,7 +141,8 @@ class ApplicationLauncher(QWidget):
             1
         )
 
-        # Footer
+        # FOOTER
+
         footer = QLabel(
             "NOVUX  /  APPLICATION CENTER"
         )
@@ -225,13 +184,27 @@ class ApplicationLauncher(QWidget):
 
         card_layout.setSpacing(7)
 
-        icon = QLabel(application["icon"])
+        # APPLICATION ICON
 
-        icon.setObjectName("launcherAppIcon")
+        icon = QLabel(
+            application["icon"]
+        )
 
-        name = QLabel(application["name"])
+        icon.setObjectName(
+            "launcherAppIcon"
+        )
 
-        name.setObjectName("launcherAppName")
+        # APPLICATION NAME
+
+        name = QLabel(
+            application["name"]
+        )
+
+        name.setObjectName(
+            "launcherAppName"
+        )
+
+        # DESCRIPTION
 
         description = QLabel(
             application["description"]
@@ -242,6 +215,8 @@ class ApplicationLauncher(QWidget):
         )
 
         description.setWordWrap(True)
+
+        # CATEGORY
 
         category = QLabel(
             application["category"].upper()
@@ -257,8 +232,12 @@ class ApplicationLauncher(QWidget):
         card_layout.addStretch()
         card_layout.addWidget(category)
 
+        # APPLICATION LAUNCH
+
+        app_id = application["id"]
+
         card.clicked.connect(
-            lambda checked=False, key=application["app_id"]:
+            lambda checked=False, key=app_id:
             self.launch_application(key)
         )
 
@@ -271,6 +250,7 @@ class ApplicationLauncher(QWidget):
     def populate_applications(self, search_text=""):
 
         # Remove previous application cards.
+
         while self.grid_layout.count():
 
             item = self.grid_layout.takeAt(0)
@@ -280,24 +260,14 @@ class ApplicationLauncher(QWidget):
             if widget is not None:
                 widget.deleteLater()
 
-        search_text = search_text.strip().lower()
+        # Search using the central registry.
 
-        filtered_applications = []
+        filtered_applications = registry_search_applications(
+            query=search_text
+        )
 
-        for application in self.applications:
+        # Display application cards.
 
-            searchable_text = (
-                application["name"] + " " +
-                application["description"] + " " +
-                application["category"]
-            ).lower()
-
-            if search_text in searchable_text:
-                filtered_applications.append(
-                    application
-                )
-
-        # Display filtered applications.
         columns = 3
 
         for index, application in enumerate(
@@ -317,11 +287,14 @@ class ApplicationLauncher(QWidget):
                 column
             )
 
+        # APPLICATION COUNT
+
         self.application_count.setText(
             f"{len(filtered_applications)} APPLICATIONS AVAILABLE"
         )
 
-        # Empty search result
+        # EMPTY SEARCH RESULT
+
         if not filtered_applications:
 
             empty_label = QLabel(
@@ -359,3 +332,4 @@ class ApplicationLauncher(QWidget):
     def launch_application(self, app_id):
 
         self.app_selected.emit(app_id)
+
