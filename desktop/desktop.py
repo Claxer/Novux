@@ -30,19 +30,28 @@ from PySide6.QtWidgets import (
     QMessageBox
 )
 
+# APPLICATIONS
+
 from apps.application_launcher import ApplicationLauncher
+from apps.app_center import AppCenter
 from apps.universal_search import UniversalSearch
 from apps.system_monitor import SystemMonitor
 from apps.process_manager import ProcessManager
 from apps.file_manager import FileManager
 from apps.terminal import Terminal
 
+# SETTINGS
+
 from apps.settings_manager import SettingsManager
 from apps.settings_panel import SettingsPanel
 from apps.appearance_manager import AppearanceManager
 
+# NOTIFICATIONS
+
 from apps.notification_manager import NotificationManager
 from apps.notification_center import NotificationCenter
+
+# SYSTEM TOOLS
 
 from apps.system_information import SystemInformation
 from apps.quick_settings import QuickSettings
@@ -54,9 +63,13 @@ from apps.performance_history import PerformanceHistory
 from apps.resource_alerts import ResourceAlerts
 from apps.system_diagnostics import SystemDiagnostics
 
+# PRODUCTIVITY
+
 from apps.notes import NovuxNotes
 from apps.clipboard_manager import ClipboardManager
 from apps.task_manager import NovuxTaskManager
+
+# ADDITIONAL APPLICATIONS
 
 from apps.security_center import SecurityCenter
 from apps.network_manager import NetworkManager
@@ -66,8 +79,12 @@ from apps.backup_manager import BackupManager
 from apps.network_monitor import NetworkMonitor
 from apps.backup_history import BackupHistory
 
+# ACTIVITY CENTER
+
 from apps.activity_manager import ActivityManager
 from apps.activity_center import ActivityCenter
+
+# CORE
 
 from core.java_engine_manager import JavaEngineManager
 from core.window_snap_manager import WindowSnapManager
@@ -195,7 +212,10 @@ class NovuxDesktop(QWidget):
 
         self.workspace = QMdiArea()
         self.workspace.setObjectName("workspace")
-        self.window_snap_manager = WindowSnapManager(self.workspace)
+
+        self.window_snap_manager = WindowSnapManager(
+            self.workspace
+        )
 
         self.workspace.setViewMode(
             QMdiArea.ViewMode.SubWindowView
@@ -241,6 +261,7 @@ class NovuxDesktop(QWidget):
             "dashboard": "home",
             "home": "home",
             "launcher": "launcher",
+            "app_center": "app_center",
             "monitor": "monitor",
             "files": "files",
             "terminal": "terminal",
@@ -274,7 +295,7 @@ class NovuxDesktop(QWidget):
             )
         )
 
-        # ==========================================
+    # ==========================================
     # UNIVERSAL SEARCH SHORTCUT
     # ==========================================
 
@@ -298,6 +319,7 @@ class NovuxDesktop(QWidget):
     # ==========================================
 
     def setup_window_snap_shortcuts(self):
+
         shortcuts = {
             "Ctrl+Alt+Left": "left",
             "Ctrl+Alt+Right": "right",
@@ -311,34 +333,64 @@ class NovuxDesktop(QWidget):
         self.window_snap_shortcuts = []
 
         for key, position in shortcuts.items():
-            shortcut = QShortcut(QKeySequence(key), self)
-            shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
-            shortcut.activated.connect(
-                lambda pos=position: self.snap_active_window(pos)
+
+            shortcut = QShortcut(
+                QKeySequence(key),
+                self
             )
-            self.window_snap_shortcuts.append(shortcut)
 
-        restore_shortcut = QShortcut(QKeySequence("Ctrl+Alt+Down"), self)
-        restore_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        restore_shortcut.activated.connect(self.restore_active_window)
+            shortcut.setContext(
+                Qt.ShortcutContext.ApplicationShortcut
+            )
 
-        self.window_snap_shortcuts.append(restore_shortcut)
+            shortcut.activated.connect(
+                lambda pos=position:
+                self.snap_active_window(pos)
+            )
+
+            self.window_snap_shortcuts.append(
+                shortcut
+            )
+
+        restore_shortcut = QShortcut(
+            QKeySequence("Ctrl+Alt+Down"),
+            self
+        )
+
+        restore_shortcut.setContext(
+            Qt.ShortcutContext.ApplicationShortcut
+        )
+
+        restore_shortcut.activated.connect(
+            self.restore_active_window
+        )
+
+        self.window_snap_shortcuts.append(
+            restore_shortcut
+        )
 
     def snap_active_window(self, position):
+
         window = self.workspace.activeSubWindow()
 
         if window is None:
             return
 
-        self.window_snap_manager.snap_window(window, position)
+        self.window_snap_manager.snap_window(
+            window,
+            position
+        )
 
     def restore_active_window(self):
+
         window = self.workspace.activeSubWindow()
 
         if window is None:
             return
 
-        self.window_snap_manager.restore_window(window)
+        self.window_snap_manager.restore_window(
+            window
+        )
 
     def open_universal_search(self):
 
@@ -351,6 +403,7 @@ class NovuxDesktop(QWidget):
                 search_widget = window.widget()
 
                 if hasattr(search_widget, "search_input"):
+
                     search_widget.search_input.setFocus()
                     search_widget.search_input.selectAll()
 
@@ -381,6 +434,7 @@ class NovuxDesktop(QWidget):
 
         self.launcher_button = QPushButton("▦  Apps")
         self.launcher_button.setObjectName("launcherButton")
+
         self.launcher_button.setToolTip(
             "Open Application Launcher"
         )
@@ -411,6 +465,7 @@ class NovuxDesktop(QWidget):
 
         self.power_button = QPushButton("⏻  Power")
         self.power_button.setObjectName("powerButton")
+
         self.power_button.setToolTip(
             "Open Novux Power Menu"
         )
@@ -543,6 +598,7 @@ class NovuxDesktop(QWidget):
             ("✧", "Cleanup", "cleanup"),
             ("▣", "Backup", "backup"),
             ("◷", "Activity Center", "activity_center"),
+            ("▤", "App Center", "app_center"),
         ]
 
         for icon, name, app_id in applications:
@@ -585,6 +641,7 @@ class NovuxDesktop(QWidget):
 
         applications = [
             ("▦", "Apps", "launcher"),
+            ("▤", "App Center", "app_center"),
             ("⌂", "Home", "home"),
             ("▣", "Files", "files"),
             ("⌘", "Terminal", "terminal"),
@@ -732,6 +789,7 @@ class NovuxDesktop(QWidget):
             ("Network Monitor", "network_monitor"),
             ("Application Launcher", "launcher"),
             ("Activity Center", "activity_center"),
+            ("Novux App Center", "app_center"),
         ]
 
         for index, (name, target) in enumerate(shortcuts):
@@ -807,6 +865,7 @@ class NovuxDesktop(QWidget):
             return
 
         try:
+
             cpu = psutil.cpu_percent(interval=None)
             memory = psutil.virtual_memory().percent
 
@@ -936,6 +995,7 @@ class NovuxDesktop(QWidget):
         applications = {
             "home": "Novux Dashboard",
             "launcher": "Application Launcher",
+            "app_center": "Novux App Center",
             "universal_search": "Novux Search",
             "quick_settings": "Quick Settings",
             "files": "File Manager",
@@ -990,6 +1050,14 @@ class NovuxDesktop(QWidget):
         if app_id == "launcher":
 
             content = ApplicationLauncher()
+
+            content.app_selected.connect(
+                self.launch_from_launcher
+            )
+
+        elif app_id == "app_center":
+
+            content = AppCenter()
 
             content.app_selected.connect(
                 self.launch_from_launcher
@@ -1151,6 +1219,7 @@ class NovuxDesktop(QWidget):
             "settings",
             "notifications",
             "launcher",
+            "app_center",
             "quick_settings",
             "universal_search",
             "storage",
