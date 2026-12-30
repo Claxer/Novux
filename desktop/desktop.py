@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QFrame,
+    QProgressBar,
     QMdiArea,
     QMdiSubWindow,
     QApplication,
@@ -718,11 +719,7 @@ class NovuxDesktop(QWidget):
         content.setObjectName("appWindowContent")
 
         layout = QVBoxLayout(content)
-
-        layout.setContentsMargins(
-            25, 25, 25, 25
-        )
-
+        layout.setContentsMargins(25, 25, 25, 25)
         layout.setSpacing(15)
 
         title = QLabel("Welcome to Novux")
@@ -731,7 +728,6 @@ class NovuxDesktop(QWidget):
         description = QLabel(
             "Your personal desktop environment and system workspace."
         )
-
         description.setObjectName("appDescription")
         description.setWordWrap(True)
 
@@ -742,7 +738,6 @@ class NovuxDesktop(QWidget):
 
         section_title = QLabel("SYSTEM OVERVIEW")
         section_title.setObjectName("sectionTitle")
-
         layout.addWidget(section_title)
 
         stats_grid = QGridLayout()
@@ -752,51 +747,52 @@ class NovuxDesktop(QWidget):
             "CPU USAGE",
             "Loading..."
         )
-
         self.dashboard_memory = self.create_dashboard_card(
             "MEMORY USAGE",
             "Loading..."
         )
-
         self.dashboard_disk = self.create_dashboard_card(
             "SYSTEM DRIVE",
             "Loading..."
         )
 
-        stats_grid.addWidget(
-            self.dashboard_cpu,
-            0,
-            0
-        )
-
-        stats_grid.addWidget(
-            self.dashboard_memory,
-            0,
-            1
-        )
-
-        stats_grid.addWidget(
-            self.dashboard_disk,
-            0,
-            2
-        )
+        stats_grid.addWidget(self.dashboard_cpu, 0, 0)
+        stats_grid.addWidget(self.dashboard_memory, 0, 1)
+        stats_grid.addWidget(self.dashboard_disk, 0, 2)
 
         layout.addLayout(stats_grid)
 
         if psutil is None:
-
             warning = QLabel(
-                "Install psutil to display live system usage."
+                "Install psutil to display live system usage and uptime."
             )
-
             warning.setObjectName("appDescription")
             layout.addWidget(warning)
+
+        # SYSTEM STATUS
+
+        status_card = QFrame()
+        status_card.setObjectName("launcherAppCard")
+
+        status_layout = QVBoxLayout(status_card)
+        status_layout.setContentsMargins(14, 12, 14, 12)
+        status_layout.setSpacing(6)
+
+        status_title = QLabel("SYSTEM STATUS")
+        status_title.setObjectName("sectionTitle")
+
+        self.dashboard_uptime = QLabel("Uptime: Unavailable")
+        self.dashboard_uptime.setObjectName("appDescription")
+
+        status_layout.addWidget(status_title)
+        status_layout.addWidget(self.dashboard_uptime)
+
+        layout.addWidget(status_card)
 
         # QUICK ACCESS
 
         quick_title = QLabel("QUICK ACCESS")
         quick_title.setObjectName("sectionTitle")
-
         layout.addWidget(quick_title)
 
         quick_grid = QGridLayout()
@@ -818,7 +814,6 @@ class NovuxDesktop(QWidget):
         ]
 
         for index, (name, target) in enumerate(shortcuts):
-
             button = QPushButton(name)
             button.setMinimumHeight(42)
 
@@ -835,25 +830,47 @@ class NovuxDesktop(QWidget):
 
         layout.addLayout(quick_grid)
 
+        # RECENT ACTIVITY
+
+        activity_title = QLabel("RECENT ACTIVITY")
+        activity_title.setObjectName("sectionTitle")
+        layout.addWidget(activity_title)
+
+        activity_card = QFrame()
+        activity_card.setObjectName("launcherAppCard")
+
+        activity_card_layout = QVBoxLayout(activity_card)
+        activity_card_layout.setContentsMargins(14, 12, 14, 12)
+        activity_card_layout.setSpacing(6)
+
+        self.dashboard_activity = QVBoxLayout()
+        self.dashboard_activity.setSpacing(6)
+
+        activity_card_layout.addLayout(self.dashboard_activity)
+        layout.addWidget(activity_card)
+
+        self.refresh_dashboard_activity()
+
         info = QLabel(
             "NOVUX  /  YOUR WORKSPACE  /  SYSTEM ONLINE"
         )
-
         info.setObjectName("appStatus")
 
         layout.addStretch()
         layout.addWidget(info)
 
-        if psutil is not None:
+        # AUTOMATIC DASHBOARD UPDATES
 
-            self.dashboard_timer = QTimer(content)
+        self.dashboard_timer = QTimer(content)
+        self.dashboard_timer.timeout.connect(
+            self.update_dashboard_stats
+        )
+        self.dashboard_timer.timeout.connect(
+            self.refresh_dashboard_activity
+        )
+        self.dashboard_timer.start(2000)
 
-            self.dashboard_timer.timeout.connect(
-                self.update_dashboard_stats
-            )
-
-            self.dashboard_timer.start(2000)
-            self.update_dashboard_stats()
+        self.update_dashboard_stats()
 
         return content
 
@@ -863,11 +880,7 @@ class NovuxDesktop(QWidget):
         card.setObjectName("launcherAppCard")
 
         card_layout = QVBoxLayout(card)
-
-        card_layout.setContentsMargins(
-            14, 12, 14, 12
-        )
-
+        card_layout.setContentsMargins(14, 12, 14, 12)
         card_layout.setSpacing(8)
 
         heading_label = QLabel(heading)
@@ -876,11 +889,19 @@ class NovuxDesktop(QWidget):
         value_label = QLabel(initial_value)
         value_label.setObjectName("appTitle")
 
+        progress_bar = QProgressBar()
+        progress_bar.setRange(0, 100)
+        progress_bar.setValue(0)
+        progress_bar.setTextVisible(False)
+        progress_bar.setFixedHeight(8)
+
         card_layout.addWidget(heading_label)
         card_layout.addWidget(value_label)
+        card_layout.addWidget(progress_bar)
         card_layout.addStretch()
 
         card.value_label = value_label
+        card.progress_bar = progress_bar
 
         return card
 
@@ -890,41 +911,104 @@ class NovuxDesktop(QWidget):
             return
 
         try:
-
             cpu = psutil.cpu_percent(interval=None)
             memory = psutil.virtual_memory().percent
 
             disk_path = os.path.abspath(os.sep)
-
-            disk = psutil.disk_usage(
-                disk_path
-            ).percent
+            disk = psutil.disk_usage(disk_path).percent
 
             self.dashboard_cpu.value_label.setText(
                 f"{cpu:.1f}%"
             )
-
             self.dashboard_memory.value_label.setText(
                 f"{memory:.1f}%"
             )
-
             self.dashboard_disk.value_label.setText(
                 f"{disk:.1f}%"
             )
 
-        except (OSError, RuntimeError):
-
-            self.dashboard_cpu.value_label.setText(
-                "Unavailable"
+            self.dashboard_cpu.progress_bar.setValue(
+                max(0, min(100, round(cpu)))
+            )
+            self.dashboard_memory.progress_bar.setValue(
+                max(0, min(100, round(memory)))
+            )
+            self.dashboard_disk.progress_bar.setValue(
+                max(0, min(100, round(disk)))
             )
 
-            self.dashboard_memory.value_label.setText(
-                "Unavailable"
+            boot_time = psutil.boot_time()
+            uptime_seconds = max(
+                0,
+                int(datetime.now().timestamp() - boot_time)
             )
 
-            self.dashboard_disk.value_label.setText(
-                "Unavailable"
+            days, remainder = divmod(uptime_seconds, 86400)
+            hours, remainder = divmod(remainder, 3600)
+            minutes, _ = divmod(remainder, 60)
+
+            self.dashboard_uptime.setText(
+                f"Uptime: {days} days, {hours} hours, {minutes} minutes"
             )
+
+        except (OSError, RuntimeError, ValueError, AttributeError):
+            self.dashboard_cpu.value_label.setText("Unavailable")
+            self.dashboard_memory.value_label.setText("Unavailable")
+            self.dashboard_disk.value_label.setText("Unavailable")
+            self.dashboard_uptime.setText("Uptime: Unavailable")
+
+    def refresh_dashboard_activity(self):
+
+        if not hasattr(self, "dashboard_activity"):
+            return
+
+        while self.dashboard_activity.count():
+            item = self.dashboard_activity.takeAt(0)
+            widget = item.widget()
+
+            if widget is not None:
+                widget.deleteLater()
+
+        activities = self.activity_manager.get_latest_activities(5)
+
+        if not activities:
+            empty_label = QLabel("No recent activity yet.")
+            empty_label.setObjectName("appDescription")
+            self.dashboard_activity.addWidget(empty_label)
+            return
+
+        for activity in activities:
+            row = QFrame()
+            row_layout = QVBoxLayout(row)
+            row_layout.setContentsMargins(4, 4, 4, 4)
+            row_layout.setSpacing(3)
+
+            activity_title = QLabel(
+                str(activity.get("title", "Activity"))
+            )
+            activity_title.setObjectName("appTitle")
+
+            activity_description = QLabel(
+                str(activity.get("description", ""))
+            )
+            activity_description.setObjectName("appDescription")
+            activity_description.setWordWrap(True)
+
+            activity_timestamp = QLabel(
+                str(
+                    activity.get(
+                        "timestamp",
+                        activity.get("created_at", "")
+                    )
+                )
+            )
+            activity_timestamp.setObjectName("appStatus")
+
+            row_layout.addWidget(activity_title)
+            row_layout.addWidget(activity_description)
+            row_layout.addWidget(activity_timestamp)
+
+            self.dashboard_activity.addWidget(row)
 
     # ==========================================
     # APPLICATION LAUNCHER INTEGRATION
